@@ -28,6 +28,7 @@ import { activationSpec } from './lib/runtime/activation-spec.js';
 import { repairArchivedHosts as repairHostSessions, repairOnce } from './lib/runtime/host-repair.js';
 import { classifyLlmFailure, nextRequestAttempt, retryDecision } from './lib/runtime/failure-policy.js';
 import { memberIdentity } from './lib/domain/member-profile.js';
+import { blocksBlueprintTask, blueprintFingerprint, blueprintUseCases, buildTeamBlueprint, renderTeamBlueprint } from './lib/domain/team-blueprint.js';
 import { findSkill, findSkillText, loadSkillContext } from './lib/runtime/skill-loader.js';
 import { skillKindForMember } from './lib/runtime/core-skill.js';
 import { formatSkillCatalog } from './lib/runtime/skill-catalog.js';
@@ -95,6 +96,10 @@ const VERSION = (() => {
 	}
 })();
 const HUMAN_ID = 'mem_human';
+const BLUEPRINT_ADVANCE_EVENTS = new Set([
+	'project/blueprint-evidence', 'project/blueprint-measured', 'project/member-added', 'project/pmo-updated',
+	'project/run-state', 'task/accepted', 'review/accepted', 'inbox/acked',
+]);
 
 const SKILLOPT_BACKENDS = ['mock', 'claude', 'codex', 'copilot', 'cursor', 'pi', 'opencode', 'handoff', 'azure_openai'];
 
@@ -398,6 +403,7 @@ export function apply(ctx, config = {}) {
 
 		let booted = null;
 		let bootError = null;
+		let blueprintGuardReady = false;
 		// 卸载闸门：teardown 之后仍在飞的异步链（boot 续体、ensureParent、归档修复重试）
 		// 不能继续写状态，否则会把句柄塞进已清空的表里、或在清理之后重建定时器。
 		let disposed = false;
@@ -419,7 +425,7 @@ export function apply(ctx, config = {}) {
 					|| Object.values(state.members ?? {}).some((member) => member?.sessionId === sessionId);
 				if (!inTeam) continue;
 				const project = state.projects?.[runtime.id];
-				return { projectId: runtime.id, projectName: project?.name ?? '', stopped: project?.runState === 'stopped' };
+				return { projectId: runtime.id, projectName: project?.name ?? '', stopped: project?.runState === 'stopped', blueprint: Boolean(project?.blueprint) };
 			}
 			return null;
 		};
@@ -1045,6 +1051,7 @@ export function apply(ctx, config = {}) {
 			// 主动触发的唤醒（如私信 member.message）仍放行——停止的是机器
 			// 驱动，不断 Human 通道。
 			const gateProject = projectRuntime.service.state.projects?.[projectRuntime.id];
+			if (gateProject?.blueprint && (!blueprintGuardReady || gateProject.status === 'archived')) return;
 			if (gateProject !== undefined && gateProject.runState === 'stopped' && actor?.kind !== 'human') return;
 			const plans = planWakes(projectRuntime.service.state, result, actor, { projectId: projectRuntime.id });
 			if (plans.length === 0) return;
@@ -1331,6 +1338,14 @@ export function apply(ctx, config = {}) {
 			}).finally(() => handoffBusy.delete(workspace));
 		};
 
+		const advanceBlueprint = async (runtime) => {
+			if (disposed || !blueprintGuardReady || !runtime.service.state.projects?.[runtime.id]?.blueprint) return;
+			try {
+				await runtime.service.autoAdvanceBlueprint(runtime.id);
+			} catch (error) {
+				diag.append({ ev: 'blueprint.advance.fail', projectId: runtime.id, message: error?.message ?? String(error) });
+			}
+		};
 		const pmoTick = async (projectRuntime) => {
 			if (projectRuntime === null || projectRuntime === undefined) return;
 			// 归档修复重试点：boot 时 workspaceRegistry 往往还没 active，等 tick
@@ -1387,7 +1402,9 @@ export function apply(ctx, config = {}) {
 				}
 			}
 			const results = await projectRuntime.service.autoAnswerDecisions(projectRuntime.id);
+			if (project.blueprint) await advanceBlueprint(projectRuntime);
 			for (const result of results) {
+				if (project.blueprint) break; // 试跑等 inbox/acked 后再按当前岗位投递。
 				const taskId = result?.item?.ref?.taskId;
 				if (typeof taskId === 'string' && result.entry !== null && result.entry !== undefined) {
 					await wakeFromResult(projectRuntime, {
@@ -1396,7 +1413,8 @@ export function apply(ctx, config = {}) {
 				}
 			}
 			const active = Object.values(state.tasks ?? {}).filter((task) =>
-				task.tombstone !== true && ['pending', 'in_progress', 'pending_acceptance'].includes(task.status));
+				task.tombstone !== true && ['pending', 'in_progress', 'pending_acceptance'].includes(task.status)
+				&& (!project.blueprint || !blocksBlueprintTask(state, task.id)));
 			const now = Date.now();
 			// R-14 pending 快速补派：task/created 的事件唤醒可能在责任位正忙时被投递语义
 			// 吞掉，60s tick 兜底。判定（实时回合、每卡上限）在 planDispatch（lib/host/pmo.js）。
@@ -1424,6 +1442,7 @@ export function apply(ctx, config = {}) {
 					await wakeFromResult(projectRuntime, { event: nudgeEvent[kind](task) }, {});
 				}
 			}
+			if (project.blueprint) return;
 			// 空闲必派：看板上还有活时，空闲开发一个都不能闲着（判定在 planIdleStaffing，lib/host/pmo.js）。
 			const staffing = planIdleStaffing(state, { now, inTurn: (id) => turnsInFlight.has(id), last: pmoLastStaffing.get(projectRuntime.id) });
 			if (staffing !== null) {
@@ -1978,6 +1997,7 @@ export function apply(ctx, config = {}) {
 			console.warn('[ai-team] bundled SkillOpt tools failed:', error?.message ?? error);
 		}
 		let disposeTool = () => {};
+		let teamToolReady = false;
 		try {
 			disposeTool = tools?.register
 				? tools.register(createTeamTool({
@@ -1999,6 +2019,7 @@ export function apply(ctx, config = {}) {
 					when: () => booted !== null,
 				})
 				: () => {};
+			teamToolReady = typeof tools?.register === 'function';
 		} catch (error) {
 			diag.append({ ev: 'team.tool.fail', message: error?.message ?? String(error) });
 			console.warn('[ai-team] team tool registration failed:', error?.message ?? error);
@@ -2031,7 +2052,9 @@ export function apply(ctx, config = {}) {
 		let disposeStopGuard = () => {};
 		let disposeOneShotToolGuard = () => {};
 		try {
-			disposeStopGuard = registerStopGuard({ tools: tools ?? serviceOf(ctx, 'tools'), projectOf: teamProjectOf, diag });
+			const toolService = tools ?? serviceOf(ctx, 'tools');
+			disposeStopGuard = registerStopGuard({ tools: toolService, projectOf: teamProjectOf, diag });
+			blueprintGuardReady = teamToolReady && typeof toolService?.guard === 'function';
 			disposeOneShotToolGuard = registerOneShotToolGuard({ tools: tools ?? serviceOf(ctx, 'tools'), isOneShot: (sessionId) => teamDiscipline.isOneShot?.(sessionId) === true, diag });
 		} catch (error) {
 			diag.append({ ev: 'stop.guard.fail', message: error?.message ?? String(error) });
@@ -2139,6 +2162,10 @@ export function apply(ctx, config = {}) {
 							await projectRuntime.service.bindHostSession(value.sessionId, projectId);
 						} catch (error) {
 							diag.append({ ev: 'host.bind.fail', projectId, sessionId: value.sessionId, message: error?.message ?? String(error) });
+							if (project.blueprint) {
+								try { await value.dispose?.(); } catch { /* already gone */ }
+								throw error;
+							}
 						}
 					}
 					// 归入项目工作区并命名：否则 DSH 侧栏里它是「未分组 / 未命名」，成员子会话跟着它。
@@ -2156,6 +2183,8 @@ export function apply(ctx, config = {}) {
 			return pending;
 		};
 		const activateMember = async (body, projectRuntime) => {
+			const project = projectRuntime.service.state.projects?.[projectRuntime.id];
+			if (project?.blueprint && !blueprintGuardReady) return { error: { code: 'E_RUNTIME_UNAVAILABLE', message: '宿主未注册首发试跑工具门禁' }, status: 503 };
 			const member = projectRuntime.service.state.members?.[body.payload?.memberId];
 			if (member === undefined) return { error: { code: 'E_NOT_FOUND', message: 'member not found' }, status: 404 };
 			if (member.status === 'retired') return { error: { code: 'E_INVALID_STATE', message: 'member is retired' }, status: 409 };
@@ -2231,23 +2260,20 @@ export function apply(ctx, config = {}) {
 					preset: 'standard',
 					cwd: effectiveDir,
 				});
+				const blueprintRole = project?.blueprint?.roles.find((role) => role.id === member.id);
+				const skillContext = blueprintRole ? `\n\n${blueprintRole.prompt}` : (
+					await formatSkillCatalog(skillsService, { cwd: effectiveDir }) +
+					await loadSkillContext(activationMember, memberSkillRoots(activationMember, projectRuntime, diag), {
+						vars: { GOAL: goalForProject(projectRuntime), PROJECT: project?.name ?? '', MEMBER: activationMember.name ?? '', WORKSPACE: effectiveDir },
+						preset: resolveTeam(talentCatalog(diag), activationMember.team ?? DEFAULT_TEAM, { diag }),
+						ownerId: project?.ownerMemberId ?? project?.ownerId,
+					})
+				);
 				const result = await runtime.activate(activationMember, {
 					// #65：激活时若带着 Human 消息的图片/文件，一并放进首条消息。
 					prompt: messageContent(`${memberIdentity(activationMember)}\n\n${typeof body.payload?.prompt === 'string'
 						? body.payload.prompt
-						: '你被加入 AI Team。先读取项目简报与收件箱，再处理分配给你的任务。'}${await formatSkillCatalog(skillsService, { cwd: effectiveDir })}${await loadSkillContext(activationMember, memberSkillRoots(activationMember, projectRuntime, diag), {
-					vars: {
-						GOAL: goalForProject(projectRuntime),
-						PROJECT: projectRuntime.service.state.projects?.[projectRuntime.id]?.name ?? '',
-						MEMBER: activationMember.name ?? '',
-						WORKSPACE: effectiveDir,
-					},
-					// 成员来自哪个团队就用哪个团队的岗位规程与技能（老成员没有记录 → 默认团队）。
-					preset: resolveTeam(talentCatalog(diag), activationMember.team ?? DEFAULT_TEAM, { diag }),
-					// 按身份装配岗位规程：项目主理人拿审查规程，验收拿复跑规程，其余拿执行规程。
-					ownerId: projectRuntime.service.state.projects?.[projectRuntime.id]?.ownerMemberId
-						?? projectRuntime.service.state.projects?.[projectRuntime.id]?.ownerId,
-					})}`, body.payload?.attachments),
+						: '你被加入 AI Team。先读取项目简报与收件箱，再处理分配给你的任务。'}${skillContext}`, body.payload?.attachments),
 				});
 				let bound;
 				try {
@@ -2309,7 +2335,15 @@ export function apply(ctx, config = {}) {
 		attachRuntime = (runtime) => {
 			runtime.ledger.onEvent = (event) => {
 				broadcast(event, runtime);
+				if (BLUEPRINT_ADVANCE_EVENTS.has(event?.type)) void advanceBlueprint(runtime);
 				if (event?.type === 'project/run-state' && event.payload?.runState === 'stopped') interruptTeam(runtime);
+				const decision = event?.type === 'inbox/item-created' ? event.payload?.ref : null;
+				if ((decision?.blueprintDecision === true && decision.humanOnly === false)
+					|| (event?.type === 'project/pmo-updated' && event.payload.pmoAuto === true && runtime.service.state.projects?.[runtime.id]?.blueprint)) {
+					void runtime.service.autoAnswerDecisions(runtime.id).catch((error) => {
+						diag.append({ ev: 'blueprint.decision.fail', projectId: runtime.id, message: error?.message ?? String(error) });
+					});
+				}
 				const actorId = event?.actor?.kind === 'agent' ? event.actor.memberId : undefined;
 				void wakeFromResult(runtime, { event }, actorId === undefined ? {} : { agentId: actorId }).catch((error) => {
 					diag.append({ ev: 'wake.plan.fail', projectId: runtime.id, eventType: event?.type ?? null, message: error?.message ?? String(error) });
@@ -2340,6 +2374,7 @@ export function apply(ctx, config = {}) {
 				// A restart is an explicit lifecycle event: resume unfinished Tasks
 				// once per Project, without timers or periodic polling.
 				for (const runtime of value.runtimes.values()) {
+					void advanceBlueprint(runtime);
 					void wakeFromResult(runtime, { event: { type: 'team/startup' } }, {}).catch((error) => {
 						diag.append({ ev: 'wake.plan.fail', projectId: runtime.id, eventType: 'team/startup', message: error?.message ?? String(error) });
 						console.warn('[ai-team] startup wake planner failed:', error?.message ?? error);
@@ -2389,7 +2424,8 @@ export function apply(ctx, config = {}) {
 			entry.timer.unref?.();
 		};
 
-		async function activateProject(nextProjectId, projectName, projectGoal, workspacePath = '', team = '') {
+		const blueprintCreations = new Map();
+		async function activateProject(nextProjectId, projectName, projectGoal, workspacePath = '', team = '', blueprint = null) {
 			await ready;
 			if (booted === null) throw new Error('team ledger is unavailable');
 			let next = projectRuntime(nextProjectId);
@@ -2402,8 +2438,16 @@ export function apply(ctx, config = {}) {
 					workspacePath,
 					diag,
 					pmoMaxRounds: config.pmoMaxRounds,
-					teamPreset: teamPresetFor(config, diag, team),
+					teamPreset: blueprint ? null : teamPresetFor(config, diag, team),
+					blueprint,
 				});
+				// 账本和两个岗位先落地，重启时才不会把半写的蓝图项目播种成预设团队。
+				try {
+					booted.registry.add({ id: nextProjectId, name: projectName, goal: projectGoal, workspacePath });
+				} catch (error) {
+					next.close();
+					throw error;
+				}
 				booted.runtimes.set(nextProjectId, next);
 				attachRuntime(next);
 			}
@@ -2511,7 +2555,7 @@ export function apply(ctx, config = {}) {
 					}
 					// 团队列表（新建项目选团队、组队面板）；defaultTeam 是插件设置里的默认团队。
 					if (req.method === 'GET' && url.pathname === '/ai-team/api/teams') {
-						return send(res, { teams: listTeams(talentCatalog(diag)), defaultTeam: config?.teamPreset || DEFAULT_TEAM });
+						return send(res, { teams: listTeams(talentCatalog(diag)), defaultTeam: config?.teamPreset || DEFAULT_TEAM, blueprintUseCases });
 					}
 					// 组队：从人才里挑人建一个用户团队（只写用户根；新建撞名加序号，改写需 overwrite）。
 					if (req.method === 'POST' && url.pathname === '/ai-team/api/teams') {
@@ -3131,10 +3175,11 @@ export function apply(ctx, config = {}) {
 							if (distilled.error !== undefined) return send(res, { error: distilled.error }, distilled.status ?? 502);
 							return send(res, distilled);
 						}
-						if (body.type === 'project.create') {
+						if (body.type === 'project.create' || body.type === 'project.blueprint.preview') {
 							const name = typeof body.payload?.name === 'string' ? body.payload.name.trim() : '';
 							const goal = typeof body.payload?.goal === 'string' ? body.payload.goal.trim() : '';
 							const workspacePath = typeof body.payload?.workspacePath === 'string' ? body.payload.workspacePath.trim() : '';
+							const preview = body.type === 'project.blueprint.preview';
 							if (name === '') return send(res, { error: { code: 'E_INVALID_ARGUMENT', message: 'project name is required' } }, 400);
 							// 每个项目都必须指定工作目录：先在这里挡，别把一行没有目录的
 							// registry 记录写进去（service 也会再校验一次）。
@@ -3153,6 +3198,36 @@ export function apply(ctx, config = {}) {
 									return send(res, { error: { code: 'E_INVALID_ARGUMENT', message: `工作目录不存在或不是目录：${workspacePath}` } }, 400);
 								}
 							}
+							const blueprint = preview || body.payload?.blueprint !== undefined ? buildTeamBlueprint({ ...body.payload?.blueprint, goal }) : null;
+							if (blueprint) {
+								const id = preview ? ids.project() : body.payload?.blueprintId;
+								if (typeof id !== 'string' || !/^prj_[0-9A-HJKMNP-TV-Z]{22}$/.test(id)) {
+									return send(res, { error: { code: 'E_INVALID_ARGUMENT', message: '请先预览试跑蓝图' } }, 400);
+								}
+								const fingerprint = blueprintFingerprint({ id, name, workspacePath, blueprint });
+								if (preview) {
+									diag.append({ ev: 'blueprint.previewed', id, useCase: blueprint.selected.kind, candidates: blueprint.candidates.filter((entry) => entry.work).length });
+									return send(res, { ok: true, id, fingerprint, markdown: renderTeamBlueprint(blueprint) });
+								}
+								if (body.payload?.blueprintFingerprint !== fingerprint) {
+									return send(res, { error: { code: 'E_CONFLICT', message: '答案有更新，请重新预览并确认蓝图' } }, 409);
+								}
+								const existing = projectRuntime(id)?.service.state.projects?.[id];
+								if (existing) {
+									const existingFingerprint = blueprintFingerprint({ id, name: existing.name, workspacePath: existing.workspacePath, blueprint: existing.blueprint });
+									if (fingerprint !== existingFingerprint) return send(res, { error: { code: 'E_CONFLICT', message: '蓝图对应的项目已存在' } }, 409);
+									return send(res, { ok: true, project: existing });
+								}
+								let pending = blueprintCreations.get(id);
+								if (pending && pending.fingerprint !== fingerprint) return send(res, { error: { code: 'E_CONFLICT', message: '这个蓝图正在创建' } }, 409);
+								if (!pending) {
+									const runtimePromise = activateProject(id, name, goal, workspacePath, '', blueprint).finally(() => blueprintCreations.delete(id));
+									pending = { fingerprint, runtimePromise };
+									blueprintCreations.set(id, pending);
+								}
+								const next = await pending.runtimePromise;
+								return send(res, { ok: true, project: next.service.state.projects[id] });
+							}
 							// 新建时选的团队：必须在目录里且引用的人才都在（否则种成员会悄悄退回默认团队）。
 							const team = typeof body.payload?.team === 'string' ? body.payload.team.trim() : '';
 							if (team !== '') {
@@ -3161,13 +3236,12 @@ export function apply(ctx, config = {}) {
 								if (chosen.broken) return send(res, { error: { code: 'E_INVALID_ARGUMENT', message: `团队「${chosen.name}」引用了不存在的人才，先修好再用` } }, 400);
 							}
 							const id = ids.project();
-							// 先校验工作目录（上面已做），再写 registry、最后开 runtime：
-							// activateProject 内部会调用 registry.setActive(id)，因此该行必须已
-							// 存在。校验前置后，不会再把一个打不开的项目写进 projects.json。
-							booted.registry.add({ id, name, goal, workspacePath });
 							const next = await activateProject(id, name, goal, workspacePath, team);
 							diag?.append({ ev: 'project.create', id, team: team || null });
 							return send(res, { ok: true, project: next.service.state.projects[id] ?? { id, name } });
+						}
+						if (body.type === 'project.blueprint.start' && runtime.service.state.projects?.[runtime.id]?.blueprint && !blueprintGuardReady) {
+							return errorResponse(res, Object.assign(new Error('宿主未注册首发试跑工具门禁'), { code: 'E_RUNTIME_UNAVAILABLE', status: 503 }));
 						}
 						if (body.type === 'project.activate') {
 							const target = body.payload?.projectId;
