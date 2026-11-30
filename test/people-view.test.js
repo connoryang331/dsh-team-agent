@@ -123,3 +123,30 @@ test('the merged row is named after the alias target, not the first member seen'
 	assert.equal(rows[0].name, '白砚');
 	assert.equal(rows[0].projects[0].memberIds.length, 2);
 });
+
+test('people pool excludes archived registry and ledger rows without mutating their data', () => {
+	const common = { name: '青岚', kind: 'agent' };
+	const active = fakeRuntime('active', '工作', {
+		members: [{ ...common, id: 'm1' }],
+		tasks: [{ id: 't1', status: 'pending', ownerId: 'm1', blockedBy: [] }],
+	});
+	const archived = fakeRuntime('archived', '历史', {
+		members: [{ ...common, id: 'm1', lastFailure: { category: 'rate_limit' } }, { id: 'm2', name: '归档成员', kind: 'agent' }],
+		tasks: [{ id: 't2', status: 'pending', ownerId: 'm1', blockedBy: [] }],
+	});
+	const ledgerArchived = fakeRuntime('ledgerArchived', '账本已归档', {
+		members: [{ id: 'm3', name: '账本归档成员', kind: 'agent' }],
+	});
+	ledgerArchived.service.state.projects = { ledgerArchived: { status: 'archived' } };
+	const original = structuredClone([active, archived, ledgerArchived]);
+	const rows = aggregatePeople([
+		{ id: 'active', name: '工作' },
+		{ id: 'archived', name: '历史', archived: true },
+		{ id: 'ledgerArchived', name: '账本已归档', archived: false },
+	], [active, archived, ledgerArchived]);
+	assert.deepEqual(rows.map((row) => row.name), ['青岚']);
+	assert.deepEqual(rows[0].projects.map((project) => project.projectId), ['active']);
+	assert.equal(rows[0].activeTasks, 1);
+	assert.equal(rows[0].failures, 0);
+	assert.deepEqual([active, archived, ledgerArchived], original);
+});

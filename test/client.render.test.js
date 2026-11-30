@@ -18,7 +18,7 @@ const now = Date.now();
 const BOOTSTRAP = {
 	ok: true,
 	revision: 42,
-	projects: [{ id: 'prj_t', name: '测试项目', workspacePath: 'E:/works/demo' }],
+	projects: [{ id: 'prj_t', name: '测试项目', workspacePath: 'E:/works/demo' }, { id: 'prj_other', name: '另一个项目', workspacePath: 'E:/works/other' }, { id: 'archived', name: '归档项目', archived: true }],
 	project: { id: 'prj_t', name: '测试项目', workspacePath: 'E:/works/demo' },
 	agents: [
 		{ id: 'a1', name: '青岚', role: '执行', status: 'running', config: { model: 'glm-x', contextWindow: 128000 }, configVersion: 3 },
@@ -77,7 +77,7 @@ function makeReact() {
 	// cursor emulates the hook call-order contract: render N reads the same
 	// slot indexes that render N-1 wrote, never a fresh initial value.
 	const slotsByComponent = new Map();
-	const effectsOnce = new WeakSet();
+	const effectSlots = new WeakMap();
 	let currentSlots = null;
 	let currentComponentType = null;
 	const createElement = (type, props = null, ...children) => {
@@ -101,6 +101,7 @@ function makeReact() {
 			let slots = slotsByComponent.get(type);
 			if (!slots) { slots = { items: [], cursor: 0 }; slotsByComponent.set(type, slots); }
 			slots.cursor = 0;
+			slots.effectCursor = 0;
 			currentSlots = slots;
 			currentComponentType = type;
 			if (process.env.RENDER_DEBUG && type.name === 'Workbench') {
@@ -158,14 +159,15 @@ function makeReact() {
 			if (slot >= currentSlots.items.length) currentSlots.items.push({ current: initial });
 			return currentSlots.items[slot];
 		},
-		useEffect(fn) {
-			// 依赖数组语义近似：同一组件的 mount-effect 只执行一次（cleanup 亦不重跑），
-			// 否则每次重渲染都重置上一轮的 `alive` 标志，异步数据永远被拒收。
+		useEffect(fn, deps) {
 			const key = currentComponentType;
-			if (key !== null && effectsOnce.has(key)) return () => {};
-			effectsOnce.add(key);
-			fn();
-			return () => {};
+			const index = currentSlots.effectCursor++;
+			let list = effectSlots.get(key);
+			if (!list) { list = []; effectSlots.set(key, list); }
+			const prev = list[index];
+			if (deps && prev?.deps?.length === deps.length && deps.every((dep, i) => Object.is(dep, prev.deps[i]))) return;
+			prev?.cleanup?.();
+			list[index] = { deps, cleanup: fn() };
 		},
 		useMemo(fn) { return fn(); },
 		useCallback(fn) { return fn(); },
@@ -196,14 +198,25 @@ test('headless render: workbench main path evaluates every component without ref
 		requestAnimationFrame: () => 0,
 		setTimeout: () => 0, clearTimeout() {},
 		console: { log() {}, error() {}, warn() {} },
-		fetch: async (url) => {
+		fetch: async (url, options) => {
 			const path = String(url).split('?')[0];
 			const ok = (body) => ({ ok: true, status: 200, json: async () => body });
-			if (path === '/ai-team/api/bootstrap') return ok(BOOTSTRAP);
+			if (path === '/ai-team/api/bootstrap') {
+				if (String(url).endsWith('prj_other')) return ok({ ...BOOTSTRAP, project: BOOTSTRAP.projects[1], agents: [{ id: 'a3', name: '新成员', status: 'idle' }] });
+				return ok(BOOTSTRAP);
+			}
+			if (path === '/ai-team/api/projects/prj_t/commands') {
+				assert.deepEqual(JSON.parse(options.body), { type: 'project.activate', payload: { projectId: 'prj_other' } });
+				return ok({});
+			}
 			if (path === '/ai-team/api/models') return ok(MODELS);
 			if (path === '/ai-team/api/pending-acceptance') return ok(PENDING);
 			if (path === '/ai-team/api/risks') return ok(RISKS);
 			if (path === '/ai-team/api/people') return ok(PEOPLE);
+			if (path === '/ai-team/api/teams') return ok({ defaultTeam: 'default', teams: [
+				{ id: 'default', name: '内置预设', source: 'builtin', members: [] },
+				{ id: 'custom', name: '自建预设', source: 'user', members: [] },
+			] });
 			return { ok: false, status: 404, json: async () => ({ error: { code: 'NOT_FOUND', message: path } }) };
 		},
 	};
@@ -375,4 +388,46 @@ test('headless render: workbench main path evaluates every component without ref
 	gatherProfile(mainRender());
 	assert.ok(profileStrings.includes('agentTeam.memberProfileTitleName'), 'the member profile dialog opens');
 	assert.ok(profileStrings.includes('agentTeam.retry'), 'the failed member profile shows 重试');
+
+	// #103: actually enter the dedicated page, rather than checking only source strings.
+	const find = (node, pred) => {
+		if (node === null || typeof node !== 'object') return null;
+		if (!Array.isArray(node) && pred(node)) return node;
+		for (const child of (Array.isArray(node) ? node : [].concat(node.children ?? []))) {
+			const hit = find(child, pred);
+			if (hit !== null) return hit;
+		}
+		return null;
+	};
+	const button = (tree, key) => find(tree, (node) => node.type === 'button' && find(node.children, (child) =>
+		[].concat(child.children ?? []).includes('agentTeam.' + key)));
+	const teamNav = button(mainRender(), 'teamManagement');
+	assert.ok(teamNav, 'teams are discoverable in workbench navigation');
+	teamNav.props.onClick();
+	await new Promise((resolve) => setTimeout(resolve, 20));
+	const teamTree = mainRender();
+	const teamPage = find(teamTree, (node) => node.type === 'TeamManagementPage');
+	assert.ok(teamPage, 'management page opens');
+	assert.equal(teamPage.props.project.id, 'prj_t');
+	assert.deepEqual(Array.from(teamPage.props.projects, (project) => project.id), ['prj_t', 'prj_other'], 'archived projects cannot be selected here');
+	assert.ok(find(teamPage, (node) => node.type === 'button' && node.props?.title === '青岚'), 'existing profile entry is available from the team page');
+	assert.equal(teamPage.props.selectedTeam.id, 'default');
+	assert.equal(button(teamPage, 'teamDelete'), null, 'built-in presets cannot be deleted');
+	teamPage.props.onSelectTeam('custom');
+	assert.ok(button(find(mainRender(), (node) => node.type === 'TeamManagementPage'), 'teamDelete'));
+	const composer = button(find(mainRender(), (node) => node.type === 'TeamManagementPage'), 'teamCompose');
+	assert.ok(composer, 'team preset creation is reachable without opening New Project');
+	composer.props.onClick();
+	const renderedComposer = find(mainRender(), (node) => node.type === 'TeamComposer');
+	assert.ok(renderedComposer, 'existing team composer is reused');
+	renderedComposer.props.onCancel();
+	const selector = find(teamPage, (node) => node.type === 'select' && node.props.value === 'prj_t');
+	selector.props.onChange({ target: { value: 'prj_other' } });
+	const switching = find(mainRender(), (node) => node.type === 'TeamManagementPage');
+	assert.ok(switching.props.switching);
+	assert.equal(button(switching, 'addAgent'), null, 'no stale member editing is offered while switching');
+	await new Promise((resolve) => setTimeout(resolve, 20));
+	const other = find(mainRender(), (node) => node.type === 'TeamManagementPage');
+	assert.equal(other.props.project.id, 'prj_other', 'project switch stays on team management');
+	assert.deepEqual(Array.from(other.props.agents, (member) => member.id), ['a3'], 'new project gets only its own roster');
 });
