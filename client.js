@@ -31,7 +31,7 @@ window.__ModuleLoader__.load({
 			projects: '项目',
 			main: '主对话',
 			boardTab: '看板',
-			tabSituation: '态势',
+			tabSituation: '总览',
 			tabsAria: '项目视图',
 			composer: '写一条消息… @ 点名成员，可粘贴或拖入图片与文件',
 			attachAdd: '添加图片或文件',
@@ -223,6 +223,33 @@ window.__ModuleLoader__.load({
 			newProject: '新建项目',
 			addAgent: '添加成员',
 			newProjectTitle: '新建项目',
+			blueprintMode: '按蓝图试跑', blueprintPreset: '按团队预设', blueprintTitle: '首发试跑',
+			blueprintBusiness: '你做什么业务？', blueprintGoal: '这个月想达成什么？',
+			blueprintHumanWork: '你擅长什么，哪些工作或判断留给你？', blueprintHours: '每周能投入几小时？',
+			blueprintWork: '你想先交出去的工作是什么？', blueprintKind: '选择工作类别',
+			blueprintManual: '手工做一次的分钟数', blueprintFrequency: '每周做几次',
+			blueprintAddOption: '补充有耗时记录的候选', blueprintRemoveOption: '移除候选', blueprintPreview: '预览蓝图', blueprintEdit: '修改答案',
+			blueprintConfirm: '确认蓝图并创建项目', blueprintDocument: '查看完整蓝图与岗位提示词',
+			blueprintSample: '真实样本文字', blueprintSampleHint: '请提供一个样本。凭证和私密信息请先移除。',
+			blueprintStart: '确认样本并派发', blueprintRunning: '团队正在处理首发卡。草稿、证据和验收都在卡片内。',
+			blueprintMeasured: '每周预计节省 {minutes} 分钟', blueprintHumanMinutes: '本次人工分钟数（含准备和审核）',
+			blueprintMeasure: '确认草稿可用并记录耗时', blueprintExpand: '确认加入独立验收',
+			blueprintExpandHint: '本次草稿可用且节省了人工时间。你现在可以把质量验收交给独立岗位。',
+			blueprintRerun: '确认用同一样本复跑', blueprintRerunHint: '用原样本测试新的验收交接，复盘时与双人试跑比较。',
+			blueprintImprove: '本次没有进一步节省人工时间。先调整流程，再用原样本验证。',
+			blueprintReviewGap: '这次由人工完成验收。请调整流程并复跑，验证负责验收的岗位能独立交付。',
+			blueprintAdjustment: '这次要验证哪项调整？', blueprintComplete: '独立验收试跑已完成，人工耗时低于双人试跑。',
+			blueprintPaused: '项目已停止。恢复项目后可继续派发。', blueprintDecision: '查看待确认决策',
+			blueprintPmoHint: '按样本、验收和实测证据自动推进试跑，可逆决策也可代答。对外审批由你确认。',
+			blueprintLeadContact: '请在项目主对话联系团队负责人。',
+			blueprintProcessTitle: '试跑流程', blueprintPhaseSample: '样本', blueprintPhaseWork: '执行', blueprintPhaseReview: '验收', blueprintPhaseMeasure: '复盘', blueprintPhaseExpand: '扩编复跑',
+			blueprintSaveSample: '保存样本与基线', blueprintSaveAdjustment: '登记流程调整', blueprintSaveTime: '登记实际耗时', blueprintViewRecord: '查看试跑记录',
+			blueprintSampleNeeded: '待提供真实样本和手工基线', blueprintPrepared: '样本和基线已登记，等待派发',
+			blueprintWorkBy: '已派给 {name} 处理样本', blueprintReviewBy: '待 {name} 按清单验收',
+			blueprintActorFailed: '{name} 的会话出错，当前阶段等待恢复', blueprintViewMember: '查看成员',
+			blueprintDraftConfirmed: 'PMO 已依据验收确认草稿可用', blueprintTimeNeeded: '待登记本轮实际人工耗时', blueprintTimeQueued: '实际耗时已登记，等待复盘',
+			blueprintTimeRecorded: '已登记本轮人工耗时 {minutes} 分钟', blueprintBaselineProof: '手工基线 {minutes} 分钟', blueprintReviewProof: '验收 {done}/{total} 项',
+			blueprintAutoAdvance: 'PMO 将按已记录的证据推进', blueprintHumanAdvance: '待你确认下一阶段',
 			projectName: '项目名',
 			projectGoal: '目标',
 			workspace: '工作目录',
@@ -462,6 +489,12 @@ window.__ModuleLoader__.load({
 			q4Empty: '还没有完成',
 			viewAll: '查看全部',
 			quadrantMeta: 'Host 投影 · 事件流已连接（{time}）',
+			overviewAccepted: '近 7 天验收', overviewFirstPass: '一次验收通过率', overviewCycle: '认领至验收中位耗时', overviewAttention: '待你处理',
+			overviewSample: '近 7 天 {n} 个有记录的验收', overviewMinutes: '{minutes} 分钟', overviewDelivery: '交付流程', overviewAsOf: '统计截至 {time}',
+			overviewCollaboration: 'AI 协作', overviewDelivered: '交付 {n}', overviewReviewed: '验收 {n}', overviewActive: '在手 {n}',
+			overviewDaily: '近 7 天验收交付', overviewDailyValue: '{date} 前 24 小时内验收 {n} 项', overviewSkills: '已配置技能 {skills}',
+			overviewEvidence: '近期验收证据', overviewEvidenceCount: '{n} 条证据', overviewEmptyEvidence: '任务通过验收后，提交的证据会在这里显示。',
+			overviewAttentionTitle: '需要处理的事项',
 			q4Total: '最近 {n} 条 / 共 {m} 条',
 			catReview: '待验收',
 			catIrreversible: '不可撤回',
@@ -498,7 +531,7 @@ window.__ModuleLoader__.load({
 			projects: 'Projects',
 						main: 'Main',
 			boardTab: 'Board',
-			tabSituation: 'Situation',
+			tabSituation: 'Overview',
 			tabsAria: 'Project views',
 			composer: 'Write a message… @ a member; paste or drop images and files',
 			attachAdd: 'Add images or files',
@@ -691,6 +724,33 @@ window.__ModuleLoader__.load({
 			newProject: 'New project',
 			addAgent: 'Add member',
 			newProjectTitle: 'New project',
+			blueprintMode: 'Start with a blueprint', blueprintPreset: 'Use a team preset', blueprintTitle: 'Pilot workflow',
+			blueprintBusiness: 'What work do you do?', blueprintGoal: 'What do you want to achieve this month?',
+			blueprintHumanWork: 'What are you good at and want to keep doing yourself?', blueprintHours: 'How many hours can you spend per week?',
+			blueprintWork: 'What work would you hand off first?', blueprintKind: 'Choose a work category',
+			blueprintManual: 'Minutes per manual run', blueprintFrequency: 'Runs per week',
+			blueprintAddOption: 'Add a candidate with measured effort', blueprintRemoveOption: 'Remove candidate', blueprintPreview: 'Preview blueprint', blueprintEdit: 'Edit answers',
+			blueprintConfirm: 'Confirm blueprint and create project', blueprintDocument: 'View blueprint and role prompts',
+			blueprintSample: 'Text from a real sample', blueprintSampleHint: 'Provide one sample. Remove credentials and private information first.',
+			blueprintStart: 'Confirm sample and dispatch', blueprintRunning: 'The pilot task is in progress. Find its draft, evidence and review on the task card.',
+			blueprintMeasured: 'Estimated weekly savings of {minutes} minutes', blueprintHumanMinutes: 'Human minutes for this run, including preparation and review',
+			blueprintMeasure: 'Confirm the draft and record time', blueprintExpand: 'Confirm adding independent QA',
+			blueprintExpandHint: 'The draft met your needs and saved time. You can now hand review to a dedicated member.',
+			blueprintRerun: 'Confirm rerun on the same sample', blueprintRerunHint: 'Test the new review handoff with the same sample, then compare it to the two-agent run.',
+			blueprintImprove: 'The pilot saved no additional human time. Tune the workflow and rerun the same sample.',
+			blueprintReviewGap: 'A person reviewed this run. Adjust the workflow and rerun the sample so the assigned reviewer can complete it.',
+			blueprintAdjustment: 'What change will this run test?', blueprintComplete: 'Independent QA is working and took less human time than the two-agent pilot.',
+			blueprintPaused: 'The project is stopped. Resume it to dispatch work.', blueprintDecision: 'View pending decisions',
+			blueprintPmoHint: 'Automatically advance the pilot based on samples, QA and measured evidence. You confirm external actions.',
+			blueprintLeadContact: 'Contact the team lead in the project conversation.',
+			blueprintProcessTitle: 'Pilot progress', blueprintPhaseSample: 'Sample', blueprintPhaseWork: 'Work', blueprintPhaseReview: 'Review', blueprintPhaseMeasure: 'Measure', blueprintPhaseExpand: 'QA rerun',
+			blueprintSaveSample: 'Save sample and baseline', blueprintSaveAdjustment: 'Record change', blueprintSaveTime: 'Record actual time', blueprintViewRecord: 'View pilot record',
+			blueprintSampleNeeded: 'A real sample and manual baseline are needed', blueprintPrepared: 'Sample and baseline recorded. Ready to dispatch.',
+			blueprintWorkBy: 'Assigned to {name}', blueprintReviewBy: 'Waiting for {name} to review the checklist',
+			blueprintActorFailed: '{name} has a session error. This stage is waiting for recovery.', blueprintViewMember: 'View member',
+			blueprintDraftConfirmed: 'PMO confirmed the draft based on the review', blueprintTimeNeeded: 'Waiting for actual human time', blueprintTimeQueued: 'Actual time recorded. Waiting to assess savings.',
+			blueprintTimeRecorded: 'Recorded {minutes} human minutes', blueprintBaselineProof: 'Manual baseline {minutes} min', blueprintReviewProof: '{done}/{total} checks passed',
+			blueprintAutoAdvance: 'PMO will advance when the recorded evidence supports it', blueprintHumanAdvance: 'Waiting for you to confirm the next stage',
 			projectName: 'Project name',
 			projectGoal: 'Goal',
 			workspace: 'Workspace',
@@ -930,6 +990,12 @@ window.__ModuleLoader__.load({
 			q4Empty: 'Nothing completed yet',
 			viewAll: 'View all',
 			quadrantMeta: 'Host projection · event stream connected ({time})',
+			overviewAccepted: 'Accepted in 7 days', overviewFirstPass: 'First-pass acceptance', overviewCycle: 'Median claim-to-accept time', overviewAttention: 'Needs your attention',
+			overviewSample: '{n} recorded acceptances in 7 days', overviewMinutes: '{minutes} min', overviewDelivery: 'Delivery flow', overviewAsOf: 'Stats as of {time}',
+			overviewCollaboration: 'AI collaboration', overviewDelivered: '{n} delivered', overviewReviewed: '{n} reviewed', overviewActive: '{n} assigned',
+			overviewDaily: 'Accepted deliveries in the last 7 days', overviewDailyValue: '{n} accepted in the 24 hours before {date}', overviewSkills: 'Configured skills {skills}',
+			overviewEvidence: 'Recent acceptance evidence', overviewEvidenceCount: '{n} evidence entries', overviewEmptyEvidence: 'Submitted evidence appears here when a task is accepted.',
+			overviewAttentionTitle: 'Items to act on',
 			q4Total: 'Recent {n} / {m} total',
 			catReview: 'To accept',
 			catIrreversible: 'Irreversible',
@@ -1069,6 +1135,7 @@ window.__ModuleLoader__.load({
 
 		/** Only the four board columns; `blocked` stays a badge, never a column. */
 		function matchesFilter(task, filter, humanId) {
+			if (Object.hasOwn(STATUS, filter)) return task.status === filter;
 			if (filter === 'q1') {
 				return task.status === 'pending_acceptance'
 					|| (task.ownerId === humanId && task.status === 'pending' && task.blocked === true);
@@ -1088,15 +1155,16 @@ window.__ModuleLoader__.load({
 			.at-toasttext { min-width: 0; overflow-wrap: anywhere; }
 			.at-toastclose { border: 0; background: transparent; color: var(--dsw-alias-label-tertiary); font: inherit; font-size: 14px; line-height: 16px; cursor: pointer; padding: 0 2px; }
 			.at-root :focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
-			.at-top { height: 40px; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); }
+			.at-top { position: relative; contain: layout; z-index: 20; height: 40px; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); }
 			.at-brand { color: var(--dsw-alias-label-primary); font-size: 12px; font-weight: 500; white-space: nowrap; }
 			.at-spike { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-xs); color: var(--dsw-alias-label-tertiary); font-size: 10px; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 			.at-pending { margin-left: auto; height: 24px; padding: 0 8px; border: 1px solid var(--dsw-alias-state-warning-primary); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-state-warning-primary); font: inherit; font-size: 11px; line-height: 16px; cursor: pointer; white-space: nowrap; }
 			.at-topproject { margin-left: auto; min-width: 0; color: var(--dsw-alias-label-tertiary); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-			.at-mobile { display: none; position: relative; min-width: 0; }
+			.at-mobile { display: none; min-width: 0; }
 			.at-mobilesummary { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 8px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-sm); color: var(--dsw-alias-label-secondary); font-size: 11px; cursor: pointer; list-style: none; }
 			.at-mobilesummary::-webkit-details-marker { display: none; }
-			.at-mobilepop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; width: min(320px, calc(100vw - 32px)); width: min(320px, calc(100cqw - 16px)); max-height: 70vh; overflow-y: auto; overflow-x: hidden; padding: 8px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-1); box-shadow: var(--dsw-elevation-panel, 0 8px 24px var(--dsw-alias-bg-mask-2)); }
+			.at-mobilepop { position: fixed; top: calc(100% + 6px); inset-inline-start: 8px; width: min(320px, calc(100% - 16px)); max-height: 70vh; overflow-y: auto; overflow-x: hidden; padding: 8px; border: 1px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-1); box-shadow: var(--dsw-elevation-panel, 0 8px 24px var(--dsw-alias-bg-mask-2)); }
+			.at-mobile:not([open]) > .at-mobilepop { display: none; }
 			.at-grid { flex: 1; min-height: 0; min-width: 0; position: relative; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
 			.at-left { min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 8px 12px; border-right: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-base); scrollbar-width: thin; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }
 			.at-center { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--dsw-alias-bg-base); container-type: inline-size; container-name: at-center; }
@@ -1332,8 +1400,27 @@ window.__ModuleLoader__.load({
 			.at-coltoggle { margin-left: auto; min-height: 24px; padding: 0 4px; border: 0; background: transparent; color: var(--dsw-alias-label-tertiary); font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; }
 			.at-coltoggle:hover { color: var(--dsw-alias-label-primary); }
 			.at-colempty { padding: 4px; color: var(--dsw-alias-label-caption); font-size: 11px; line-height: 16px; }
-			.at-situation { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 12px 18px 16px; scrollbar-width: thin; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }
+			.at-situation { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-anchor: none; padding: 12px 18px 16px; scrollbar-width: thin; scrollbar-color: var(--dsw-alias-scrollbar-bg-l1) transparent; }
 			.at-situationinner { min-width: 0; }
+			.at-overview-section { min-width: 0; margin: 0 0 18px; }
+			.at-overview-heading { margin: 0 0 6px; color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 20px; font-weight: 600; }
+			.at-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap: 8px; min-width: 0; }
+			.at-overview-collaboration, .at-overview-evidence { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+			.at-overview-tile { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 9px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font: inherit; text-align: start; }
+			button.at-overview-tile { cursor: pointer; }
+			button.at-overview-tile:hover { border-color: var(--dsw-alias-state-business-primary); }
+			.at-overview-label, .at-overview-caption { color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; overflow-wrap: anywhere; }
+			.at-overview-value { font-size: 20px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+			.at-overview-flow { border-top: 2px solid var(--dsw-alias-border-l2); }
+			.at-overview-flow[data-status="in_progress"] { border-top-color: var(--dsw-alias-state-business-primary); }
+			.at-overview-flow[data-status="pending_acceptance"] { border-top-color: var(--dsw-alias-state-warning-primary); }
+			.at-overview-flow[data-status="done"] { border-top-color: var(--dsw-alias-state-success-primary); }
+			.at-overview-cardtitle { color: var(--dsw-alias-label-primary); font-size: 12px; line-height: 18px; font-weight: 600; overflow-wrap: anywhere; }
+			.at-overview-memberstats { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+			.at-overview-spark { height: 28px; margin: 4px 0 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; column-gap: 4px; list-style: none; padding: 0; }
+			.at-overview-spark li { min-width: 0; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--dsw-alias-border-l2); }
+			.at-overview-spark li[data-count]:not([data-count="0"]) { background: var(--dsw-alias-state-business-primary); }
+			.at-overview-caption.at-overview-excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 			.at-qmeta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: var(--dsw-alias-label-caption); font-size: 10px; line-height: 16px; }
 			.at-qmeta > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 			.at-quadrants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; min-width: 0; }
@@ -1442,6 +1529,23 @@ window.__ModuleLoader__.load({
 			/* 内容型弹窗（添加成员 / 人才市场、成员资料、新建项目、组队）：插件页面的 90% 宽高；确认框等小弹窗保持紧凑。 */
 			.at-modalback:has(> .at-modal-wide) { padding: 0; }
 			.at-modal.at-modal-wide { width: 90%; height: 90%; max-height: 90%; }
+			.at-modal.at-blueprint-dialog { width: min(720px, 90cqi); max-width: 90%; height: auto; }
+			.at-modal.at-blueprint-setup { width: min(820px, 90cqi); height: auto; }
+			.at-blueprint-fields { display: grid; gap: 10px; min-width: 0; }
+			.at-blueprint-fields fieldset { min-inline-size: 0; margin: 0; padding: 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-sm); }
+			.at-blueprint-fields p { margin: 0; overflow-wrap: anywhere; }
+			.at-blueprint-doc { margin: 0; padding: 10px; min-width: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-sm); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+			.at-blueprint-process { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 10px clamp(10px, 2.5cqi, 18px) 0; padding: 8px 10px; min-width: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-1); }
+			.at-blueprint-process > * { min-width: 0; }
+			.at-blueprint-process-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+			.at-blueprint-process-title { font-weight: 600; color: var(--dsw-alias-label-primary); }
+			.at-blueprint-process-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; }
+			.at-blueprint-process-steps li { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-top: 2px solid var(--dsw-alias-border-l2); padding-top: 3px; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 17px; }
+			.at-blueprint-process-steps li[data-state="done"] { color: var(--dsw-alias-label-secondary); border-color: var(--dsw-alias-state-success-primary); }
+			.at-blueprint-process-steps li[aria-current="step"] { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-state-business-primary); font-weight: 600; }
+			.at-blueprint-process-next, .at-blueprint-process-evidence { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+			.at-blueprint-process-next { font-size: 12px; line-height: 19px; }
+			.at-blueprint-process-evidence { min-height: 16px; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
 			/* 所有弹窗：标题栏固定在顶部，功能按钮在右上角；内容再长也不用滚到底找按钮。 */
 			.at-modal { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-rows: max-content; align-content: start; column-gap: 0; row-gap: 12px; padding-top: 0; }
 			.at-modal > * { grid-column: 1 / -1; min-width: 0; }
@@ -1593,6 +1697,9 @@ window.__ModuleLoader__.load({
 				.at-situation { padding: 12px 12px 16px; }
 			}
 			@container at-wb (max-width: 719px) {
+				.at-modal.at-blueprint-setup > .at-split { grid-template-columns: minmax(0, 1fr); }
+				.at-blueprint-setup > .at-modaltitle, .at-blueprint-dialog > .at-modaltitle { grid-column: 1 / -1; position: static; }
+				.at-blueprint-setup > .at-modalactions, .at-blueprint-dialog > .at-modalactions { grid-column: 1 / -1; grid-row: 2; padding-inline: 0; }
 				.at-grid { grid-template-columns: minmax(0, 1fr); }
 				.at-left { display: none; }
 				.at-mobile { display: block; }
@@ -1943,6 +2050,182 @@ window.__ModuleLoader__.load({
 			return h('div', { className: 'at-modalback', ref: backRef }, children);
 		}
 
+		const emptyBlueprintOpportunity = () => ({ kind: '', work: '', minutes: '', perWeek: '' });
+		const emptyBlueprintIntake = () => ({ business: '', humanWork: '', weeklyHours: '', opportunities: [emptyBlueprintOpportunity()] });
+
+		function BlueprintIntake({ t, intake, onChange, useCases }) {
+			const field = (label, value, update, options = {}) => h('label', { className: 'at-field' },
+				h('span', null, t(label)), h('input', { ...options, value, required: true, onChange: (event) => update(event.target.value) }));
+			const set = (key, value) => onChange({ ...intake, [key]: value });
+			const updateOpportunity = (index, key, value) => set('opportunities', intake.opportunities.map((item, i) => i === index ? { ...item, [key]: value } : item));
+			return h('div', { className: 'at-blueprint-fields' },
+				field('blueprintBusiness', intake.business, (value) => set('business', value), { maxLength: 240 }),
+				field('blueprintHumanWork', intake.humanWork, (value) => set('humanWork', value), { maxLength: 240 }),
+				field('blueprintHours', intake.weeklyHours, (value) => set('weeklyHours', value), { type: 'number', min: 0.1, max: 168, step: 'any' }),
+				intake.opportunities.map((item, index) => h('fieldset', { key: index, className: 'at-pane' },
+					h('legend', null, t(index === 0 ? 'blueprintWork' : 'blueprintAddOption')),
+					h('label', { className: 'at-field' }, h('span', null, t('blueprintKind')),
+						h('select', { required: true, value: item.kind, onChange: (event) => updateOpportunity(index, 'kind', event.target.value) },
+							h('option', { value: '' }, t('blueprintKind')),
+							useCases.map((entry) => h('option', {
+								key: entry.id, value: entry.id,
+								disabled: intake.opportunities.some((other, i) => i !== index && other.kind === entry.id),
+							}, entry.name)))),
+					field('blueprintWork', item.work, (value) => updateOpportunity(index, 'work', value), { maxLength: 160 }),
+					h('div', { className: 'at-fieldrow' },
+						field('blueprintManual', item.minutes, (value) => updateOpportunity(index, 'minutes', value), { type: 'number', min: 0.1, step: 'any' }),
+						field('blueprintFrequency', item.perWeek, (value) => updateOpportunity(index, 'perWeek', value), { type: 'number', min: 0.01, step: 'any' })),
+				index > 0 ? h('button', { className: 'at-btn at-btn-small', type: 'button', onClick: () => set('opportunities', intake.opportunities.filter((_, i) => i !== index)) }, t('blueprintRemoveOption')) : null)),
+				intake.opportunities.length < useCases.length ? h('button', {
+					className: 'at-btn', type: 'button', onClick: () => set('opportunities', [...intake.opportunities, emptyBlueprintOpportunity()]),
+				}, t('blueprintAddOption')) : null);
+		}
+
+		function BlueprintRunDialog({ t, progress, pmoAuto, stopped, decisionPending, onClose, onCommand, onTask, onInbox }) {
+			const [sample, setSample] = React.useState('');
+			const [minutes, setMinutes] = React.useState('');
+			const [humanMinutes, setHumanMinutes] = React.useState('');
+			const [adjustment, setAdjustment] = React.useState('');
+			const [busy, setBusy] = React.useState(false);
+			const [error, setError] = React.useState('');
+			const submitting = React.useRef(false);
+			const { stage, taskId, measurement, repeatsSample, samplePrepared, roleReviewed, confirmation } = progress;
+			const start = ['sample', 'improve', 'rerun'].includes(stage);
+			const collectSample = start && !samplePrepared && (!pmoAuto || stage !== 'rerun');
+			const autoReview = pmoAuto && roleReviewed;
+			const collectTime = stage === 'measure' && progress.humanMinutes === null;
+			let action = null;
+			if (start && !pmoAuto) action = { command: 'start', label: repeatsSample ? 'blueprintRerun' : 'blueprintStart' };
+			if (collectSample && pmoAuto) action = { command: 'prepare', label: stage === 'improve' ? 'blueprintSaveAdjustment' : repeatsSample ? 'blueprintRerun' : 'blueprintSaveSample', evidenceOnly: true };
+			if (stage === 'measure' && !autoReview) action = { command: 'measure', label: 'blueprintMeasure' };
+			if (collectTime && autoReview) action = { command: 'recordTime', label: 'blueprintSaveTime', evidenceOnly: true };
+			if (stage === 'expand' && !pmoAuto) action = { command: 'expand', label: 'blueprintExpand' };
+			const disabled = busy || (!action?.evidenceOnly && (decisionPending || (start && stopped)));
+			async function submit(event) {
+				event.preventDefault();
+				if (!action || submitting.current || disabled) return;
+				submitting.current = true;
+				setBusy(true);
+				setError('');
+				try {
+					const input = { taskId };
+					if (start) {
+						if (collectSample) Object.assign(input, repeatsSample ? { adjustment: adjustment.trim() } : { sample: sample.trim(), manualMinutes: Number(minutes) });
+					} else if (stage === 'measure') {
+						if (collectTime) input.humanMinutes = Number(humanMinutes);
+						if (!autoReview) input.confirmed = true;
+					} else {
+						input.confirmed = true;
+					}
+					await onCommand('project.blueprint.' + action.command, input);
+					setSample('');
+					setMinutes('');
+					setAdjustment('');
+					setHumanMinutes('');
+				} catch (err) {
+					setError(err?.message ?? String(err));
+				} finally {
+					submitting.current = false;
+					setBusy(false);
+				}
+			}
+			return h(ModalBack, { onClose: () => { if (!submitting.current) onClose(); } },
+				h('form', { className: 'at-modal at-blueprint-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('blueprintTitle'), onSubmit: submit },
+					h('h2', { className: 'at-modaltitle' }, t('blueprintTitle')),
+					h('div', { className: 'at-modalactions' },
+						h('button', { className: 'at-btn', type: 'button', disabled: busy, onClick: onClose }, t('close')),
+						action ? h('button', { className: 'at-btn at-btn-primary', type: 'submit', disabled }, t(busy ? 'saving' : action.label)) : null),
+					error ? h('div', { className: 'at-modalerror', role: 'alert' }, error) : null,
+					h('div', { className: 'at-blueprint-fields' },
+						decisionPending ? h('button', { className: 'at-btn', type: 'button', onClick: onInbox }, t('blueprintDecision')) : null,
+						stopped && start ? h('p', { role: 'status' }, t('blueprintPaused')) : null,
+						collectSample && !repeatsSample ? h('div', { className: 'at-blueprint-fields' },
+							h('h3', { className: 'at-panetitle' }, 'START HERE FIRST'), h('p', null, progress.startHere),
+							h('label', { className: 'at-field' }, t('blueprintManual'), h('input', { type: 'number', min: 0.1, max: 10080, step: 'any', required: true, value: minutes, onChange: (event) => setMinutes(event.target.value) })),
+							h('label', { className: 'at-field' }, t('blueprintSample'), h('textarea', { required: true, maxLength: 8000, rows: 5, value: sample, placeholder: t('blueprintSampleHint'), onChange: (event) => setSample(event.target.value) }))) : null,
+						start && samplePrepared ? h('p', { role: 'status' }, t('blueprintPrepared')) : null,
+						stage === 'working' ? h('p', { role: 'status' }, t('blueprintRunning')) : null,
+						confirmation ? h('p', { role: 'status' }, t('blueprintDraftConfirmed')) : null,
+						collectTime ? h('label', { className: 'at-field' }, t('blueprintHumanMinutes'),
+							h('input', { type: 'number', min: 0, max: 10080, step: 'any', required: true, value: humanMinutes, onChange: (event) => setHumanMinutes(event.target.value) })) : null,
+						stage === 'measure' && !collectTime ? h('p', null, tf(t, 'blueprintTimeRecorded', { minutes: progress.humanMinutes })) : null,
+						measurement ? h('strong', null, tf(t, 'blueprintMeasured', { minutes: measurement.savedPerWeek })) : null,
+						stage === 'expand' ? h('p', null, t(pmoAuto ? 'blueprintAutoAdvance' : 'blueprintExpandHint')) : null,
+						start && repeatsSample ? h('div', { className: 'at-blueprint-fields' },
+							h('p', null, t(stage === 'improve' ? (progress.needsRoleReview ? 'blueprintReviewGap' : 'blueprintImprove') : 'blueprintRerunHint')),
+							collectSample ? h('label', { className: 'at-field' }, t('blueprintAdjustment'), h('textarea', {
+								rows: 2, maxLength: 500, required: stage === 'improve', value: adjustment, onChange: (event) => setAdjustment(event.target.value),
+							})) : null) : null,
+						stage === 'complete' ? h('p', null, t('blueprintComplete')) : null,
+						taskId ? h('button', { className: 'at-btn', type: 'button', onClick: () => onTask(taskId) }, t('taskDetail')) : null,
+						h('details', null, h('summary', null, t('blueprintDocument')), h('pre', { className: 'at-blueprint-doc' }, progress.markdown)))));
+		}
+
+		const BLUEPRINT_PHASES = ['blueprintPhaseSample', 'blueprintPhaseWork', 'blueprintPhaseReview', 'blueprintPhaseMeasure', 'blueprintPhaseExpand'];
+
+		function BlueprintProcess({ t, progress, task, agents, stopped, pmoAuto, decision, onManage, onTask, onInbox, onAgent }) {
+			const { stage, samplePrepared, roleReviewed, confirmation, humanMinutes, manualMinutes } = progress;
+			const reviewing = task?.status === 'pending_acceptance';
+			const responsible = reviewing && task.qaRequired
+				? agents.find((agent) => agent.qa)
+				: agents.find((agent) => agent.id === (reviewing ? task?.ownerId : task?.assigneeId));
+			let phase = 0;
+			let next = t(samplePrepared ? 'blueprintPrepared' : progress.repeatsSample ? 'blueprintRerunHint' : 'blueprintSampleNeeded');
+			let action = samplePrepared ? 'blueprintTitle' : progress.repeatsSample ? 'blueprintRerun' : 'blueprintSaveSample';
+			let onAction = onManage;
+			if (stage === 'working') {
+				phase = reviewing ? 2 : 1;
+				next = reviewing ? tf(t, 'blueprintReviewBy', { name: responsible?.name ?? task?.owner ?? t('owner') }) : tf(t, 'blueprintWorkBy', { name: task?.assignee ?? t('executor') });
+				action = 'taskDetail';
+				onAction = onTask;
+				if (responsible?.status === 'failed') {
+					next = tf(t, 'blueprintActorFailed', { name: responsible.name });
+					action = 'blueprintViewMember';
+					onAction = () => onAgent(responsible);
+				}
+			} else if (stage === 'measure') {
+				phase = 3;
+				next = t(humanMinutes === null ? 'blueprintTimeNeeded' : 'blueprintTimeQueued');
+				action = pmoAuto && roleReviewed ? (humanMinutes === null ? 'blueprintSaveTime' : 'blueprintViewRecord') : 'blueprintMeasure';
+			} else if (stage === 'improve') {
+				phase = 3;
+				next = t(progress.needsRoleReview ? 'blueprintReviewGap' : 'blueprintImprove');
+				action = 'blueprintSaveAdjustment';
+			} else if (stage === 'expand' || stage === 'rerun') {
+				phase = 4;
+				next = t(pmoAuto ? 'blueprintAutoAdvance' : 'blueprintHumanAdvance');
+				action = pmoAuto ? 'blueprintViewRecord' : stage === 'expand' ? 'blueprintExpand' : 'blueprintRerun';
+			} else if (stage === 'complete') {
+				phase = BLUEPRINT_PHASES.length;
+				next = t('blueprintComplete');
+				action = 'blueprintViewRecord';
+			}
+			if (task?.qaRequired && stage !== 'complete') phase = 4;
+			if (stopped && stage !== 'complete') next = t('blueprintPaused');
+			if (decision) {
+				next = decision.ref?.title || t('blueprintDecision');
+				action = 'blueprintDecision';
+				onAction = onInbox;
+			}
+			const measured = progress.measurement ?? progress.v1Measurement;
+			const evidence = [
+				manualMinutes === null ? '' : tf(t, 'blueprintBaselineProof', { minutes: manualMinutes }),
+				confirmation ? t('blueprintDraftConfirmed') : '',
+				task?.qaChecklist?.length ? tf(t, 'blueprintReviewProof', { done: task.qaChecks?.length ?? 0, total: task.qaChecklist.length }) : '',
+				measured ? tf(t, 'blueprintMeasured', { minutes: measured.savedPerWeek }) : '',
+			].filter(Boolean).join(' · ');
+			return h('section', { className: 'at-blueprint-process', 'aria-label': t('blueprintProcessTitle') },
+				h('div', { className: 'at-blueprint-process-head' },
+					h('strong', { className: 'at-blueprint-process-title' }, t('blueprintProcessTitle')),
+					h('button', { className: 'at-btn at-btn-small', type: 'button', onClick: onAction, 'data-blueprint-action': action }, t(action))),
+				h('ol', { className: 'at-blueprint-process-steps' }, BLUEPRINT_PHASES.map((key, index) => h('li', {
+					key, 'data-state': index < phase ? 'done' : 'planned', 'aria-current': index === phase ? 'step' : undefined,
+				}, t(key)))),
+				h('div', { 'aria-live': 'polite' },
+					h('span', { className: 'at-blueprint-process-next', title: next }, next),
+					h('small', { className: 'at-blueprint-process-evidence', title: evidence }, evidence)));
+		}
+
 		/**
 		 * 自绘确认/输入对话框（替代原生 confirm/prompt）：confirm 布尔、
 		 * prompt 文本、choice 选项。模块级组件 + 调用方自增 key 保证每次
@@ -2028,7 +2311,7 @@ window.__ModuleLoader__.load({
 			const filtered = (filter === 'all' ? tasks : tasks.filter((task) => matchesFilter(task, filter, humanId)))
 				.slice()
 				.sort((left, right) => (right.number ?? 0) - (left.number ?? 0));
-			const filterName = filter === 'all' ? '' : t(filter === 'q1' ? 'q1Title' : filter === 'q2' ? 'q2Title' : filter === 'q3' ? 'q3Title' : 'q4Title');
+			const filterName = filter === 'all' ? '' : t(STATUS[filter]?.label ?? QUADRANTS.find((quadrant) => quadrant.key === filter)?.name ?? 'q4Title');
 			const bar = filter === 'all' ? null : h('div', { className: 'at-boardbar', role: 'status' },
 				h('span', { className: 'at-filterchip' }, tf(t, 'filterLabel', { name: filterName }) + ' · ' + tf(t, 'itemCount', { n: filtered.length })),
 				q1Extra > 0 ? h('span', { className: 'at-filternote' }, tf(t, 'filterInboxExtra', { n: q1Extra })) : null,
@@ -2146,7 +2429,7 @@ window.__ModuleLoader__.load({
 		}
 
 		function TeamPulse({ t, agents, tasks, onOpen, onCancelAllPending, cancelBusy }) {
-			const active = tasks.filter((task) => ['pending', 'in_progress', 'pending_acceptance'].includes(task.status)).slice(-5);
+			const active = tasks.filter((task) => ['pending', 'in_progress', 'pending_acceptance'].includes(task.status));
 			const pendingTasks = tasks.filter((task) => task.status === 'pending');
 			const running = agents.filter((agent) => agent.status === 'running');
 			const starting = active.length === 0 && tasks.length === 0 && running.length > 0;
@@ -2167,7 +2450,7 @@ window.__ModuleLoader__.load({
 						? h('button', { className: 'at-btn at-btn-small', type: 'button', onClick: () => onCancelAllPending(pendingTasks), disabled: cancelBusy === true, title: t('cancelAllHint') }, cancelBusy ? t('working') : tf(t, 'cancelAllPending', { n: pendingTasks.length }))
 						: null),
 				active.length
-					? h('div', { className: 'at-teampulselist' }, active.map((task) => h('button', {
+				? h('div', { className: 'at-teampulselist' }, active.slice(-5).map((task) => h('button', {
 						key: task.id,
 						className: 'at-teampulsetask',
 						type: 'button',
@@ -2725,7 +3008,7 @@ window.__ModuleLoader__.load({
 			const [mention, setMention] = React.useState(null);
 			const [dragging, setDragging] = React.useState(false);
 			useFitTextarea(boxRef, draft);
-			const candidates = mention === null ? [] : mentionCandidates(agents, mention.query);
+			const candidates = mention === null || !onMode ? [] : mentionCandidates(agents, mention.query);
 			const track = (el) => {
 				const found = el ? mentionQuery(el.value, el.selectionStart ?? el.value.length) : null;
 				setMention(found === null ? null : { ...found, caret: el.selectionStart ?? el.value.length, index: 0 });
@@ -2825,9 +3108,9 @@ window.__ModuleLoader__.load({
 								onChange: (event) => onQaChecklist(event.target.value),
 							}) : null) : null,
 						h('div', { className: 'at-barrow' },
-							h('div', { className: 'at-mode', role: 'group', 'aria-label': t('modeAria') },
+							onMode ? h('div', { className: 'at-mode', role: 'group', 'aria-label': t('modeAria') },
 								h('button', { type: 'button', 'aria-pressed': mode === 'discuss', onClick: () => onMode('discuss') }, t('discuss')),
-								h('button', { type: 'button', 'aria-pressed': mode === 'task', onClick: () => onMode('task') }, t('taskMode'))),
+								h('button', { type: 'button', 'aria-pressed': mode === 'task', onClick: () => onMode('task') }, t('taskMode'))) : null,
 							discuss ? h('button', { className: 'at-attachbtn', type: 'button', title: t('attachAdd'), 'aria-label': t('attachAdd'), disabled, onClick: () => fileRef.current?.click() }, h(Ico, { name: 'clip' })) : null,
 							h('input', { ref: fileRef, type: 'file', multiple: true, hidden: true, onChange: (event) => { attach(event.target.files); event.target.value = ''; } }),
 							mode === 'task' ? h('label', { className: 'at-qacheck' },
@@ -2895,7 +3178,62 @@ window.__ModuleLoader__.load({
 					h('button', { className: 'at-qmore', type: 'button', disabled: count === 0, onClick: () => onViewAll(quadrant.key) }, t('viewAll'))));
 		}
 
-		function Situation({ t, quadrants, tasks, onItem, onViewAll }) {
+		function ProjectOverview({ t, overview, counts, quadrants, tasks, agents, onViewAll, onTask, onAgent }) {
+			const metrics = [
+				{ key: 'accepted', label: 'overviewAccepted', value: overview.accepted },
+				{ key: 'firstPass', label: 'overviewFirstPass', value: overview.sampleSize ? Math.round(100 * overview.firstPass / overview.sampleSize) + '%' : '—', samples: overview.sampleSize },
+				{ key: 'cycle', label: 'overviewCycle', value: overview.medianMinutes === null ? '—' : tf(t, 'overviewMinutes', { minutes: overview.medianMinutes }), samples: overview.cycleSamples },
+				{ key: 'attention', label: 'overviewAttention', value: quadrants.q1.count, onClick: () => onViewAll('q1') },
+			];
+			const flow = [['pending', counts.todo], ['in_progress', counts.in_progress], ['pending_acceptance', counts.pending_acceptance], ['done', counts.done]];
+			const members = new Map(agents.map((agent) => [agent.id, agent]));
+			const peak = Math.max(1, ...overview.collaboration.flatMap((row) => row.daily));
+			const taskById = new Map(tasks.map((task) => [task.id, task]));
+			const evidence = overview.evidenceTaskIds.map((id) => taskById.get(id)).filter(Boolean);
+			return h(React.Fragment, null,
+				h('div', { className: 'at-overview-section at-overview-grid', 'aria-label': t('tabSituation') }, metrics.map((metric) =>
+					h(metric.onClick ? 'button' : 'div', { key: metric.key, className: 'at-overview-tile', 'data-overview-metric': metric.key,
+						...(metric.onClick ? { type: 'button', onClick: metric.onClick } : {}),
+					}, h('span', { className: 'at-overview-label' }, t(metric.label)), h('strong', { className: 'at-overview-value' }, metric.value),
+						metric.samples !== undefined ? h('span', { className: 'at-overview-caption' }, tf(t, 'overviewSample', { n: metric.samples })) : null))),
+				h('section', { className: 'at-overview-section', 'aria-labelledby': 'at-overview-delivery' },
+					h('h2', { className: 'at-overview-heading', id: 'at-overview-delivery' }, t('overviewDelivery')),
+					h('div', { className: 'at-overview-grid' }, flow.map(([status, count]) => h('button', {
+						key: status, type: 'button', className: 'at-overview-tile at-overview-flow', 'data-status': status, onClick: () => onViewAll(status),
+					}, h('span', { className: 'at-overview-label' }, t(statusMeta(status).label)), h('strong', { className: 'at-overview-value' }, count))))),
+				overview.collaboration.length ? h('section', { className: 'at-overview-section', 'aria-labelledby': 'at-overview-collaboration' },
+					h('h2', { className: 'at-overview-heading', id: 'at-overview-collaboration' }, t('overviewCollaboration')),
+					h('div', { className: 'at-overview-grid at-overview-collaboration' }, overview.collaboration.map((row) => {
+						const agent = members.get(row.memberId);
+						if (!agent) return null;
+						const skills = (agent.skills ?? []).join('、');
+						return h('button', { key: agent.id, type: 'button', className: 'at-overview-tile', onClick: () => onAgent(agent) },
+							h('span', { className: 'at-overview-cardtitle' }, agent.name),
+							agent.role && agent.role !== agent.name ? h('span', { className: 'at-overview-caption' }, agent.role) : null,
+							h('span', { className: 'at-overview-caption at-overview-memberstats' },
+								h('span', null, tf(t, 'overviewActive', { n: row.active })), h('span', null, tf(t, 'overviewDelivered', { n: row.deliveries })), h('span', null, tf(t, 'overviewReviewed', { n: row.reviews }))),
+							h('ol', { className: 'at-overview-spark', 'aria-label': t('overviewDaily') }, row.daily.map((count, index) => {
+								const at = overview.dayEnds[index];
+								const date = new Date(at).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' });
+								const label = tf(t, 'overviewDailyValue', { date, n: count });
+							return h('li', { key: index, title: label, 'aria-label': label, 'data-count': count, style: { height: (100 * count / peak) + '%' } });
+							})),
+							skills ? h('span', { className: 'at-overview-caption at-overview-excerpt', title: skills }, tf(t, 'overviewSkills', { skills })) : null);
+					}))) : null,
+				h('section', { className: 'at-overview-section', 'aria-labelledby': 'at-overview-evidence' },
+					h('h2', { className: 'at-overview-heading', id: 'at-overview-evidence' }, t('overviewEvidence')),
+					evidence.length ? h('div', { className: 'at-overview-grid at-overview-evidence' }, evidence.map((task) => {
+						const entry = task.submission?.evidence.find((item) => item.label.trim() || item.ref.trim());
+						const excerpt = entry?.label.trim() || entry?.ref.trim();
+						const meta = [task.acceptedBy ? tf(t, 'acceptedBy', { name: task.acceptedBy }) : '', tf(t, 'overviewEvidenceCount', { n: task.evidenceCount })].filter(Boolean);
+						return h('button', { key: task.id, type: 'button', className: 'at-overview-tile', onClick: (event) => onTask(task, event) },
+							h('span', { className: 'at-overview-cardtitle' }, '#' + (task.number ?? task.id) + ' ' + task.title),
+							h('span', { className: 'at-overview-caption at-overview-excerpt' }, excerpt?.slice(0, 240)),
+							h('span', { className: 'at-overview-caption' }, meta.join(' · ')));
+					})) : h('div', { className: 'at-overview-caption' }, t('overviewEmptyEvidence'))));
+		}
+
+		function Situation({ t, quadrants, tasks, overview, counts, agents, onItem, onViewAll, onTask, onAgent }) {
 			if (!quadrants) {
 				return h('div', { className: 'at-situation', role: 'tabpanel', id: 'at-panel-situation', 'aria-labelledby': 'at-tab-situation' },
 					h('div', { className: 'at-situationinner' },
@@ -2912,8 +3250,10 @@ window.__ModuleLoader__.load({
 			return h('div', { className: 'at-situation', role: 'tabpanel', id: 'at-panel-situation', 'aria-labelledby': 'at-tab-situation' },
 				h('div', { className: 'at-situationinner' },
 					h('div', { className: 'at-qmeta' },
-						h('span', null, mood + ' · ' + tf(t, 'quadrantMeta', { time: fmtTime(quadrants.generatedAt) })),
-						quadrants.rev ? h('span', null, 'rev ' + quadrants.rev) : null),
+						h('span', null, mood),
+						h('span', null, tf(t, 'overviewAsOf', { time: fmtTime(quadrants.generatedAt) }))),
+					overview && counts ? h(ProjectOverview, { t, overview, counts, quadrants, tasks, agents, onViewAll, onTask, onAgent }) : null,
+					h('h2', { className: 'at-overview-heading' }, t('overviewAttentionTitle')),
 					h('div', { className: 'at-quadrants' }, QUADRANTS.map((quadrant) => {
 						const block = quadrants[quadrant.key] ?? { count: 0, items: [] };
 						return h(QuadrantCard, {
@@ -3643,7 +3983,7 @@ window.__ModuleLoader__.load({
 			const [tab, setTab] = React.useState('main');
 			const [selected, setSelected] = React.useState('');
 			const [threadOpen, setThreadOpen] = React.useState(false);
-			const [mode, setMode] = React.useState('discuss');
+			const [draftMode, setMode] = React.useState('discuss');
 			const [qaTask, setQaTask] = React.useState(false);
 			const [taskDefinition, setTaskDefinition] = React.useState('');
 			const [qaChecklistText, setQaChecklistText] = React.useState('');
@@ -3777,6 +4117,12 @@ window.__ModuleLoader__.load({
 			const sendingRef = React.useRef(false);
 			scopeRef.current = scope;
 			const [nBusy, setNBusy] = React.useState(false);
+			const [nBlueprintMode, setNBlueprintMode] = React.useState(false);
+			const [nIntake, setNIntake] = React.useState(emptyBlueprintIntake);
+			const [blueprintOptions, setBlueprintOptions] = React.useState([]);
+			const [blueprintPreview, setBlueprintPreview] = React.useState(null);
+			const [blueprintOpen, setBlueprintOpen] = React.useState('');
+			const newProjectBusy = React.useRef(false);
 			const [nError, setNError] = React.useState('');
 			const [pSuccessor, setPSuccessor] = React.useState('');
 			const [pBusy, setPBusy] = React.useState(false);
@@ -4093,8 +4439,15 @@ window.__ModuleLoader__.load({
 				...projectRecord,
 				workspacePath: projectRecord.workspacePath || (data.project?.id === projectRecord.id ? data.project.workspacePath ?? '' : ''),
 			};
+			const blueprintProgress = data.project?.id === project?.id ? data.blueprint ?? null : null;
+			const mode = blueprintProgress ? 'discuss' : draftMode;
 			const humanId = (data.members ?? []).find((member) => member.kind === 'human')?.id ?? null;
 			const tasks = data.tasks;
+			const blueprintTask = blueprintProgress ? tasks.find((task) => task.id === blueprintProgress.taskId) : null;
+			const blueprintDecisions = blueprintProgress ? data.inbox.filter((item) => item.projectId === project.id
+				&& item.ref?.blueprintDecision === true && item.ref.taskId === blueprintProgress.taskId
+				&& (item.state === 'unread' || item.state === 'read')) : [];
+			const blueprintDecision = blueprintDecisions.find((item) => item.ref.humanOnly) ?? blueprintDecisions[0];
 			const boardTaskCount = tasks.filter((task) => ['pending', 'in_progress', 'pending_acceptance', 'done'].includes(task.status)).length;
 			const selectedTask = tasks.find((task) => task.id === selected) ?? tasks[0] ?? null;
 			const thread = threadFor(data, selectedTask?.id);
@@ -4284,7 +4637,7 @@ window.__ModuleLoader__.load({
 				setBoardFilter(key);
 				setTab('board');
 				setNote('');
-				if (key === 'q4') setDoneOpen(true);
+				if (key === 'q4' || key === 'done') setDoneOpen(true);
 			}
 			function goConversation() {
 				closeMobile();
@@ -4387,6 +4740,9 @@ window.__ModuleLoader__.load({
 				setNWorkspace(data?.defaultWorkspace ?? '');
 				setNError('');
 				setNTeam('');
+				setNBlueprintMode(false);
+				setNIntake(emptyBlueprintIntake());
+				setBlueprintPreview(null);
 				setTeamComposeOpen(false);
 				void loadTeams();
 				setNewOpen(true);
@@ -4462,6 +4818,7 @@ window.__ModuleLoader__.load({
 					if (!response.ok) throw new Error((body && body.error && body.error.message) || ('HTTP ' + response.status));
 					if (seq !== teamLoadSeqRef.current) return;
 					setTeamList(Array.isArray(body && body.teams) ? body.teams : []);
+					setBlueprintOptions(Array.isArray(body?.blueprintUseCases) ? body.blueprintUseCases : []);
 					const available = Array.isArray(body?.teams) ? body.teams.filter((entry) => !entry.broken) : [];
 					const wanted = select || body?.defaultTeam || 'default';
 					setNTeam(available.some((team) => team.id === wanted) ? wanted : available[0]?.id ?? '');
@@ -4484,21 +4841,41 @@ window.__ModuleLoader__.load({
 				}
 			}
 			async function createProject() {
-				if (!nName.trim() || !nWorkspace.trim() || nBusy) return;
+				if (!nName.trim() || !nWorkspace.trim() || newProjectBusy.current) return;
+				newProjectBusy.current = true;
 				setNBusy(true);
 				setNError('');
 				try {
-					const result = await runCommand('project.create', { name: nName.trim(), goal: nGoal.trim(), workspacePath: nWorkspace.trim(), ...(nTeam ? { team: nTeam } : {}) });
+					const input = { name: nName.trim(), goal: nGoal.trim(), workspacePath: nWorkspace.trim() };
+					if (nBlueprintMode) {
+						input.blueprint = {
+							...nIntake,
+							weeklyHours: Number(nIntake.weeklyHours),
+							opportunities: nIntake.opportunities.map((item) => ({ ...item, minutes: Number(item.minutes), perWeek: Number(item.perWeek) })),
+						};
+						if (!blueprintPreview) {
+							setBlueprintPreview(await runCommand('project.blueprint.preview', input));
+							return;
+						}
+						input.blueprintId = blueprintPreview.id;
+						input.blueprintFingerprint = blueprintPreview.fingerprint;
+					} else if (nTeam) {
+						input.team = nTeam;
+					}
+					const result = await runCommand('project.create', input);
 					const next = result.project;
 					setNewOpen(false);
 					setScope('project');
 					setTab('main');
+					setMode('discuss');
 					await reloadData(next.id);
 					setProjectId(next.id);
+					if (nBlueprintMode) setBlueprintOpen(next.id);
 					say(tf(t, 'projectCreated', { name: next.name }));
 				} catch (error) {
 					setNError(error?.message ?? String(error));
 				} finally {
+					newProjectBusy.current = false;
 					setNBusy(false);
 				}
 			}
@@ -4773,6 +5150,11 @@ window.__ModuleLoader__.load({
 			}
 			async function openAgentChat(agent) {
 				closeMobile();
+				if (blueprintProgress && agent.duty !== 'lead') {
+					say(t('blueprintLeadContact'));
+					openProfile(agent);
+					return;
+				}
 				const service = ctx?.get?.('uiWorkspace') ?? ctx?.uiWorkspace;
 				if (service?.openSession === undefined) {
 					say(t('agentChatUnavailable'));
@@ -5527,10 +5909,11 @@ window.__ModuleLoader__.load({
 						humanId,
 					})
 					: tab === 'situation'
-						? h(Situation, { t, quadrants, tasks, onItem: openQuadrantItem, onViewAll: viewQuadrant })
+						? h(Situation, { t, quadrants, tasks, overview: data.overview, counts: data.board?.counts, agents: data.agents,
+							onItem: openQuadrantItem, onViewAll: viewQuadrant, onTask: openTask, onAgent: openProfile })
 						: h(React.Fragment, null, h('div', { className: 'at-stream', role: 'tabpanel', id: 'at-panel-main', 'aria-labelledby': 'at-tab-main', ref: streamRef, onScroll: onStreamScroll },
 							h('div', { className: 'at-streaminner', role: 'log', 'aria-live': 'polite', 'aria-label': t('streamAria') },
-								h(TeamPulse, { t, agents: data.agents, tasks, onOpen: openTask, onCancelAllPending: cancelAllPending, cancelBusy: cancelAllBusy }),
+								blueprintProgress ? null : h(TeamPulse, { t, agents: data.agents, tasks, onOpen: openTask, onCancelAllPending: cancelAllPending, cancelBusy: cancelAllBusy }),
 								data.stream.length
 									? data.stream.map((item) => h(StreamMessage, {
 										key: item.id,
@@ -5578,7 +5961,7 @@ window.__ModuleLoader__.load({
 								h('button', {
 									className: cx('at-pmobtn', project.pmoAuto !== false && 'at-pmo-on'),
 									type: 'button',
-									title: t('pmoHint'),
+									title: t(blueprintProgress ? 'blueprintPmoHint' : 'pmoHint'),
 									'aria-pressed': project.pmoAuto !== false,
 									onClick: togglePmo,
 								}, project.pmoAuto !== false ? t('pmoOn') : t('pmoOff')),
@@ -5635,6 +6018,11 @@ window.__ModuleLoader__.load({
 									tabIndex: tab === 'situation' ? 0 : -1,
 									onClick: () => selectTab('situation'),
 								}, t('tabSituation')))),
+						blueprintProgress && scope === 'project' && !memberViewAgent ? h(BlueprintProcess, {
+							t, progress: blueprintProgress, task: blueprintTask, agents: data.agents, stopped: runStopped,
+							pmoAuto: project.pmoAuto !== false, decision: blueprintDecision,
+							onManage: () => setBlueprintOpen(project.id), onTask: (event) => openTask(blueprintTask, event), onInbox: switchInbox, onAgent: openProfile,
+						}) : null,
 						note ? h('div', { className: 'at-notewrap' },
 							h('div', { className: 'at-note', role: 'status' },
 								h('span', { className: 'at-notetext' }, note),
@@ -5653,7 +6041,7 @@ window.__ModuleLoader__.load({
 							onQaRequired: setQaTask,
 							onDefinition: setTaskDefinition,
 							onQaChecklist: setQaChecklistText,
-							onMode: setMode,
+							onMode: blueprintProgress ? null : setMode,
 							onDraft: setDraft,
 							onSend: send,
 							inputRef: composerInputRef,
@@ -5894,9 +6282,9 @@ window.__ModuleLoader__.load({
 							h('div', { className: 'at-modalactions' },
 								h('button', { className: 'at-btn', type: 'button', onClick: () => setWorkspaceOpen(false), disabled: workspaceBusy }, t('cancel')),
 								h('button', { className: 'at-btn at-btn-primary', type: 'submit', disabled: workspaceBusy || !workspaceDraft.trim() }, workspaceBusy ? t('saving') : t('workspaceSave'))))) : null,
-					newOpen ? h(ModalBack, { onClose: () => setNewOpen(false) },
+					newOpen ? h(ModalBack, { onClose: () => { if (!newProjectBusy.current) setNewOpen(false); } },
 						h('form', {
-							className: 'at-modal at-modal-wide',
+							className: cx('at-modal at-modal-wide', nBlueprintMode && 'at-blueprint-setup'),
 							role: 'dialog',
 							'aria-modal': 'true',
 							'aria-label': t('newProjectTitle'),
@@ -5905,31 +6293,44 @@ window.__ModuleLoader__.load({
 							h('h2', { className: 'at-modaltitle' }, withIco('folderPlus', t('newProjectTitle'), 16)),
 							h('div', { className: 'at-modalactions' },
 								h('button', { className: 'at-btn', type: 'button', onClick: () => setNewOpen(false), disabled: nBusy }, withIco('close', t('cancel'))),
-								h('button', { className: 'at-btn at-btn-primary', type: 'submit', disabled: nBusy || !nName.trim() || !nWorkspace.trim() }, withIco('check', nBusy ? t('saving') : t('projectCreate')))),
+								blueprintPreview ? h('button', { className: 'at-btn', type: 'button', disabled: nBusy, onClick: () => { setBlueprintPreview(null); setNError(''); } }, t('blueprintEdit')) : null,
+								h('button', { className: 'at-btn at-btn-primary', type: 'submit', disabled: nBusy || !nName.trim() || !nWorkspace.trim() || (nBlueprintMode && blueprintOptions.length === 0) },
+									withIco('check', t(nBusy ? 'saving' : !nBlueprintMode ? 'projectCreate' : blueprintPreview ? 'blueprintConfirm' : 'blueprintPreview')))),
 							nError ? h('div', { className: 'at-modalerror', role: 'alert' }, nError) : null,
-							h('div', { className: 'at-split' },
+							blueprintPreview ? h('pre', { className: 'at-blueprint-doc' }, blueprintPreview.markdown) : h('div', { className: 'at-mode at-addtabs', role: 'group', 'aria-label': t('projectTeam') },
+								h('button', { type: 'button', disabled: nBusy, 'aria-pressed': !nBlueprintMode, onClick: () => { setNBlueprintMode(false); setNError(''); } }, t('blueprintPreset')),
+								h('button', { type: 'button', disabled: nBusy, 'aria-pressed': nBlueprintMode, onClick: () => { setNBlueprintMode(true); setNError(''); } }, t('blueprintMode'))),
+							blueprintPreview ? null : h('div', { className: 'at-split' },
 								h('div', { className: 'at-pane' },
 									h('label', { className: 'at-field' }, h('span', null, t('projectName')),
 										h('input', { value: nName, onChange: (event) => setNName(event.target.value), autoFocus: true })),
-									h('label', { className: 'at-field' }, h('span', null, t('projectGoal')),
-										h('textarea', { value: nGoal, rows: 5, onChange: (event) => setNGoal(event.target.value) })),
+									h('label', { className: 'at-field' }, h('span', null, t(nBlueprintMode ? 'blueprintGoal' : 'projectGoal')),
+										h('textarea', { value: nGoal, rows: nBlueprintMode ? 3 : 5, required: nBlueprintMode, maxLength: nBlueprintMode ? 500 : undefined, onChange: (event) => setNGoal(event.target.value) })),
 									h('label', { className: 'at-field' }, h('span', null, t('workspace')),
 										h('div', { className: 'at-inlineadd' },
 											h('input', { value: nWorkspace, onChange: (event) => setNWorkspace(event.target.value), placeholder: data?.workspaceExample ?? t('workspacePathPlaceholder') }),
 											h('button', { className: 'at-btn at-btn-small', type: 'button', onClick: pickNewWorkspace }, withIco('folderPlus', t('workspaceChoose'), 12)))),
-									h('label', { className: 'at-field' }, h('span', null, t('projectTeam')),
+									nBlueprintMode ? null : h('label', { className: 'at-field' }, h('span', null, t('projectTeam')),
 										teamList === null ? h('div', { className: 'at-modalmeta' }, t('talentLoading'))
 											: h('select', { value: nTeam, onChange: (event) => setNTeam(event.target.value) }, teamList.filter((entry) => !entry.broken).map((entry) => h('option', { key: entry.id, value: entry.id }, entry.name + '（' + entry.members.length + '）' + (entry.source === 'user' ? ' · ' + t('talentUser') : ''))))),
 									teamLoadError ? h('div', { className: 'at-modalerror', role: 'alert' }, teamLoadError) : null,
-									h('div', { className: 'at-tcpick' },
+									nBlueprintMode ? null : h('div', { className: 'at-tcpick' },
 										h('button', { className: 'at-btn at-btn-small at-btn-accent', type: 'button', onClick: openTeamComposer }, withIco('users', t('teamCompose'), 12)),
 										selectedTeam && selectedTeam.source === 'user' ? h('button', { className: 'at-btn at-btn-small at-btn-danger', type: 'button', onClick: () => void removeTeam(selectedTeam) }, withIco('close', t('teamDelete'), 12)) : null)),
 								// 右栏：选中团队的成员卡片（名字、岗位、职责、简介、技能；负责人标出来）。
-								h('div', { className: 'at-pane' },
+								nBlueprintMode ? h(BlueprintIntake, { t, intake: nIntake, onChange: setNIntake, useCases: blueprintOptions }) : h('div', { className: 'at-pane' },
 									selectedTeam ? h('div', { className: 'at-panetitle', title: teamMembersLine(selectedTeam) }, selectedTeam.name + ' · ' + tf(t, 'projectTeamMembers', { n: selectedTeam.members.length })) : null,
 									selectedTeam && selectedTeam.description ? h('div', { className: 'at-modalmeta' }, selectedTeam.description) : null,
 									selectedTeam ? h('div', { className: 'at-marketgrid', role: 'list' }, selectedTeam.members.map((member) => h('div', { key: member.id, className: 'at-talent', role: 'listitem' },
 										h(TalentInfo, { t, talent: member, lead: member.id === selectedTeam.lead })))) : null)))) : null,
+					blueprintProgress && blueprintOpen === project?.id ? h(BlueprintRunDialog, {
+						key: project.id, t, progress: blueprintProgress, stopped: runStopped, pmoAuto: project.pmoAuto !== false,
+						decisionPending: Boolean(blueprintDecision),
+						onClose: () => setBlueprintOpen(''),
+						onCommand: async (type, payload) => { await runCommand(type, payload, project.id); await reloadData(project.id); },
+						onTask: (taskId) => { setBlueprintOpen(''); openTaskById(taskId); },
+						onInbox: () => { setBlueprintOpen(''); switchInbox(); },
+					}) : null,
 					teamComposeOpen ? h(ModalBack, { onClose: () => setTeamComposeOpen(false) },
 						h('div', { className: 'at-modal at-modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('teamComposeTitle') },
 							h('h2', { className: 'at-modaltitle' }, withIco('users', t('teamComposeTitle'), 16)),

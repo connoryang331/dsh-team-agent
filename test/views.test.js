@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { boardView, quadrantsView, taskCard } from '../lib/host/views.js';
+import { boardView, projectOverview, quadrantsView, taskCard } from '../lib/host/views.js';
 
 const now = Date.UTC(2026, 10, 9, 8, 0, 0);
 const old = now - 10 * 24 * 60 * 60 * 1000;
@@ -25,6 +25,36 @@ function task(id, overrides = {}) {
 		...overrides,
 	};
 }
+
+test('project overview uses acceptance timestamps, workflow ownership and evidence from real cards', () => {
+	const day = 24 * 60 * 60 * 1000;
+	const second = now - day;
+	const source = {
+		members: {
+			a1: { id: 'a1', kind: 'agent', status: 'running' },
+			a2: { id: 'a2', kind: 'agent', status: 'idle' },
+			a3: { id: 'a3', kind: 'agent', status: 'retired' },
+		},
+		tasks: {
+			t1: task('t1', { status: 'done', assigneeId: 'a1', reviewerId: 'a2', acceptedAt: now, claimedAt: now - 20 * 60_000, reviewRound: 1, evidence: ['核对记录'] }),
+			t2: task('t2', { status: 'done', assigneeId: 'a1', reviewerId: 'a2', acceptedAt: second, claimedAt: second - 40 * 60_000, reviewRound: 2, evidence: ['   '] }),
+			t3: task('t3', { status: 'done', assigneeId: 'a3', acceptedAt: old, reviewRound: 1, updatedAt: now }),
+			t4: task('t4', { status: 'pending_acceptance', assigneeId: 'a2', reviewRound: 1 }),
+			t5: task('t5', { status: 'done', acceptedAt: now, tombstone: true, reviewRound: 1 }),
+			t6: task('t6', { status: 'done', acceptedAt: now + 1, reviewRound: 1 }),
+		},
+	};
+	const board = boardView(source);
+	const view = projectOverview(source, board, now);
+	assert.equal(board.counts.done, 4);
+	assert.deepEqual([view.accepted, view.firstPass, view.sampleSize, view.medianMinutes, view.cycleSamples], [2, 1, 2, 30, 2]);
+	assert.deepEqual(view.evidenceTaskIds, ['t1']);
+	assert.deepEqual(view.collaboration, [
+		{ memberId: 'a1', active: 0, deliveries: 2, reviews: 0, daily: [0, 0, 0, 0, 0, 1, 1] },
+		{ memberId: 'a2', active: 1, deliveries: 0, reviews: 2, daily: [0, 0, 0, 0, 0, 0, 0] },
+	]);
+	assert.equal(view.dayEnds.at(-1), now);
+});
 
 const state = {
 	lastSeq: 10,
