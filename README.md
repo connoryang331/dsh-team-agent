@@ -37,6 +37,7 @@
 
 ## 最近更新
 
+- **安装指引与 503 提示**（0.4.148）。快速开始按入口使用内置 `desktop` 或 `web`。连接服务不可用时，工作台提示核对插件安装的 profile 和启动入口。感谢 [@Arnoldnuo](https://github.com/Arnoldnuo) 的反馈（[#102](https://github.com/suifei/dsh-ai-team/issues/102)）。
 - **蓝图试跑与项目总览**（0.4.147）。新建项目可按星门项目的团队架构实践，先用两个岗位、一份真实样本跑通交付。开启 PMO 自动后，插件按实测证据派发、确认草稿和扩编复跑。工作台显示当前阶段和下一步，项目总览可查看验收、AI 协作与原始证据。
 - **归档项目与团队管理**（0.4.146）。人员池只汇总未归档项目的成员与任务，归档任务和会话仍可查阅。侧栏新增「团队管理」，集中管理项目成员和团队预设。感谢 [@qq958691165](https://github.com/qq958691165) 的反馈（[#103](https://github.com/suifei/dsh-ai-team/issues/103)）。
 - **桌面端 503 排查**（0.4.146）。工作台按启动错误提供对应的排查提示。安装和启动方式见下方[快速开始](#快速开始)。感谢 [@Arnoldnuo](https://github.com/Arnoldnuo) 的反馈（[#102](https://github.com/suifei/dsh-ai-team/issues/102)）。
@@ -357,7 +358,7 @@ round-19  DeepSeek + Zhipu 双 provider
 | 贡献者 | 贡献 | 带来的进展 |
 |---|---|---|
 | [@qq958691165](https://github.com/qq958691165) | 归档项目的成员反馈、团队管理建议 [#103](https://github.com/suifei/dsh-ai-team/issues/103) | 人员池排除归档项目，侧栏集中管理项目成员与团队预设 |
-| [@Arnoldnuo](https://github.com/Arnoldnuo) | 桌面端启动 503 反馈 [#102](https://github.com/suifei/dsh-ai-team/issues/102) | 工作台提供分情况的 503 提示，快速开始说明内置 `desktop` 与 `web` 的安装和启动方式 |
+| [@Arnoldnuo](https://github.com/Arnoldnuo) | 桌面端启动 503 反馈 [#102](https://github.com/suifei/dsh-ai-team/issues/102) | 工作台提供分情况的 503 提示，快速开始说明内置 `desktop` 与 `web` 的安装和启动方式，连接错误提示引导核对 profile |
 | [@Lamooner](https://github.com/Lamooner) | PMO 决策反馈与建议 [#99](https://github.com/suifei/dsh-ai-team/issues/99) | 避免选中「不推荐」项，移除编号偏向并补充括注编号回归 |
 | [@ljyzww](https://github.com/ljyzww) | Windows 目录选择反馈 [#100](https://github.com/suifei/dsh-ai-team/issues/100) | 新建和编辑项目共用目录选择失败提示，保留手填路径 |
 | [@xiuchuan666](https://github.com/xiuchuan666) | 反馈与建议 [#65](https://github.com/suifei/dsh-ai-team/issues/65) | 输入框长高可拖大、贴图拖文件、@ 点名成员（0.4.120–0.4.123）；人才市场与在线人才库（0.4.124–0.4.131）；团队扩编：超限排队、开发验收配对、空闲必派、写入范围、加人建议（0.4.140） |
