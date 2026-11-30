@@ -29,7 +29,7 @@
 > 文渊阁，藏修、校勘、纂辑之地。  
 > 在这里，Human 不在环里逐条调度，而是在环上定方向、守信任、做最后那一步。
 
-`@suifei/dsh-ai-team` 是 DeepSeek Harness 的按需启用插件：装进专用 `ai-team` profile 后，DSH 里出现一个三栏工作台——左侧 Project 与成员，中间主对话 / 看板 / 总览，右侧 Thread。Agent 自己认领 Task、互相交接，由做的人以外的成员验收；Human 只处理方向、信任和不可撤回的决定。
+`@suifei/dsh-ai-team` 是 DeepSeek Harness 的按需启用插件。装进正在使用的 `desktop` 或 `web` profile 后，DSH 里出现一个三栏工作台，左侧是 Project 与成员，中间是主对话 / 看板 / 总览，右侧是 Thread。Agent 自己认领 Task、互相交接，由做的人以外的成员验收。Human 只处理方向、信任和不可撤回的决定。
 
 新 Project 自带一组可改的默认成员：**墨渊（主理人）**、**青岚（执行）**、**白砚（验收）**、**玄策（编程）**、**知微（UX 设计）**、**观澜（业务）**。名字、职责、个性、模型都可以改；模型提供商和模型名称直接读取 DSH 的 `llm` 目录，不需要手填 id。
 
@@ -39,7 +39,7 @@
 
 - **蓝图试跑与项目总览**（0.4.147）。新建项目可按星门项目的团队架构实践，先用两个岗位、一份真实样本跑通交付。开启 PMO 自动后，插件按实测证据派发、确认草稿和扩编复跑。工作台显示当前阶段和下一步，项目总览可查看验收、AI 协作与原始证据。
 - **归档项目与团队管理**（0.4.146）。人员池只汇总未归档项目的成员与任务，归档任务和会话仍可查阅。侧栏新增「团队管理」，集中管理项目成员和团队预设。感谢 [@qq958691165](https://github.com/qq958691165) 的反馈（[#103](https://github.com/suifei/dsh-ai-team/issues/103)）。
-- **桌面端 503 排查**（0.4.146）。工作台按启动错误提供对应的排查提示，README 补充桌面端排查步骤。感谢 [@Arnoldnuo](https://github.com/Arnoldnuo) 的反馈（[#102](https://github.com/suifei/dsh-ai-team/issues/102)）。
+- **桌面端 503 排查**（0.4.146）。工作台按启动错误提供对应的排查提示。安装和启动方式见下方[快速开始](#快速开始)。感谢 [@Arnoldnuo](https://github.com/Arnoldnuo) 的反馈（[#102](https://github.com/suifei/dsh-ai-team/issues/102)）。
 - **PMO 决策排序**（0.4.145）：不再把「不推荐」当作加分，也不按选项字母编号偏向某个方案；结构化建议可以匹配带括注的编号。感谢 [@Lamooner](https://github.com/Lamooner) 的复现和建议（[#99](https://github.com/suifei/dsh-ai-team/issues/99)）。
 - **工作目录选择兜底**（0.4.145）：新建和编辑项目时，如果宿主没有提供此表单可用的目录选择器，可直接粘贴或输入完整路径。不改宿主配置，也不会在提交项目前注册 Workspace（感谢 [@ljyzww](https://github.com/ljyzww) 的反馈，[#100](https://github.com/suifei/dsh-ai-team/issues/100)）。
 - **输入框与 @成员**（0.4.120–0.4.123）：输入框随内容长高、可拖大；能贴图、拖文件、选附件；@ 能点名具体成员，被 @ 的成员可以直接在主对话回你；成员可一键复制。文渊阁对话框和 DSH 标准会话（「文渊阁·PMO」）是同一套实现（感谢 [@xiuchuan666](https://github.com/xiuchuan666) 的反馈与建议，#65）。
@@ -144,41 +144,38 @@ const svg = HashAvatar.svg('墨渊', { gender: 'male', age: 'middle', race: 'asi
 
 ## 快速开始
 
-### 1. 建专用 profile
+安装和启动使用同一个内置 profile。DSH 桌面应用使用 `desktop`，从终端启动浏览器界面使用 `web`。
+
+> 在可信机器和可信 Workspace 中使用。安装插件的 profile 会启用 `danger-full-access` 沙箱模式和默认权限预设，并将审批策略设为 `never`。
+
+### DSH 桌面应用
+
+首次使用时先打开一次 DSH 桌面应用，初始化 `desktop`。使用桌面版自带的 `dsh` 安装。
 
 ```powershell
-dsh --profile ai-team --from-default-profile web --dump-config
+dsh plugin --profile desktop add "@suifei/dsh-ai-team"
 ```
 
-### 2. 从 npm 安装
+安装后重新打开 DSH 桌面应用，点侧栏 **文渊阁**。
+
+### 浏览器
 
 ```powershell
-dsh plugin --profile ai-team add @suifei/dsh-ai-team
+dsh plugin --profile web add "@suifei/dsh-ai-team"
+dsh --profile web --no-open --port 33271
 ```
 
-或从 checkout 安装：
+打开终端输出的完整 URL，点侧栏 **文渊阁**。
 
-```powershell
-dsh plugin --profile ai-team add E:/works/dsh-ai-team
-```
-
-### 3. 启动
-
-```powershell
-dsh --profile ai-team --no-open --port 33271
-```
-
-打开终端输出的 URL，点侧栏 **文渊阁**。
+从本地源码安装时，把对应安装命令末尾的包名换成本地 checkout 路径，例如 `"E:/works/dsh-ai-team"`。
 
 第一次进入 Project 先设置 **工作目录**：工作目录编辑器会自动弹出，并预填宿主给出的建议值——配置项 `defaultWorkspace` → 当前进程目录 → **`~/works`**（Windows 为 `%USERPROFILE%\works`，Linux/macOS 为 `~/works`；不存在时自动创建）。点「选择目录」或用输入框改成任意已存在的目录即可；**新建项目必须填工作目录**（服务端强制，空目录会被 400 拒绝）。每个 Project 独立一个目录，成员只在这个目录里执行 Task。
 
-> 插件只应安装在可信机器 / 可信 Workspace：成员以 `danger-full-access` 运行，且 profile patch 会把 sandbox / approval / permission 固定为 `danger-full-access / never`。普通 `desktop`/`web` profile 不安装时保持原有 preset roster。
+### 打开文渊阁后提示 503
 
-### 桌面端打开后提示 503
+先确认插件安装在当前入口使用的 profile。桌面应用可用 `dsh plugin --profile desktop list "@suifei/dsh-ai-team" --depth 0` 回读版本。浏览器入口把命令里的 `desktop` 换成 `web`，并打开当前 Web 进程输出的完整 URL。
 
-先用上面的独立 `ai-team` profile 启动，并从终端给出的地址打开，不需要改原有桌面配置。若仍报 503，请在 Issue 里注明操作系统、DSH Desktop / Harness 和文渊阁版本、安装方式及 profile。能看到响应时，可附去掉查询参数的请求路径与 `error.code`；也可贴一行脱敏启动日志。请勿附上令牌、Cookie 或个人路径。
-
-如果是在 DSH 桌面应用里看到空白 503，顺手确认同一时刻普通工作区或设置能否打开。这有助于区分桌面宿主未就绪和文渊阁自身初始化失败；仅凭 503 不能判断是哪一种。
+如果仍报 503，确认同一入口的普通工作区或设置能否打开。在 Issue 里注明操作系统、DSH 与文渊阁版本、安装命令及启动方式，并附去掉查询参数的请求路径与 `error.code`，或一行脱敏启动日志。提交前请删去令牌、Cookie 和个人路径。
 
 ---
 
@@ -305,7 +302,7 @@ POST /ai-team/api/projects/<id>/commands
   - DeepSeek + Zhipu 双订阅 SSE 分桶；
   - V-10 turn 中途权限降级后工具前修复；
   - billing 402 / ECONNRESET 三次重试与恢复；
-  - 从 npm 安装后在独立 profile 启动 health 200；
+  - 从 npm 安装后在隔离环境使用内置 `web` profile 启动，`/ai-team/api/health` 返回 200；
   - 归档 host 自动解归档（`host.repair.ok`，带解归档数量）；
   - 诊断日志分级：发布默认 `errors` 只保留失败与关键成功行（`host.repair.ok` / `member.session.reused` / `workspace.detach`），且诊断目录跟随 `DSH_HOME`。
 
@@ -342,7 +339,7 @@ round-19  DeepSeek + Zhipu 双 provider
 - billing/网络注入是测试 adapter，不是物理断网；
 - SSE 分桶用两个真实 provider 的独立订阅端验证，不是两个浏览器窗口；
 - distilly / darwin 不内置，有则用、无则不用；`huashu-nuwa` 已被 Team 技能目录排除。
-- desktop profile 由插件 patch 固定为 `danger-full-access / never`，只应在可信机器使用。
+- 插件的沙箱与审批配置作用于安装它的 profile，详见[快速开始](#快速开始)。
 
 ## 参与贡献
 
@@ -360,7 +357,7 @@ round-19  DeepSeek + Zhipu 双 provider
 | 贡献者 | 贡献 | 带来的进展 |
 |---|---|---|
 | [@qq958691165](https://github.com/qq958691165) | 归档项目的成员反馈、团队管理建议 [#103](https://github.com/suifei/dsh-ai-team/issues/103) | 人员池排除归档项目，侧栏集中管理项目成员与团队预设 |
-| [@Arnoldnuo](https://github.com/Arnoldnuo) | 桌面端启动 503 反馈 [#102](https://github.com/suifei/dsh-ai-team/issues/102) | 工作台提供分情况的 503 提示，补充桌面端排查文档 |
+| [@Arnoldnuo](https://github.com/Arnoldnuo) | 桌面端启动 503 反馈 [#102](https://github.com/suifei/dsh-ai-team/issues/102) | 工作台提供分情况的 503 提示，快速开始说明内置 `desktop` 与 `web` 的安装和启动方式 |
 | [@Lamooner](https://github.com/Lamooner) | PMO 决策反馈与建议 [#99](https://github.com/suifei/dsh-ai-team/issues/99) | 避免选中「不推荐」项，移除编号偏向并补充括注编号回归 |
 | [@ljyzww](https://github.com/ljyzww) | Windows 目录选择反馈 [#100](https://github.com/suifei/dsh-ai-team/issues/100) | 新建和编辑项目共用目录选择失败提示，保留手填路径 |
 | [@xiuchuan666](https://github.com/xiuchuan666) | 反馈与建议 [#65](https://github.com/suifei/dsh-ai-team/issues/65) | 输入框长高可拖大、贴图拖文件、@ 点名成员（0.4.120–0.4.123）；人才市场与在线人才库（0.4.124–0.4.131）；团队扩编：超限排队、开发验收配对、空闲必派、写入范围、加人建议（0.4.140） |

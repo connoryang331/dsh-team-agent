@@ -17,6 +17,18 @@ test('recognized bootstrap 503 codes offer specific next steps without raw serve
 	}
 });
 
+test('connection errors point both locales to the built-in desktop and web profiles', async () => {
+	const localeStart = source.indexOf('const zh = {');
+	const localeEnd = source.indexOf('const STATUS = {', localeStart);
+	assert.ok(localeStart >= 0 && localeEnd > localeStart);
+	const locales = runInNewContext(source.slice(localeStart, localeEnd) + '\n[zh, en]');
+	for (const locale of locales) {
+		const result = await describe({ status: 503, json: async () => ({ error: { code: 'E_TRUST_FENCE_UNAVAILABLE' } }) }, (key) => locale[key]);
+		assert.match(result.message, /desktop\b.*\bweb\b/);
+		assert.doesNotMatch(result.message, /独立|dedicated|ai-team profile/);
+	}
+});
+
 test('empty or unrecognized bootstrap 503 stays unattributed', async () => {
 	for (const json of [async () => { throw new SyntaxError('empty'); }, async () => ({ error: { code: 'unexpected' } })]) {
 		const result = await describe({ status: 503, json }, t);
