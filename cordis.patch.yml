@@ -1,8 +1,7 @@
 # dsh-ai-team bundle patch: mounts the Host half.
 # The Client half is discovered from this package's `dsh.client` declaration.
-# AI Team is a dedicated, trusted profile: members run with full access by
-# design. These patches make that explicit at the profile layer, so a plain
-# web/desktop profile is never affected.
+# AI Team members run with full access. These patches apply to the profile
+# where the plugin is installed, including the built-in desktop and web profiles.
 - insert:
     - id: ai-team
       name: '@suifei/dsh-ai-team'
