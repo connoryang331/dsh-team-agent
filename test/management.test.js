@@ -137,6 +137,31 @@ test('workspace-less projects, activation gate and the global people pool', asyn
 		const bootLite = await (await fetch(`${base}/ai-team/api/bootstrap?project=${withWorkspace.body.project.id}`)).json();
 		assert.equal(bootLite.project.name, '有目录项目');
 		assert.equal(bootLite.agents.length > 0, true, 'default roster seeded for the new project');
+		// #103：实际 HTTP 归档后，人员池与统计不再包含该项目，原项目仍可查阅。
+		const archivedId = withWorkspace.body.project.id;
+		const archivedPath = `/ai-team/api/projects/${archivedId}/commands`;
+		const task = await post(archivedPath, { type: 'task.create', payload: {
+			title: '归档后保留的任务', resultDefinition: '验证', ownerId: 'mem_lead',
+		} });
+		assert.equal(task.status, 200, JSON.stringify(task.body));
+		const leadBefore = (await (await fetch(`${base}/ai-team/api/people`)).json()).people.find((person) => person.name === '墨渊');
+		assert.ok(leadBefore.activeTasks > 0);
+		const archive = await post(archivedPath, { type: 'project.archive', payload: {} });
+		assert.equal(archive.status, 200, JSON.stringify(archive.body));
+		const leadAfter = (await (await fetch(`${base}/ai-team/api/people`)).json()).people.find((person) => person.name === '墨渊');
+		assert.deepEqual(leadAfter.projects.map((row) => row.projectId), ['prj_main']);
+		assert.equal(leadAfter.activeTasks, 0);
+		const history = await fetch(`${base}/ai-team/api/bootstrap?project=${archivedId}`);
+		assert.equal(history.status, 200);
+		const archivedView = await history.json();
+		assert.equal(archivedView.project.id, archivedId);
+		assert.equal(archivedView.project.archived, true);
+		assert.ok(archivedView.tasks.some((row) => row.title === '归档后保留的任务'));
+		const stale = await post(archivedPath, { type: 'member.config.update', payload: {
+			memberId: 'mem_lead', patch: { model: 'test-model' }, reason: 'people pool model',
+		} });
+		assert.equal(stale.status, 409);
+		assert.equal(stale.body.error.code, 'E_INVALID_STATE');
 		// 正常流程里不允许出现插件级的运行时错误。
 		const runtimeErrors = consoleErrors.filter((line) => /\[ai-team\].*(failed|error)/i.test(line));
 		assert.deepEqual(runtimeErrors, [], 'plugin must not log runtime errors during a healthy flow');

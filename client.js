@@ -95,6 +95,9 @@ window.__ModuleLoader__.load({
 			streamUp: '实时更新已恢复。',
 			loadFailedTitle: '工作台不可达',
 			loadFailedBody: 'bootstrap 接口（/ai-team）无法访问；请确认插件已启用后重试。',
+			bootFailure503: '文渊阁初始化失败。请查看宿主日志中的文渊阁启动错误，再点重试。',
+			bootConnection503: '宿主未提供插件所需的连接服务。请确认宿主已启动，并使用独立 ai-team profile。',
+			bootUnknown503: '宿主或文渊阁暂不可用。请先确认 DSH 的工作区或设置能否正常打开，再重试。',
 			spike: 'AI Team',
 			spikeTitle: '文渊阁 AI Team 工作台：修书、校勘、纂辑；方向、验收与账本。',
 			navAria: '页面导航',
@@ -309,6 +312,7 @@ window.__ModuleLoader__.load({
 			tcSkills: '技能', tcEmpty: '还没装技能（可选）', tcAddExisting: '从已有装', tcWriteOwn: '自写一份', tcImport: '导入 .md', tcPick: '选一个已有技能…', tcAdd: '加入', tcRemove: '移除',
 			tcSkillName: '技能名（英文/数字/-）', tcSkillBody: '技能正文（SKILL.md）', tcSkillDup: '已经装了同名技能', tcSave: '存为我的人才', tcSaving: '保存中…',
 			memberSaveAsTalent: '存为人才', tcFromMember: '从成员「{name}」存出：沿用它此刻的岗位、职责、性格与技能，可先修改再保存。', tcModelKept: '沿用模型：{model}', tcMissing: '这些技能找不到正文，没有带上：{skills}', tcDraftFailed: '读取成员草稿失败：{error}',
+			teamManagement: '团队管理', teamManageGoal: '管理当前项目成员，或为新项目准备团队预设。', teamActiveProject: '当前项目成员', teamPickProject: '切换活动项目以管理成员', teamNoActiveProject: '请选择一个未归档的项目。', teamPresets: '团队预设', teamPresetHint: '预设用于新建项目，不会更改已创建的项目。', teamNoPresets: '没有可用的团队预设。',
 			projectTeam: '团队', teamCompose: '组一个新团队', teamComposeTitle: '组队', teamComposeHint: '从人才里挑人组队：同一人才可以招多位，给其中一位定为负责人（新项目的主理人）。', teamName: '团队名', teamDesc: '说明', teamMembers: '成员', teamPick: '从人才里挑人', teamAdd: '加入', teamLead: '负责人', teamEmptyPick: '还没挑人', teamSave: '保存团队', teamBack: '返回', teamDelete: '删除这个团队', teamDeleteConfirm: '删除自建团队「{name}」？团队文件会被删除，已用它建的项目和其中成员不受影响。', teamLoadFailed: '团队列表读取失败：{error}',
 			talentEmpty: '没有符合条件的人才。',
 			talentLoading: '正在读取人才市场…',
@@ -556,6 +560,9 @@ window.__ModuleLoader__.load({
 			loading: 'Loading…',
 			loadFailedTitle: 'Workbench unreachable',
 			loadFailedBody: 'The bootstrap endpoint (/ai-team) cannot be reached; confirm the plugin is enabled and retry.',
+			bootFailure503: 'Wenyuan Pavilion could not initialize. Check its startup error in the host log and retry.',
+			bootConnection503: 'The host connection service is unavailable. Make sure the host is running and use the dedicated ai-team profile.',
+			bootUnknown503: 'The host or Wenyuan Pavilion is unavailable. Check whether a DSH workspace or Settings opens, then retry.',
 		streamDown: 'Live updates stopped; the view may lag while the stream reconnects…',
 		streamUp: 'Live updates are back.',
 			spike: 'AI Team',
@@ -773,6 +780,7 @@ window.__ModuleLoader__.load({
 			tcSkills: 'Skills', tcEmpty: 'No skills yet (optional)', tcAddExisting: 'From existing', tcWriteOwn: 'Write one', tcImport: 'Import .md', tcPick: 'Pick an existing skill…', tcAdd: 'Add', tcRemove: 'Remove',
 			tcSkillName: 'Skill name (a-z, 0-9, -)', tcSkillBody: 'Skill body (SKILL.md)', tcSkillDup: 'That skill name is already staged', tcSave: 'Save as my talent', tcSaving: 'Saving…',
 			memberSaveAsTalent: 'Save as talent', tcFromMember: 'Saved from member “{name}”: its current role, duty, personality and skills are filled in; edit before saving.', tcModelKept: 'Keeps the model: {model}', tcMissing: 'These skills have no readable body and were left out: {skills}', tcDraftFailed: 'Could not read the member draft: {error}',
+			teamManagement: 'Team management', teamManageGoal: 'Manage the current project’s members or prepare team presets for new projects.', teamActiveProject: 'Current project members', teamPickProject: 'Switch active project to manage its members', teamNoActiveProject: 'Select a project that is not archived.', teamPresets: 'Team presets', teamPresetHint: 'Presets are used for new projects and do not change existing projects.', teamNoPresets: 'No available team presets.',
 			projectTeam: 'Team', teamCompose: 'Compose a new team', teamComposeTitle: 'Compose a team', teamComposeHint: 'Pick talents into a team: the same talent can be hired more than once; mark one as the lead (the new project owner).', teamName: 'Team name', teamDesc: 'Description', teamMembers: 'Members', teamPick: 'Pick from talents', teamAdd: 'Add', teamLead: 'Lead', teamEmptyPick: 'Nobody picked yet', teamSave: 'Save team', teamBack: 'Back', teamDelete: 'Delete this team', teamDeleteConfirm: 'Delete your team “{name}”? Its file is removed; projects already created from it and their members are unaffected.', teamLoadFailed: 'Could not load teams: {error}',
 			talentEmpty: 'No talent matches.',
 			talentLoading: 'Loading the talent market…',
@@ -2374,7 +2382,7 @@ window.__ModuleLoader__.load({
 						: h(EmptyState, { t, title: t('memberNoTasks'), body: t('memberNoTasksBody'), compact: true })));
 		}
 
-		function LeftPanel({ t, data, projectId, scope, tab, inboxUnread, onBack, onInbox, onBoard, onPeople, peopleActive, onProject, onNewProject, onAgent, onAgentMore, onAgentChat, onAddAgent, onRecruit }) {
+		function LeftPanel({ t, data, projectId, scope, tab, inboxUnread, onBack, onInbox, onBoard, onPeople, peopleActive, onTeam, onProject, onNewProject, onAgent, onAgentMore, onAgentChat, onAddAgent, onRecruit }) {
 			const projects = data.projects.filter((project) => !project.archived);
 			const activeAgents = data.agents.filter((agent) => agent.status !== 'retired');
 			const talentAgents = data.agents.filter((agent) => agent.status === 'retired');
@@ -2402,6 +2410,12 @@ window.__ModuleLoader__.load({
 						'aria-current': peopleActive ? 'page' : undefined,
 						onClick: onPeople,
 					}, h(Ico, { name: 'layers' }), h('span', null, t('people'))),
+					h('button', {
+						className: cx('at-navrow', scope === 'team' && 'at-on'),
+						type: 'button',
+						'aria-current': scope === 'team' ? 'page' : undefined,
+						onClick: onTeam,
+					}, h(Ico, { name: 'users' }), h('span', null, t('teamManagement'))),
 				),
 				h('div', { className: 'at-h' },
 					h('span', null, t('projects')),
@@ -2439,6 +2453,45 @@ window.__ModuleLoader__.load({
 							h('span', { className: 'at-agentname' }, agent.name),
 							h('div', { className: 'at-agentrole' }, agent.role ?? '', agent.qa ? h('span', { className: 'at-qabadge' }, 'QA') : null)),
 						h('button', { className: 'at-btn at-btn-small', type: 'button', onClick: () => onRecruit(agent) }, t('recruit')))))) : null);
+		}
+
+		function TeamManagementPage({ t, project, projects, agents, switching, onProject, onAdd, onAgent, onChat, onRecruit, teams, selectedTeam, onSelectTeam, error, onLoad, onCompose, onDelete }) {
+			const active = agents.filter((agent) => agent.status !== 'retired');
+			const retired = agents.filter((agent) => agent.status === 'retired');
+			return h('div', { className: 'at-stream', role: 'region', 'aria-label': t('teamManagement') },
+				h('div', { className: 'at-streaminner at-streamwide' },
+					h('section', { className: 'at-pane', 'aria-labelledby': 'at-team-members' },
+						h('h2', { id: 'at-team-members', className: 'at-panetitle' }, t('teamActiveProject')),
+						h('label', { className: 'at-field' }, h('span', null, t('teamPickProject')),
+							h('select', { value: project?.id ?? '', disabled: switching || !projects.length, onChange: (event) => {
+								const next = projects.find((candidate) => candidate.id === event.target.value);
+								if (next) void onProject(next);
+							} }, !project ? h('option', { value: '' }, t('teamNoActiveProject')) : null,
+							projects.map((candidate) => h('option', { key: candidate.id, value: candidate.id }, candidate.name)))),
+						switching ? h('div', { className: 'at-modalmeta', role: 'status' }, t('loading')) : project ? h(React.Fragment, null,
+							h('div', { className: 'at-tcpick' }, h('button', { className: 'at-btn at-btn-small at-btn-accent', type: 'button', onClick: onAdd }, withIco('plus', t('addAgent'), 12))),
+							active.length ? h('div', { role: 'list', 'aria-label': t('agentsAria') }, active.map((agent) => h(AgentRow, { key: agent.id, t, agent, onAgent, onAgentMore: onAgent, onAgentChat: onChat }))) : h('div', { className: 'at-modalmeta' }, t('emptyColumn')),
+							retired.length ? h('details', { className: 'at-archived' },
+								h('summary', null, tf(t, 'talentPoolCount', { n: retired.length })),
+								retired.map((agent) => h('div', { key: agent.id, className: 'at-agent at-talented' },
+									h('div', { className: 'at-agentmeta' }, h('span', { className: 'at-agentname' }, agent.name)),
+									h('button', { className: 'at-btn at-btn-small', type: 'button', onClick: () => onRecruit(agent) }, t('recruit'))))) : null) : null),
+					h('section', { className: 'at-pane', 'aria-labelledby': 'at-team-presets' },
+						h('h2', { id: 'at-team-presets', className: 'at-panetitle' }, t('teamPresets')),
+						h('p', { className: 'at-modalmeta' }, t('teamPresetHint')),
+						h('div', { className: 'at-tcpick' },
+							h('button', { className: 'at-btn at-btn-small at-btn-accent', type: 'button', onClick: onCompose }, withIco('users', t('teamCompose'), 12)),
+							h('button', { className: 'at-btn at-btn-small', type: 'button', onClick: onLoad }, withIco('sync', t('refresh'), 12)),
+							selectedTeam?.source === 'user' ? h('button', { className: 'at-btn at-btn-small at-btn-danger', type: 'button', onClick: () => void onDelete(selectedTeam) }, withIco('close', t('teamDelete'), 12)) : null),
+						error ? h('div', { className: 'at-modalerror', role: 'alert' }, error) : null,
+						teams === null ? h('div', { className: 'at-modalmeta', role: 'status' }, t('talentLoading'))
+							: teams.length ? h('label', { className: 'at-field' }, h('span', null, t('projectTeam')),
+								h('select', { value: selectedTeam?.id ?? '', onChange: (event) => onSelectTeam(event.target.value) },
+									teams.map((team) => h('option', { key: team.id, value: team.id }, team.name + ' · ' + team.members.length)))) : h('div', { className: 'at-modalmeta' }, t('teamNoPresets')),
+						selectedTeam?.description ? h('p', { className: 'at-modalmeta' }, selectedTeam.description) : null,
+						selectedTeam ? h('div', { className: 'at-marketgrid', role: 'list', 'aria-label': t('teamMembers') },
+							selectedTeam.members.map((member) => h('div', { key: member.id, className: 'at-talent', role: 'listitem' },
+								h(TalentInfo, { t, talent: member, lead: member.id === selectedTeam.lead })))) : null)));
 		}
 
 		function ConvertForm({ t, project, task, thread, title, dod, onTitle, onDod, onCancel, onSubmit }) {
@@ -3571,6 +3624,16 @@ window.__ModuleLoader__.load({
 					h(Ico, { name: 'down', size: 12 }), tf(t, 'streamUnseen', { count: unseen })));
 		}
 
+		async function bootstrapResponseError(response, t) {
+			const label = 'HTTP ' + response.status + ' for /ai-team/api/bootstrap';
+			if (response.status !== 503) return new Error(label);
+			let code;
+			try { code = (await response.json())?.error?.code; } catch {}
+			if (code === 'BOOT_FAILED') return new Error(label + ' (' + code + '). ' + t('bootFailure503'));
+			if (code === 'E_TRUST_FENCE_UNAVAILABLE') return new Error(label + ' (' + code + '). ' + t('bootConnection503'));
+			return new Error(label + '. ' + t('bootUnknown503'));
+		}
+
 		function Workbench({ t, ctx }) {
 			const [phase, setPhase] = React.useState('loading');
 			const [data, setData] = React.useState(null);
@@ -3650,7 +3713,10 @@ window.__ModuleLoader__.load({
 			const [nTeam, setNTeam] = React.useState('');
 			const [teamLoadError, setTeamLoadError] = React.useState('');
 			const [teamComposeOpen, setTeamComposeOpen] = React.useState(false);
-			const selectedTeam = (teamList || []).find((entry) => entry.id === nTeam) || null;
+			const [teamSwitching, setTeamSwitching] = React.useState(false);
+			const projectSwitchRef = React.useRef(false);
+			const teamLoadSeqRef = React.useRef(0);
+			const selectedTeam = (teamList || []).find((entry) => !entry.broken && entry.id === nTeam) || null;
 			const [workspaceOpen, setWorkspaceOpen] = React.useState(false);
 			const [workspaceDraft, setWorkspaceDraft] = React.useState('');
 			const [workspaceError, setWorkspaceError] = React.useState('');
@@ -3802,7 +3868,7 @@ window.__ModuleLoader__.load({
 							headers: { accept: 'application/json' },
 							signal: controller ? controller.signal : undefined,
 						});
-						if (!response.ok) throw new Error('HTTP ' + response.status + ' for /ai-team/api/bootstrap');
+						if (!response.ok) throw await bootstrapResponseError(response, t);
 						const next = normalizePayload(await response.json());
 						if (!next) throw new Error('invalid bootstrap payload');
 						if (!alive || seq !== loadSeqRef.current) return;
@@ -4241,6 +4307,18 @@ window.__ModuleLoader__.load({
 				loadPending();
 				loadRisks();
 			}
+			function openTeam() {
+				closeMobile();
+				setMemberViewId(null);
+				setScope('team');
+				setThreadOpen(false);
+				setNote('');
+				void loadTeams(nTeam);
+			}
+			function openTeamComposer() {
+				setTeamComposeOpen(true);
+				void loadTalents();
+			}
 			function openPeople() {
 				closeMobile();
 				setMemberViewId(null);
@@ -4275,12 +4353,15 @@ window.__ModuleLoader__.load({
 				setBoardFilter('all');
 				setNote('');
 			}
-			async function switchProject(next) {
+			async function switchProject(next, nextScope = 'project') {
 				closeMobile();
-				if (next.id === projectId && scope === 'project') return true;
+				if (next.id === projectId && scope === nextScope) return true;
+				if (projectSwitchRef.current) return false;
+				projectSwitchRef.current = true;
+				if (nextScope === 'team') setTeamSwitching(true);
 				try {
-					await runCommand('project.activate', { projectId: next.id });
-					setScope('project');
+					await runCommand('project.activate', { projectId: next.id }, projectId || next.id);
+					if (nextScope !== 'team' || scopeRef.current === 'team') setScope(nextScope);
 					setTab('main');
 					setMemberViewId(null);
 					setBoardFilter('all');
@@ -4293,6 +4374,9 @@ window.__ModuleLoader__.load({
 				} catch (error) {
 					say(tf(t, 'sendFailed', { message: error?.message ?? String(error) }));
 					return false;
+				} finally {
+					projectSwitchRef.current = false;
+					if (nextScope === 'team') setTeamSwitching(false);
 				}
 			}
 			function openNewProject() {
@@ -4370,19 +4454,25 @@ window.__ModuleLoader__.load({
 			}
 			/** 每次打开新建项目现取团队列表：刚组的队、刚改的 team.yml 立刻可选。select 留空表示沿用设置里的默认团队。 */
 			async function loadTeams(select) {
+				const seq = ++teamLoadSeqRef.current;
 				setTeamLoadError('');
 				try {
 					const response = await fetch('/ai-team/api/teams', { headers: { accept: 'application/json' } });
 					const body = await response.json().catch(() => null);
 					if (!response.ok) throw new Error((body && body.error && body.error.message) || ('HTTP ' + response.status));
+					if (seq !== teamLoadSeqRef.current) return;
 					setTeamList(Array.isArray(body && body.teams) ? body.teams : []);
-					setNTeam(select || (body && body.defaultTeam) || 'default');
+					const available = Array.isArray(body?.teams) ? body.teams.filter((entry) => !entry.broken) : [];
+					const wanted = select || body?.defaultTeam || 'default';
+					setNTeam(available.some((team) => team.id === wanted) ? wanted : available[0]?.id ?? '');
 				} catch (error) {
+					if (seq !== teamLoadSeqRef.current) return;
 					setTeamList([]);
 					setTeamLoadError(tf(t, 'teamLoadFailed', { error: (error && error.message) || String(error) }));
 				}
 			}
-			async function removeTeam(team) {
+			async function removeTeam(team, onError = setNError) {
+				if (team.source !== 'user') return;
 				if (!(await askConfirm(t('teamDelete'), tf(t, 'teamDeleteConfirm', { name: team.name })))) return;
 				try {
 					const response = await fetch('/ai-team/api/teams/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: team.id }) });
@@ -4390,7 +4480,7 @@ window.__ModuleLoader__.load({
 					if (!response.ok) throw new Error((body && body.error && body.error.message) || ('HTTP ' + response.status));
 					await loadTeams();
 				} catch (error) {
-					setNError((error && error.message) || String(error));
+					onError((error && error.message) || String(error));
 				}
 			}
 			async function createProject() {
@@ -5251,12 +5341,14 @@ window.__ModuleLoader__.load({
 
 			const inInbox = scope === 'inbox';
 			const inPeople = scope === 'people';
+			const inTeam = scope === 'team';
+			const teamProject = project && project.id === projectId && data.project?.id === projectId && !project.archived ? project : null;
 			const memberViewAgent = data.agents.find((agent) => agent.id === memberViewId) ?? null;
 			const memberViewTasks = memberViewAgent === null ? [] : tasks.filter((task) => task.ownerId === memberViewAgent.id || task.assigneeId === memberViewAgent.id);
-			const headerTitle = inPeople ? t('peopleTitle') : inInbox ? t('inboxTitle') : project ? '# ' + project.name : t('noProject');
+			const headerTitle = inTeam ? t('teamManagement') : inPeople ? t('peopleTitle') : inInbox ? t('inboxTitle') : project ? '# ' + project.name : t('noProject');
 			// 只拿到名字的地方（消息、人员池、批量配置）按这张表找成员的头像参数。
 			rememberAvatars(data?.agents, talents);
-			const headerGoal = inPeople ? t('peopleGoal') : inInbox ? t('inboxGoal') : (project?.goal ?? '');
+			const headerGoal = inTeam ? t('teamManageGoal') : inPeople ? t('peopleGoal') : inInbox ? t('inboxGoal') : (project?.goal ?? '');
 			const unread = inboxUnread > 99 ? '99+' : inboxUnread;
 
 			const leftProps = {
@@ -5270,6 +5362,7 @@ window.__ModuleLoader__.load({
 				onInbox: switchInbox,
 				onBoard: switchBoard,
 				onPeople: openPeople,
+				onTeam: openTeam,
 				peopleActive: scope === 'people',
 				onProject: switchProject,
 				onNewProject: () => { closeMobile(); openNewProject(); },
@@ -5280,7 +5373,15 @@ window.__ModuleLoader__.load({
 				onRecruit: (agent) => { closeMobile(); recruit(agent); },
 			};
 
-			const body = inPeople
+			const body = inTeam
+				? h(TeamManagementPage, {
+					t, project: teamProject, projects: data.projects.filter((entry) => !entry.archived), agents: teamProject ? data.agents : [],
+					switching: teamSwitching, onProject: (next) => switchProject(next, 'team'),
+					onAdd: openAddAgent, onAgent: openProfile, onChat: openAgentChat, onRecruit: recruit,
+					teams: teamList?.filter((entry) => !entry.broken) ?? null, selectedTeam, error: teamLoadError, onSelectTeam: setNTeam,
+					onLoad: () => void loadTeams(nTeam), onCompose: openTeamComposer, onDelete: (team) => removeTeam(team, setTeamLoadError),
+				})
+				: inPeople
 				? h(PeoplePage, {
 					t,
 					people: peopleData,
@@ -5462,7 +5563,7 @@ window.__ModuleLoader__.load({
 					h('details', { className: 'at-mobile', ref: mobileRef },
 						h('summary', { className: 'at-mobilesummary', 'aria-label': t('menuAria') }, h(Ico, { name: 'menu', size: 14 }), h('span', null, t('menu'))),
 						h('div', { className: 'at-mobilepop' }, h(LeftPanel, leftProps))),
-					h('span', { className: 'at-topproject', title: headerTitle }, inInbox ? t('inboxTitle') + (unread ? ' · ' + unread : '') : (project?.name ?? ''))),
+					h('span', { className: 'at-topproject', title: headerTitle }, inInbox ? t('inboxTitle') + (unread ? ' · ' + unread : '') : inTeam ? t('teamManagement') : (project?.name ?? ''))),
 				h(ToastStack, { t, toasts, onClose: (id) => setToasts((prev) => prev.filter((toast) => toast.id !== id)) }),
 				h('div', { className: cx('at-grid', threadOpen && selectedTask && 'at-withthread') },
 					h('aside', { className: 'at-left', role: 'region', 'aria-label': t('projectsAria') }, h(LeftPanel, leftProps)),
@@ -5470,7 +5571,7 @@ window.__ModuleLoader__.load({
 						h('header', { className: 'at-chead' },
 							h('div', { className: 'at-title', title: headerTitle }, headerTitle),
 							headerGoal ? h('div', { className: 'at-goal', title: headerGoal }, headerGoal) : null,
-							!inInbox && !inPeople && project ? h('div', { className: 'at-workspacebar' },
+							!inInbox && !inPeople && !inTeam && project ? h('div', { className: 'at-workspacebar' },
 								h('span', { className: 'at-workspacepath', title: project.workspacePath || t('workspaceHint') },
 									project.workspacePath ? t('workspace') + '：' + project.workspacePath : t('workspaceUnset')),
 								h('button', { className: 'at-workspacebtn', type: 'button', onClick: openWorkspaceEditor }, project.workspacePath ? t('workspaceChange') : t('workspaceChoose')),
@@ -5500,7 +5601,7 @@ window.__ModuleLoader__.load({
 									title: t('archiveHint'),
 									onClick: () => { void archiveCurrentProject(); },
 								}, t('archiveProject'))) : null,
-							inInbox || inPeople ? null : h('div', { className: 'at-tabs', role: 'tablist', 'aria-label': t('tabsAria'), onKeyDown: tabKeyDown },
+							inInbox || inPeople || inTeam ? null : h('div', { className: 'at-tabs', role: 'tablist', 'aria-label': t('tabsAria'), onKeyDown: tabKeyDown },
 								h('button', {
 									className: cx('at-tab', tab === 'main' && 'at-on'),
 									type: 'button',
@@ -5821,7 +5922,7 @@ window.__ModuleLoader__.load({
 											: h('select', { value: nTeam, onChange: (event) => setNTeam(event.target.value) }, teamList.filter((entry) => !entry.broken).map((entry) => h('option', { key: entry.id, value: entry.id }, entry.name + '（' + entry.members.length + '）' + (entry.source === 'user' ? ' · ' + t('talentUser') : ''))))),
 									teamLoadError ? h('div', { className: 'at-modalerror', role: 'alert' }, teamLoadError) : null,
 									h('div', { className: 'at-tcpick' },
-										h('button', { className: 'at-btn at-btn-small at-btn-accent', type: 'button', onClick: () => { setTeamComposeOpen(true); loadTalents(); } }, withIco('users', t('teamCompose'), 12)),
+										h('button', { className: 'at-btn at-btn-small at-btn-accent', type: 'button', onClick: openTeamComposer }, withIco('users', t('teamCompose'), 12)),
 										selectedTeam && selectedTeam.source === 'user' ? h('button', { className: 'at-btn at-btn-small at-btn-danger', type: 'button', onClick: () => void removeTeam(selectedTeam) }, withIco('close', t('teamDelete'), 12)) : null)),
 								// 右栏：选中团队的成员卡片（名字、岗位、职责、简介、技能；负责人标出来）。
 								h('div', { className: 'at-pane' },

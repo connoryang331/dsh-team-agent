@@ -37,6 +37,8 @@
 
 ## 最近更新
 
+- **归档项目与团队管理**（0.4.146）。人员池只汇总未归档项目的成员与任务，归档任务和会话仍可查阅。侧栏新增「团队管理」，集中管理项目成员和团队预设。感谢 [@qq958691165](https://github.com/qq958691165) 的反馈（[#103](https://github.com/suifei/dsh-ai-team/issues/103)）。
+- **桌面端 503 排查**（0.4.146）。工作台按启动错误提供对应的排查提示，README 补充桌面端排查步骤。感谢 [@Arnoldnuo](https://github.com/Arnoldnuo) 的反馈（[#102](https://github.com/suifei/dsh-ai-team/issues/102)）。
 - **PMO 决策排序**（0.4.145）：不再把「不推荐」当作加分，也不按选项字母编号偏向某个方案；结构化建议可以匹配带括注的编号。感谢 [@Lamooner](https://github.com/Lamooner) 的复现和建议（[#99](https://github.com/suifei/dsh-ai-team/issues/99)）。
 - **工作目录选择兜底**（0.4.145）：新建和编辑项目时，如果宿主没有提供此表单可用的目录选择器，可直接粘贴或输入完整路径。不改宿主配置，也不会在提交项目前注册 Workspace（感谢 [@ljyzww](https://github.com/ljyzww) 的反馈，[#100](https://github.com/suifei/dsh-ai-team/issues/100)）。
 - **输入框与 @成员**（0.4.120–0.4.123）：输入框随内容长高、可拖大；能贴图、拖文件、选附件；@ 能点名具体成员，被 @ 的成员可以直接在主对话回你；成员可一键复制。文渊阁对话框和 DSH 标准会话（「文渊阁·PMO」）是同一套实现（感谢 [@xiuchuan666](https://github.com/xiuchuan666) 的反馈与建议，#65）。
@@ -161,6 +163,12 @@ dsh --profile ai-team --no-open --port 33271
 
 > 插件只应安装在可信机器 / 可信 Workspace：成员以 `danger-full-access` 运行，且 profile patch 会把 sandbox / approval / permission 固定为 `danger-full-access / never`。普通 `desktop`/`web` profile 不安装时保持原有 preset roster。
 
+### 桌面端打开后提示 503
+
+先用上面的独立 `ai-team` profile 启动，并从终端给出的地址打开，不需要改原有桌面配置。若仍报 503，请在 Issue 里注明操作系统、DSH Desktop / Harness 和文渊阁版本、安装方式及 profile。能看到响应时，可附去掉查询参数的请求路径与 `error.code`；也可贴一行脱敏启动日志。请勿附上令牌、Cookie 或个人路径。
+
+如果是在 DSH 桌面应用里看到空白 503，顺手确认同一时刻普通工作区或设置能否打开。这有助于区分桌面宿主未就绪和文渊阁自身初始化失败；仅凭 503 不能判断是哪一种。
+
 ---
 
 ## 界面
@@ -185,7 +193,8 @@ dsh --profile ai-team --no-open --port 33271
 - **直接对话**：点击成员名字直接打开该 Agent 的 DSH 原生 Session；没有 session 会先激活；打不开时落到成员资料，资料里有「直接对话」按钮。
 - **成员任务**：成员资料里点「他的任务」，查看他 owner/assignee 的 Task。
 - **成员资料**：点「⋯」打开，按「资料 / 模型 / 技能 / 协作」分页签：改名、职责、个性、备忘；运行配方、提供商 / 模型 / 推理等级；技能与「进化」；交接人与私信。右上角是他的任务、直接对话、复制成员、存为人才、重置会话、重新蒸馏、离开团队。
-- **人员池**：按人汇总各项目里的成员卡片（负载、所在项目、跳转）；「批量配置模型」一次给勾选的成员在其所在的全部项目设同一模型，卡片上的「配置模型」只改这一位。
+- **人员池**：按人汇总进行中项目里的成员卡片（负载、所在项目、跳转）；「批量配置模型」只改所选成员在未归档项目中的配置。归档不删除任务记录或成员的 DSH 会话。
+- **团队管理**：从侧栏进入，切换未归档的项目，添加成员、打开成员资料或会话，也可查看、创建和删除自建团队预设。预设用于新建项目，不会改动现有团队。
 
 ---
 
@@ -339,6 +348,8 @@ round-19  DeepSeek + Zhipu 双 provider
 
 | 贡献者 | 贡献 | 带来的进展 |
 |---|---|---|
+| [@qq958691165](https://github.com/qq958691165) | 归档项目的成员反馈、团队管理建议 [#103](https://github.com/suifei/dsh-ai-team/issues/103) | 人员池排除归档项目，侧栏集中管理项目成员与团队预设 |
+| [@Arnoldnuo](https://github.com/Arnoldnuo) | 桌面端启动 503 反馈 [#102](https://github.com/suifei/dsh-ai-team/issues/102) | 工作台提供分情况的 503 提示，补充桌面端排查文档 |
 | [@Lamooner](https://github.com/Lamooner) | PMO 决策反馈与建议 [#99](https://github.com/suifei/dsh-ai-team/issues/99) | 避免选中「不推荐」项，移除编号偏向并补充括注编号回归 |
 | [@ljyzww](https://github.com/ljyzww) | Windows 目录选择反馈 [#100](https://github.com/suifei/dsh-ai-team/issues/100) | 新建和编辑项目共用目录选择失败提示，保留手填路径 |
 | [@xiuchuan666](https://github.com/xiuchuan666) | 反馈与建议 [#65](https://github.com/suifei/dsh-ai-team/issues/65) | 输入框长高可拖大、贴图拖文件、@ 点名成员（0.4.120–0.4.123）；人才市场与在线人才库（0.4.124–0.4.131）；团队扩编：超限排队、开发验收配对、空闲必派、写入范围、加人建议（0.4.140） |

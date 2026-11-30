@@ -67,7 +67,7 @@ import { registerHostSessionGate } from './lib/runtime/host-session-gate.js';
 import { createActivationBudget } from './lib/runtime/activation-budget.js';
 import { blocksActivation, probeProviderRegistration } from './lib/runtime/subagent-probe.js';
 import { isRuntimeUnavailableFailure, resolveSubagentProviderName } from './lib/runtime/subagent-provider.js';
-import { aggregatePeople } from './lib/host/people-view.js';
+import { aggregatePeople, peopleProjectIsArchived } from './lib/host/people-view.js';
 import { riskView } from './lib/host/risk-view.js';
 import { weeklyView } from './lib/host/weekly-view.js';
 import { isInformationalThreadMention } from './lib/domain/inbox.js';
@@ -2738,6 +2738,7 @@ export function apply(ctx, config = {}) {
 					const revived = [];
 					const skipped = [];
 					for (const runtime of runtimeEntries) {
+						if (peopleProjectIsArchived(booted.registry.list().find((entry) => entry.id === runtime.id), runtime)) continue;
 						for (const member of Object.values(runtime.service.state.members ?? {})) {
 							if (member.kind !== 'agent' || member.status === 'retired') continue;
 							const eligible = includeAll ? member.status === 'failed' : isRuntimeUnavailableFailure(member);
@@ -3069,6 +3070,11 @@ export function apply(ctx, config = {}) {
 						}
 						if (typeof body?.type !== 'string' || body.type === '') {
 							return send(res, { error: { code: 'E_INVALID_ARGUMENT', message: 'command type is required' } }, 400);
+						}
+						// 人员池可能还持有归档前的快照，不允许旧的批量配置修改归档项目。
+						if (body.type === 'member.config.update' &&
+							peopleProjectIsArchived(booted.registry.list().find((entry) => entry.id === runtime.id), runtime)) {
+							return send(res, { error: { code: 'E_INVALID_STATE', message: 'project is archived' } }, 409);
 						}
 						// 归档保护在实际的全局清单上判定（registry 跨项目；service 只见
 						// 自己的账本，旧实现在 service 内判定导致所有归档被误拒）。
