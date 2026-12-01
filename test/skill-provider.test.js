@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createFileSkillProvider, installFileSkillProvider, pickProjectForCwd } from '../lib/runtime/skill-provider.js';
@@ -24,6 +24,39 @@ test('file skill provider discovers user and project skills', async (t) => {
 	assert.equal(loaded.source, 'project-dsh');
 });
 
+test('explicit cwd isolates projects, chooses the local version and keeps package resources', async (t) => {
+	const root = mkdtempSync(join(tmpdir(), 'ai-team-skills-'));
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const startup = join(root, 'startup');
+	const workspace = join(root, 'workspace');
+	const home = join(root, 'home');
+	const startupSkills = join(startup, '.dsh', 'skills');
+	const workspaceSkills = join(workspace, '.dsh', 'skills');
+	const personal = join(home, 'skills');
+	for (const [folder, name, content] of [
+		[startupSkills, 'startup-only', 'startup'], [startupSkills, 'shared', 'startup'],
+		[personal, 'shared', 'personal'], [workspaceSkills, 'shared', 'workspace'], [personal, 'personal-only', 'personal'],
+	]) {
+		mkdirSync(folder, { recursive: true });
+		writeFileSync(join(folder, `${name}.md`), `---\nname: ${name}\ndescription: ${content}\n---\n${content}\n`, 'utf8');
+	}
+	const pack = join(workspaceSkills, 'package-skill');
+	mkdirSync(join(pack, 'references'), { recursive: true });
+	writeFileSync(join(pack, 'SKILL.md'), '---\nname: package-skill\ndescription: resources\n---\nRead `references/steps.md`\n', 'utf8');
+	writeFileSync(join(pack, 'references', 'steps.md'), 'package resource', 'utf8');
+	const provider = createFileSkillProvider({ projectCwd: startup, dshHome: home });
+	const fromWorkspace = await provider.list({ cwd: workspace });
+	assert.deepEqual(fromWorkspace.map((skill) => skill.name), ['package-skill', 'personal-only', 'shared']);
+	assert.equal(fromWorkspace.find((skill) => skill.name === 'shared').description, 'workspace');
+	assert.equal((await provider.list()).find((skill) => skill.name === 'shared').description, 'startup');
+	const outside = await provider.list({ cwd: join(root, 'another-workspace') });
+	assert.deepEqual(outside.map((skill) => skill.name), ['personal-only', 'shared']);
+	assert.equal(outside.find((skill) => skill.name === 'shared').description, 'personal');
+	const loaded = await provider.get(fromWorkspace.find((skill) => skill.name === 'package-skill'));
+	assert.deepEqual(loaded.resourceBase, { kind: 'directory', path: pack });
+	assert.equal(readFileSync(join(loaded.resourceBase.path, 'references', 'steps.md'), 'utf8'), 'package resource');
+});
+
 test('file skill provider rejects names the host registry would refuse', async (t) => {
 	const root = mkdtempSync(join(tmpdir(), 'ai-team-skills-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -42,12 +75,18 @@ test('file skill provider rejects names the host registry would refuse', async (
 
 test('file skill provider installs through the skills registry', () => {
 	let registered = null;
+	let invalidations = 0;
+	let disposals = 0;
 	const dispose = installFileSkillProvider({ registerProvider(factory) {
-		registered = factory({ signal: new AbortController().signal, invalidate() {} });
-		return () => {};
+		registered = factory({ signal: new AbortController().signal, invalidate() { invalidations += 1; } });
+		return () => { disposals += 1; };
 	} }, {});
 	assert.equal(registered.name, 'ai-team-files');
 	assert.equal(typeof dispose, 'function');
+	dispose.invalidate();
+	dispose();
+	assert.equal(invalidations, 1);
+	assert.equal(disposals, 1);
 });
 
 test('file skill provider parses CRLF frontmatter (description on the last line)', async (t) => {

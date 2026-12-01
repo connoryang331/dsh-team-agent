@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { apply, inject, name } from '../index.js';
@@ -60,6 +60,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 	const memberSessions = new Map();
 	// 激活计数：跨 ctx.get('subagents') 调用共享（每次激活 = 新 childId）。
 	let activationCounter = 0;
+	const activationSpecs = [];
 	const workspaceAttachments = [];
 	const workspaceDetachments = [];
 	// 下一次 sendMessage 抛出的错误（按序消费）：模拟会话无法续接。
@@ -74,6 +75,10 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 	const disposedHandles = [];
 	let toolRegistration = null;
 	const root = await mkdtemp(join(tmpdir(), 'ai-team-host-'));
+	await mkdir(join(root, 'skills'));
+	await writeFile(join(root, 'skills', 'selected-pack.md'), '读取参考资料的原始指令，不应出现在激活提示里。', 'utf8');
+	await writeFile(join(root, 'skills', 'human-only-pack.md'), '仅供 Human 的原始正文，不应出现在激活提示里。', 'utf8');
+	await writeFile(join(root, 'skills', 'legacy-notes.md'), '旧版仅存 Markdown，正文仍应内联。', 'utf8');
 	const previousHome = process.env.DSH_HOME;
 	const previousProfile = process.env.DSH_PROFILE;
 	process.env.DSH_HOME = root;
@@ -133,6 +138,11 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 				};
 			}
 			if (id === 'agentDefaultModel') return { currentSelection: () => ({ provider: 'p1', model: 'm1' }) };
+			if (id === 'skills') return { list: async () => [
+				{ name: 'selected-pack', description: '已安装的技能包' },
+				{ name: 'human-only-pack', description: '仅供人类调用', invocation: { modelInvocable: false } },
+				{ name: 'delivery-checklist', description: '与人才自带技能同名' },
+			] };
 			if (id === 'llm') {
 				return {
 					listProviders: () => [{ id: 'p1', name: 'Provider One' }, { id: 'p2', name: 'Provider Two' }],
@@ -154,6 +164,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 				return {
 					list: () => ['local'],
 					startActivation: async (spec) => {
+						activationSpecs.push(spec);
 						// 每次激活分配新 childId：reseat 断言依赖「重建 = 新会话」。
 						// counter 必须跨 ctx.get 调用共享（放在外层激活计数）。
 						activationCounter += 1;
@@ -351,7 +362,10 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({
 				type: 'member.add',
-				payload: { id: 'a1', name: '临时成员', kind: 'agent', status: 'provisioning' },
+				payload: {
+					id: 'a1', name: '临时成员', kind: 'agent', status: 'provisioning', talent: 'executor',
+					skills: ['selected-pack', 'human-only-pack', 'delivery-checklist', 'legacy-notes'],
+				},
 			}),
 		});
 		assert.equal(addMember.status, 200);
@@ -362,6 +376,12 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		});
 		assert.equal(activate.status, 200, await activate.clone().text());
 		const activated = await activate.json();
+		const prompt = activationSpecs.find((spec) => spec.label === '临时成员').prompt[0].text;
+		assert.match(prompt, /selected-pack（已为你配置）/);
+		assert.match(prompt, /需要时用 skill 工具/);
+		assert.match(prompt, /### delivery-checklist\n[\s\S]*提交前自检/);
+		assert.match(prompt, /旧版仅存 Markdown，正文仍应内联/);
+		assert.doesNotMatch(prompt, /原始指令|human-only-pack|仅供 Human 的原始正文|与人才自带技能同名/);
 		assert.equal(activated.member.status, 'running');
 		const memberSessionId = activated.member.sessionId;
 		assert.equal(typeof memberSessionId, 'string');

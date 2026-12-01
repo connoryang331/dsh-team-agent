@@ -81,11 +81,15 @@ test('talent market 2a: create a custom talent, install a written skill and a fo
 	const forkedFile = join(root, 'ai-team', 'catalog', 'user', 'talents', 'my-coach', 'skills', 'copywriting', 'SKILL.md');
 	assert.equal(readFileSync(forkedFile, 'utf8'), srcContent.body.markdown, 'fork 内容与来源一致');
 
-	// 4. 可安装技能清单里有内置的 copywriting，也有刚自写的 speaking-drill。
+	// 4. 可从人才复制的技能有正文。只保存 DSH 技能引用的人才仍可招聘。
+	const reference = await post('/ai-team/api/talents', { id: 'skill-reference', name: '技能包用户', role: '陪练', skills: ['host-package'] });
+	assert.equal(reference.status, 200, JSON.stringify(reference.body));
+	assert.deepEqual(reference.body.talent.skills, ['host-package']);
 	const install = await get('/ai-team/api/skills-install');
 	const names = install.body.skills.map((s) => s.name);
 	assert.ok(names.includes('copywriting'), '列出内置技能');
 	assert.ok(names.includes('speaking-drill'), '列出自定义人才的技能');
+	assert.ok(!names.includes('host-package'), 'DSH 引用没有可复制的人才正文');
 
 	// 5. 只读守卫：往内置人才装技能被拒（409 E_READONLY）。
 	const readonly = await post('/ai-team/api/talents/copywriter/skills', { name: 'x', markdown: 'y' });

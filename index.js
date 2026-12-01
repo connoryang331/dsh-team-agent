@@ -12,7 +12,7 @@ import { HOST_SUBAGENT_LIMIT, planDispatch, planIdleRetry, planIdleStaffing, pla
 import { pmoHasNews } from './lib/ledger/fold.js';
 import { homedir, tmpdir } from 'node:os';
 import { randomUUID } from 'node:crypto';
-import { join, sep } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import z from '@deepseek-ai/schemastery';
@@ -31,7 +31,7 @@ import { memberIdentity } from './lib/domain/member-profile.js';
 import { blocksBlueprintTask, blueprintFingerprint, blueprintUseCases, buildTeamBlueprint, renderTeamBlueprint } from './lib/domain/team-blueprint.js';
 import { findSkill, findSkillText, loadSkillContext } from './lib/runtime/skill-loader.js';
 import { skillKindForMember } from './lib/runtime/core-skill.js';
-import { formatSkillCatalog } from './lib/runtime/skill-catalog.js';
+import { formatSkillSummaries, modelInvocableSkills, readSkillCatalog } from './lib/runtime/skill-catalog.js';
 import { isSkillExcluded } from './lib/runtime/skill-policy.js';
 import { installFileSkillProvider, pickProjectForCwd } from './lib/runtime/skill-provider.js';
 import { apply as applySkillOpt } from './lib/vendor/skillopt/src/index.js';
@@ -150,14 +150,28 @@ function memberCatalogDirs(member, diag) {
 	return talent === undefined ? [] : [talent.dir];
 }
 
+function memberWorkspace(member, runtime) {
+	const workspacePath = runtime?.service?.state?.projects?.[runtime.id]?.workspacePath;
+	return member?.workspace || (typeof workspacePath === 'string' ? workspacePath.trim() : '');
+}
+
 /**
  * 成员技能的查找根（团队规程目录另由 preset 前置）：人才自带 → 工作区 `.dsh` → 用户 `~/.dsh` → 项目数据目录。
- * 激活注入与「存为人才」共用，拷出来的技能就是成员实际读到的那份。
+ * 用于兼容宿主技能目录之外的 Markdown。
  */
-function memberSkillRoots(member, runtime, diag) {
-	const workspacePath = runtime?.service?.state?.projects?.[runtime.id]?.workspacePath;
-	const dir = member?.workspace || (typeof workspacePath === 'string' ? workspacePath.trim() : '');
-	return [...memberCatalogDirs(member, diag), ...(dir ? [join(dir, '.dsh')] : []), dshHome(), runtime?.dir].filter((root) => typeof root === 'string' && root !== '');
+function memberSkillRoots(member, runtime, diag, talentRoots = memberCatalogDirs(member, diag)) {
+	const dir = memberWorkspace(member, runtime);
+	return [...talentRoots, ...(dir ? [join(dir, '.dsh')] : []), dshHome(), runtime?.dir].filter((root) => typeof root === 'string' && root !== '');
+}
+
+/** 团队、人才自带 Markdown 仍优先；注册表里的整包通过宿主 skill 工具加载。 */
+async function memberHostSkillReferences(names, ownedRoots, summaries) {
+	const registered = new Set(summaries.map((skill) => skill?.name));
+	const references = new Set();
+	for (const name of names) {
+		if (registered.has(name) && await findSkill(ownedRoots, name) === null) references.add(name);
+	}
+	return references;
 }
 
 /** 新项目用哪个团队：新建时选的优先，其次插件设置 `teamPreset`，最后内置默认团队。 */
@@ -1573,6 +1587,17 @@ export function apply(ctx, config = {}) {
 
 		const skillsService = serviceOf(ctx, 'skills');
 		let disposeSkillProvider = () => {};
+		const lookupHostSkills = async (cwd, { requireRegistry = false, refresh = false } = {}) => {
+			try {
+				const skills = serviceOf(ctx, 'skills');
+				if (requireRegistry && typeof skills?.list !== 'function') throw new Error('DSH skill registry is unavailable');
+				if (refresh) disposeSkillProvider.invalidate?.();
+				return await readSkillCatalog(skills, { cwd });
+			} catch (error) {
+				diag.append({ ev: 'skill.catalog.fail', cwd, message: error?.message ?? String(error) });
+				return null;
+			}
+		};
 		try {
 			// A vendor failure must never fail composition activation: that left
 			// fresh installs with a half-activated host until a process restart.
@@ -2193,8 +2218,7 @@ export function apply(ctx, config = {}) {
 			// 无目录项目 fail-closed：成员绝不落到宿主默认目录或插件数据目录
 			// （projectCwd 的 dir 兜底）里执行。显式判工作目录，不吃兜底。
 			// 先于 reseat 释放旧句柄——否则无目录的 force 会先杀句柄再 409。
-			const workspacePath = projectRuntime?.service?.state?.projects?.[projectRuntime.id]?.workspacePath;
-			const effectiveDir = member?.workspace || (typeof workspacePath === 'string' ? workspacePath.trim() : '');
+			const effectiveDir = memberWorkspace(member, projectRuntime);
 			if (effectiveDir === '') {
 				diag?.append({ ev: 'activate.reject', projectId: projectRuntime.id, memberId: member.id, code: 'E_WORKSPACE_REQUIRED' });
 				return {
@@ -2262,17 +2286,34 @@ export function apply(ctx, config = {}) {
 					cwd: effectiveDir,
 				});
 				const blueprintRole = project?.blueprint?.roles.find((role) => role.id === member.id);
-				const skillContext = blueprintRole ? `\n\n${blueprintRole.prompt}` : (
-					await formatSkillCatalog(skillsService, { cwd: effectiveDir }) +
-					await loadSkillContext(activationMember, memberSkillRoots(activationMember, projectRuntime, diag), {
+				let skillContext;
+				let promptMember = activationMember;
+				if (blueprintRole) {
+					skillContext = `\n\n${blueprintRole.prompt}`;
+				} else {
+					const preset = resolveTeam(talentCatalog(diag), activationMember.team ?? DEFAULT_TEAM, { diag });
+					const assigned = Array.isArray(activationMember.skills) ? activationMember.skills : [];
+					const summaries = await lookupHostSkills(effectiveDir);
+					const talentRoots = memberCatalogDirs(activationMember, diag);
+					const references = await memberHostSkillReferences(assigned, [preset.dir, ...talentRoots], summaries ?? []);
+					const modelSkills = new Set(modelInvocableSkills(summaries ?? []).map((skill) => skill.name));
+					promptMember = {
+						...activationMember,
+						skills: assigned.filter((name) => !isSkillExcluded(name) && (!references.has(name) || modelSkills.has(name))),
+					};
+					const dshSummaries = (summaries ?? []).filter((skill) => !assigned.includes(skill?.name) || references.has(skill.name));
+					const dshSkills = formatSkillSummaries(dshSummaries, { assigned: [...references] });
+					const inlineMember = { ...promptMember, skills: promptMember.skills.filter((name) => !references.has(name)) };
+					const roots = summaries === null ? [...talentRoots, projectRuntime.dir] : memberSkillRoots(activationMember, projectRuntime, diag, talentRoots);
+					skillContext = dshSkills + await loadSkillContext(inlineMember, roots, {
 						vars: { GOAL: goalForProject(projectRuntime), PROJECT: project?.name ?? '', MEMBER: activationMember.name ?? '', WORKSPACE: effectiveDir },
-						preset: resolveTeam(talentCatalog(diag), activationMember.team ?? DEFAULT_TEAM, { diag }),
+						preset,
 						ownerId: project?.ownerMemberId ?? project?.ownerId,
-					})
-				);
+					});
+				}
 				const result = await runtime.activate(activationMember, {
 					// #65：激活时若带着 Human 消息的图片/文件，一并放进首条消息。
-					prompt: messageContent(`${memberIdentity(activationMember)}\n\n${typeof body.payload?.prompt === 'string'
+					prompt: messageContent(`${memberIdentity(promptMember)}\n\n${typeof body.payload?.prompt === 'string'
 						? body.payload.prompt
 						: '你被加入 AI Team。先读取项目简报与收件箱，再处理分配给你的任务。'}${skillContext}`, body.payload?.attachments),
 				});
@@ -2513,6 +2554,43 @@ export function apply(ctx, config = {}) {
 							get: await skillsService.get('distilly', {}).then((skill) => skill?.name ?? null).catch(() => null),
 						});
 					}
+					if (req.method === 'GET' && url.pathname === '/ai-team/api/host-skills') {
+						const projectId = url.searchParams.get('project');
+						const memberId = url.searchParams.get('member');
+						if (projectId === null && memberId !== null) return send(res, { error: { code: 'E_INVALID_ARGUMENT', message: 'project is required with member' } }, 400);
+						let workspace = null;
+						let targetRoot = projectId === null ? 'user-dsh' : null;
+						if (projectId !== null) {
+							const runtime = projectRuntime(projectId);
+							if (runtime === null) return send(res, { error: { code: 'NOT_FOUND', message: 'project not found' } }, 404);
+							const member = memberId === null ? undefined : runtime.service.state.members?.[memberId];
+							if (memberId !== null && member?.kind !== 'agent') return send(res, { error: { code: 'NOT_FOUND', message: 'member not found' } }, 404);
+							workspace = memberWorkspace(member, runtime) || null;
+							if (workspace !== null) {
+								try {
+									// Skill Station only accepts an exact registered workspace path.
+									const registered = await serviceOf(ctx, 'workspaceRegistry')?.resolveByPath?.(workspace);
+									if (typeof registered?.path === 'string' && registered.path !== '') {
+										workspace = registered.path;
+										targetRoot = `project-dsh:${resolve(workspace)}`;
+									}
+								} catch (error) {
+									diag.append({ ev: 'skill.workspace.fail', projectId, workspace, message: error?.message ?? String(error) });
+								}
+							}
+						}
+						// Give the personal view an explicit cwd so the fallback provider cannot adopt the host's startup project.
+						// After an upload, refresh the catalog even if the workspace is nested below the official watcher root.
+						const summaries = await lookupHostSkills(workspace ?? dshHome(), {
+							requireRegistry: true, refresh: url.searchParams.get('refresh') === '1',
+						});
+						if (summaries === null) return send(res, { error: { code: 'E_RUNTIME_UNAVAILABLE', message: 'DSH skill catalog is unavailable' } }, 503);
+						const skills = modelInvocableSkills(summaries)
+							.filter((skill) => workspace !== null || !skill.source?.startsWith('project-'))
+							.map((skill) => ({ name: skill.name, description: skill.description ?? '', source: skill.source ?? '' }));
+						diag.append({ ev: 'skill.catalog', projectId, memberId, workspace, targetRoot, count: skills.length });
+						return send(res, { skills, workspace, targetRoot });
+					}
 					// 人才市场：「添加成员」弹窗里可招聘的人才（用户自建优先于内置）。
 					if (req.method === 'GET' && url.pathname === '/ai-team/api/talents') {
 						return send(res, { talents: listTalents(talentCatalog(diag)) });
@@ -2591,9 +2669,18 @@ export function apply(ctx, config = {}) {
 						if (member === undefined || member.kind !== 'agent') return send(res, { error: { code: 'NOT_FOUND', message: 'member not found' } }, 404);
 						const project = runtime.service.state.projects?.[runtime.id];
 						const draft = talentFromMember(member, skillKindForMember(member, { ownerId: project?.ownerMemberId ?? project?.ownerId }));
-						const roots = [resolveTeam(talentCatalog(diag), member.team ?? DEFAULT_TEAM, { diag }).dir, ...memberSkillRoots(member, runtime, diag)];
+						const teamDir = resolveTeam(talentCatalog(diag), member.team ?? DEFAULT_TEAM, { diag }).dir;
+						const talentRoots = memberCatalogDirs(member, diag);
+						const roots = [teamDir, ...memberSkillRoots(member, runtime, diag, talentRoots)];
+						const summaries = draft.skills.length > 0 ? await lookupHostSkills(memberWorkspace(member, runtime) || dshHome()) : [];
+						if (summaries === null) return send(res, { error: { code: 'E_RUNTIME_UNAVAILABLE', message: 'DSH skill catalog is unavailable' } }, 503);
+						const references = await memberHostSkillReferences(draft.skills, [teamDir, ...talentRoots], summaries);
+						const available = new Set(modelInvocableSkills(summaries).map((skill) => skill.name));
 						const skills = [];
-						for (const name of draft.skills) skills.push({ name, found: (await findSkillText(roots, name)) !== null });
+						for (const name of draft.skills) {
+							if (references.has(name)) skills.push({ name, found: available.has(name), host: true });
+							else skills.push({ name, found: (await findSkillText(roots, name)) !== null });
+						}
 						return send(res, { draft: { ...draft, skills }, projectId: runtime.id, memberId: member.id });
 					}
 					// 可安装的技能清单（每个人才自带的技能），给「从已有装」挑。
