@@ -41,7 +41,7 @@ test('client source contains the situation (four-quadrant) view', async () => {
 	assert.match(source, /talentPoolCount/);
 });
 
-test('client factory registers the sidebar icon and main workbench panel', async () => {
+test('client factory registers the sidebar, workbench and session header entries', async () => {
 	const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
 	let captured;
 	const styleTags = [];
@@ -116,5 +116,6 @@ test('client factory registers the sidebar icon and main workbench panel', async
 	assert.ok(calls.some((call) => call[0] === 'locale' && call[1] === 'agentTeam'));
 	assert.ok(calls.some((call) => call[0] === 'register' && call[1] === 'sidebar.panellist' && call[2] === 'ai-team'));
 	assert.ok(calls.some((call) => call[0] === 'register' && call[1] === 'main' && call[2] === 'ai-team'));
+	assert.ok(calls.some((call) => call[0] === 'register' && call[1] === 'conversation.session.header.actions' && call[2] === 'ai-team-board'));
 	assert.equal(styleTags.length, 1);
 });

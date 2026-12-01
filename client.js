@@ -25,6 +25,8 @@ window.__ModuleLoader__.load({
 
 		const zh = {
 			panel: '文渊阁',
+			sessionBoard: '打开文渊阁看板',
+			sessionProjectBoard: '打开「{project}」看板',
 			back: '项目总览',
 			inbox: '收件箱',
 			board: '任务看板',
@@ -525,6 +527,8 @@ window.__ModuleLoader__.load({
 		};
 		const en = {
 			panel: 'Wenyuan Pavilion',
+			sessionBoard: 'Open Wenyuan Pavilion board',
+			sessionProjectBoard: 'Open board for {project}',
 			back: 'Overview',
 			inbox: 'Inbox',
 			board: 'All tasks',
@@ -1147,6 +1151,31 @@ window.__ModuleLoader__.load({
 		}
 
 		const CSS = `
+			.at-session-board {
+				position: relative; flex: 0 0 auto; display: inline-grid; place-items: center;
+				inline-size: 28px; block-size: 28px; padding: 0; border: 0;
+				border-radius: var(--dsw-radius-sm, 6px); background: transparent;
+				color: var(--dsw-alias-label-secondary); cursor: pointer;
+			}
+			.at-session-board:hover, .at-session-board:focus-visible {
+				color: var(--dsw-alias-state-business-primary);
+				background: var(--dsw-alias-interactive-bg-hover);
+			}
+			.at-session-board:focus-visible {
+				outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: -2px;
+			}
+			.at-session-board svg { animation: at-session-board-in .18s ease-out; transition: transform .15s ease-out; }
+			.at-session-board:hover svg, .at-session-board:focus-visible svg { transform: translateY(-1px); }
+			.at-session-board[data-running]::after {
+				content: ''; position: absolute; inset-block-start: 3px; inset-inline-end: 3px;
+				inline-size: 5px; block-size: 5px; border-radius: 50%; pointer-events: none;
+				background: var(--dsw-alias-state-business-primary); animation: at-session-board-pulse 1.8s ease-out infinite;
+			}
+			@keyframes at-session-board-in { from { opacity: 0; transform: translateY(2px); } }
+			@keyframes at-session-board-pulse {
+				0% { box-shadow: 0 0 0 0 var(--dsw-alias-state-business-primary); }
+				65%, 100% { box-shadow: 0 0 0 4px transparent; }
+			}
 			.at-root { height: 100%; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); font-family: var(--dsw-font-family); font-size: 13px; line-height: 21px; container-type: inline-size; container-name: at-wb; }
 			.at-root *, .at-root *::before, .at-root *::after { box-sizing: border-box; }
 			.at-toaststack { position: fixed; right: 18px; bottom: 18px; z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; max-width: min(360px, calc(100vw - 36px)); pointer-events: none; }
@@ -1715,6 +1744,8 @@ window.__ModuleLoader__.load({
 				.at-send { margin-left: auto; }
 			}
 			@media (prefers-reduced-motion: reduce) {
+				.at-session-board svg, .at-session-board[data-running]::after { animation: none; transition: none; }
+				.at-session-board:hover svg, .at-session-board:focus-visible svg { transform: none; }
 				.at-root *, .at-root *::before, .at-root *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 			}
 		`;
@@ -3974,13 +4005,13 @@ window.__ModuleLoader__.load({
 			return new Error(label + '. ' + t('bootUnknown503'));
 		}
 
-		function Workbench({ t, ctx }) {
+		function Workbench({ t, ctx, initialBoardProject = '' }) {
 			const [phase, setPhase] = React.useState('loading');
 			const [data, setData] = React.useState(null);
 			const [loadError, setLoadError] = React.useState('');
-			const [projectId, setProjectId] = React.useState('');
+			const [projectId, setProjectId] = React.useState(initialBoardProject);
 			const [scope, setScope] = React.useState('project');
-			const [tab, setTab] = React.useState('main');
+			const [tab, setTab] = React.useState(initialBoardProject ? 'board' : 'main');
 			const [selected, setSelected] = React.useState('');
 			const [threadOpen, setThreadOpen] = React.useState(false);
 			const [draftMode, setMode] = React.useState('discuss');
@@ -4218,6 +4249,9 @@ window.__ModuleLoader__.load({
 						const next = normalizePayload(await response.json());
 						if (!next) throw new Error('invalid bootstrap payload');
 						if (!alive || seq !== loadSeqRef.current) return;
+						if (!dataRef.current && initialBoardProject && !next.projects.some((project) => project.id === initialBoardProject)) {
+							throw new Error(t('archivedNote'));
+						}
 						applyData(next);
 						setLoadError('');
 						setPhase('ready');
@@ -6374,6 +6408,37 @@ window.__ModuleLoader__.load({
 			return h('span', { style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'inherit' } }, h(PavilionMark, { size: 18 }));
 		}
 
+		function SessionBoardShortcut({ sessionId, useSession, t, openBoard }) {
+			const running = useSession((snapshot) => snapshot.running);
+			const [target, setTarget] = React.useState(null);
+			React.useEffect(() => {
+				if (!sessionId) return;
+				const controller = new AbortController();
+				fetch('/ai-team/api/session-project?session=' + encodeURIComponent(sessionId), {
+					headers: { accept: 'application/json' },
+					signal: controller.signal,
+				})
+					.then((response) => response.ok ? response.json() : null)
+					.then((project) => {
+						if (!controller.signal.aborted) setTarget(project?.projectId ? { ...project, sessionId } : null);
+					})
+					.catch((error) => {
+						if (!controller.signal.aborted) console.error(PKG + ': session board lookup failed', error);
+					});
+				return () => controller.abort();
+			}, [sessionId]);
+			if (!target || target.sessionId !== sessionId) return null;
+			const label = target.projectName ? tf(t, 'sessionProjectBoard', { project: target.projectName }) : t('sessionBoard');
+			return h('button', {
+				className: 'at-session-board',
+				type: 'button',
+				title: label,
+				'aria-label': label,
+				'data-running': running || undefined,
+				onClick: () => openBoard(target.projectId),
+			}, h(PavilionMark, { size: 18 }));
+		}
+
 		function apply(ctx) {
 			ctx.effect(() => {
 				const tag = document.createElement('style');
@@ -6384,10 +6449,33 @@ window.__ModuleLoader__.load({
 			}, `${PKG}: styles`);
 			ctx.effect(() => ctx.locale.register(NS, { zh, en }), `${PKG}: locale`);
 			const t = ctx.locale.bind(NS);
+			// 宿主以 main slot 的 key 切换面板，跳转意图在工作台挂载时消费一次。
+			let boardEntry = null;
+			const layout = () => ctx.get?.('layout');
+			const openBoard = (projectId) => {
+				const entry = { projectId };
+				boardEntry = entry;
+				try {
+					layout().selectPanel('ai-team');
+				} catch (error) {
+					if (boardEntry === entry) boardEntry = null;
+					console.error(PKG + ': opening session board failed', error);
+				}
+			};
+			function TeamPanel() {
+				const [entry] = React.useState(() => boardEntry);
+				React.useEffect(() => {
+					if (entry === boardEntry) boardEntry = null;
+				}, [entry]);
+				return h(Boundary, { t }, h(Workbench, { t, ctx, initialBoardProject: entry?.projectId }));
+			}
 			ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
 				name: 'sidebar.panellist', id: 'ai-team', order: 25, label: () => ctx.locale.bind(NS)('panel'),
 			}, PanelIcon));
-			ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'ai-team' }, () => h(Boundary, { t }, h(Workbench, { t, ctx }))));
+			ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'ai-team' }, () => h(TeamPanel)));
+			ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
+				name: 'conversation.session.header.actions', id: 'ai-team-board', order: 25,
+			}, (props) => typeof layout()?.selectPanel === 'function' && h(SessionBoardShortcut, { ...props, t, openBoard })));
 		}
 
 		return { inject: ['slots', 'locale'], apply };
