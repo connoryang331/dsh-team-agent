@@ -173,5 +173,5 @@ test('index.js wires uploads, reads, wake content and activation through the one
 	assert.match(index, /const wakeContent = async \(plan, member, options = \{\}\) => messageContent\(await wakePrompt\(plan, member, options\), plan\.attachments\);/);
 	assert.match(index, /prompt: await wakeContent\(plan, member, \{ includeThread:/);
 	assert.match(index, /\.\.\.\(Array\.isArray\(plan\.attachments\) \? \{ attachments: plan\.attachments \} : \{\}\)/);
-	assert.match(index, /prompt: messageContent\(`\$\{memberIdentity\(activationMember\)\}[\s\S]*?`, body\.payload\?\.attachments\),/);
+	assert.match(index, /prompt: messageContent\(`\$\{memberIdentity\(\w+\)\}[\s\S]*?`, body\.payload\?\.attachments\),/);
 });

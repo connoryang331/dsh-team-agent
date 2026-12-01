@@ -37,6 +37,7 @@
 
 ## 最近更新
 
+- **给成员装技能包**（0.4.150）。成员资料和新建人才可选择 DSH 已安装的技能。启用 Skill Station 后，也可在原表单导入整个目录、ZIP 或 `.skill`，安装完成后自动加入当前表单的技能列表。感谢 [@godfay-g](https://github.com/godfay-g)，[#109](https://github.com/suifei/dsh-ai-team/issues/109)。
 - **会话标题栏看板入口**（0.4.149）。文渊阁管理的 PMO 和成员会话会显示文渊阁图标，点击直达所属项目的看板。运行时的轻微脉冲遵循系统的减少动态效果设置。
 - **安装指引与 503 提示**（0.4.148）。快速开始按入口使用内置 `desktop` 或 `web`。连接服务不可用时，工作台提示核对插件安装的 profile 和启动入口。感谢 [@Arnoldnuo](https://github.com/Arnoldnuo) 的反馈（[#102](https://github.com/suifei/dsh-ai-team/issues/102)）。
 - **蓝图试跑与项目总览**（0.4.147）。新建项目可按星门项目的团队架构实践，先用两个岗位、一份真实样本跑通交付。开启 PMO 自动后，插件按实测证据派发、确认草稿和扩编复跑。工作台显示当前阶段和下一步，项目总览可查看验收、AI 协作与原始证据。
@@ -114,8 +115,9 @@ const svg = HashAvatar.svg('墨渊', { gender: 'male', age: 'middle', race: 'asi
 - 团队 `teams/<团队>/team.yml`：只引用人才（可覆盖名字、岗位、性格，追加技能），`skills/` 放这个团队的三份岗位规程（`ai-team-core` / `ai-team-qa` / `ai-team-executor`），`procedures` 可换成自己的规程。内置默认团队见 [`teams/default/`](teams/default/)。还预置了**逆向工程队** [`teams/reverse/`](teams/reverse/)：静态分析、动态调试、OLLVM 去混淆、移动端逆向、算法复刻与行为对账（`teamPreset: reverse` 启用）。此外预置了文档（`docs`）、视频（`video`）、游戏（`game`）、自媒体写作（`content`）、深度研究（`research`）、科学研究（`science`）、中小学教育软件（`education`）等团队,共 44 位人才可在人才市场挑选、组合或自建。
 - 「人员 → 添加成员」先打开人才市场：按分类、关键词挑一位，点「招聘」预填表单，改名、换模型后创建；也可以切到「自定义」从零填写。
 - 自建：人才放 `~/.dsh/ai-team/catalog/user/talents/<人才>/`，团队放 `~/.dsh/ai-team/catalog/user/teams/<团队>/`，同名覆盖内置；插件设置 `teamPreset` 选新项目用哪个团队。
-- **新建自定义人才（界面）**：「添加成员 → 新建人才」填名号、岗位、职责、性格，再按需装技能——从现成人才 fork、自写一份、或导入 `.md`，存成可复用的人才（落用户根）。内置没有的角色能自己攒；技能装进人才自己的文件夹，自包含、可分享。走 `POST /api/talents` 与 `POST /api/talents/:id/skills`，内置只读、装删回 `409`。
-- **存为人才**：成员资料「存为人才」把项目里这位成员此刻的岗位、职责、性格、模型与技能存成可复用的人才（技能按成员实际读取的路径拷进人才文件夹，找不到正文的会提示），换个项目照样招。新建与存为都不会静默覆盖已有人才，撞名自动加序号。
+- 在「添加成员 → 新建人才」填写名号、岗位、职责、性格。可从现成人才复制技能、自写一份、导入 `.md`，或选择 DSH 已安装的技能。自带的 Markdown 技能保存在人才目录，DSH 技能以名称引用。
+- 在成员资料或新建人才里可导入技能目录、ZIP 或 `.skill`。需在文渊阁所用的同一 profile 启用 Skill Station。桌面端可运行 `dsh plugin --profile desktop add dsh-skill-station`，本机 Web 用 `--profile web`。成员导入到已在 DSH 注册的工作区并直接分配技能。新建人才导入到个人技能，保存人才时记下引用。DSH 可读取包内的 `references/` 等相对资源。[Skill Station](https://github.com/WilShi/dsh-skill-station)
+- 成员资料的「存为人才」可保存成员当前的岗位、职责、性格、模型和技能。DSH 技能保留引用，使用时由目标工作区解析。自带的 Markdown 技能随人才保存。新建或存为人才时，重名自动加序号。
 - **组队、建项目选团队**：「新建项目」里选团队（内置或自建），按它种成员、负责人当主理人；「组一个新团队」从人才里挑人（同一人才可招多位）、指定负责人即可保存。插件设置 `teamPreset` 只是不选时的默认值。
 - **改内置人才、进化技能**：内置人才点「复制为可编辑」得到同 id 的副本（随时「恢复内置」）；成员资料里技能旁的「进化」会让该成员用 SkillOpt 优化那份技能——内置的先自动复制，插件里的原文件不动。
 - **在线人才库同步**：人才市场顶部「同步在线库」从官方在线人才库 [`@suifei/dsh-ai-team-catalog`](https://www.npmjs.com/package/@suifei/dsh-ai-team-catalog)（npmmirror → jsDelivr → npmjs；registry 下整包核对 integrity）取最新的人才与团队，按 `index.json` 逐文件核对 sha256 后整体替换，落到 `~/.dsh/ai-team/catalog/official/<版本>/`；失败不动现有的。优先级：自建 > 在线 > 内置（插件升级后内置版本更高的人才用内置）。「退回内置」删掉本机在线库。内网可设环境变量 `DSH_AI_TEAM_CATALOG_MIRROR` 指向 npmmirror 同形的私有源。在线人才同样只读，可「复制为可编辑」。
@@ -358,6 +360,7 @@ round-19  DeepSeek + Zhipu 双 provider
 
 | 贡献者 | 贡献 | 带来的进展 |
 |---|---|---|
+| [@godfay-g](https://github.com/godfay-g) | 技能目录和 ZIP 的导入建议 [#109](https://github.com/suifei/dsh-ai-team/issues/109) | 成员与自定义人才可在文渊阁选择已安装的技能或导入完整技能包 |
 | [@qq958691165](https://github.com/qq958691165) | 归档项目的成员反馈、团队管理建议 [#103](https://github.com/suifei/dsh-ai-team/issues/103) | 人员池排除归档项目，侧栏集中管理项目成员与团队预设 |
 | [@Arnoldnuo](https://github.com/Arnoldnuo) | 桌面端启动 503 反馈 [#102](https://github.com/suifei/dsh-ai-team/issues/102) | 工作台提供分情况的 503 提示，快速开始说明内置 `desktop` 与 `web` 的安装和启动方式，连接错误提示引导核对 profile |
 | [@Lamooner](https://github.com/Lamooner) | PMO 决策反馈与建议 [#99](https://github.com/suifei/dsh-ai-team/issues/99) | 避免选中「不推荐」项，移除编号偏向并补充括注编号回归 |

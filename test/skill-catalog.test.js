@@ -23,3 +23,18 @@ test('skill catalog is empty when the service or catalog is absent', async () =>
 	assert.equal(await formatSkillCatalog(null), '');
 	assert.equal(await formatSkillCatalog({ list: async () => [] }), '');
 });
+
+test('assigned catalog entries take priority over the general list limit', async () => {
+	const skills = { list: () => [
+		{ name: 'general-skill', description: 'general' },
+		{ name: 'package-skill', description: 'package' },
+		{ name: 'another-package', description: 'another package' },
+		{ name: 'disabled-package', invocation: { modelInvocable: false } },
+	] };
+	const assigned = ['package-skill', 'another-package', 'disabled-package'];
+	const prompt = await formatSkillCatalog(skills, { assigned, limit: 1 });
+	assert.match(prompt, /package-skill（已为你配置）/);
+	assert.match(prompt, /another-package（已为你配置）/);
+	assert.doesNotMatch(prompt, /general-skill|disabled-package/);
+	assert.match(prompt, /需要时用 skill 工具/);
+});

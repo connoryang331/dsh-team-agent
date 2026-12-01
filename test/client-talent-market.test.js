@@ -9,6 +9,16 @@ import { listTalents, loadCatalog } from '../lib/domain/catalog.js';
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 const between = (tag) => source.slice(source.indexOf(`// <${tag}>`), source.indexOf(`// </${tag}>`));
 const market = vm.runInNewContext(`${between('member-copy')}\n({ hireTalentDraft, filterTalents, blankTalentForm, talentFormToBody, talentCreatorInit, teamDraftToBody, teamMembersLine })`);
+const hostSkills = vm.runInNewContext(`${between('host-skill-import')}\n({ hostSkillCatalogPath, skillStationAllowsUpload, skillPackRequest, hostSkillIsVisible })`, {
+	URLSearchParams,
+	TextEncoder,
+	FileReader: class {
+		readAsDataURL(file) {
+			this.result = 'data:application/octet-stream;base64,' + file.bytes.toString('base64');
+			this.onload();
+		}
+	},
+});
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const talents = listTalents(loadCatalog());
 
@@ -43,15 +53,62 @@ test('新建人才表单 → POST 体：标签按逗号/顿号/空白拆开，�
 	assert.deepEqual(plain(market.talentFormToBody({})), { name: '', role: '', duty: 'executor', category: '', tags: [], personality: '' });
 });
 
-test('存为人才：服务端草稿 → 新建人才页初值；找得到的技能按「从成员拷」暂存，找不到的单列', () => {
-	const init = plain(market.talentCreatorInit({ projectId: 'prj_a', memberId: 'mem_x', draft: { name: '青岚', role: '执行', duty: 'executor', tags: ['a', 'b'], personality: 'p', model: { provider: 'qwen', model: 'q', reasoningEffort: '' }, skills: [{ name: 'delivery-checklist', found: true }, { name: 'ghost', found: false }] } }));
+test('存为人才保留 DSH 引用，暂存可从成员复制的技能，单列找不到的技能', () => {
+	const init = plain(market.talentCreatorInit({ projectId: 'prj_a', memberId: 'mem_x', draft: { name: '青岚', role: '执行', duty: 'executor', tags: ['a', 'b'], personality: 'p', model: { provider: 'qwen', model: 'q', reasoningEffort: '' }, skills: [{ name: 'delivery-checklist', found: true }, { name: 'dsh-workflow', found: true, host: true }, { name: 'ghost', found: false }] } }));
 	assert.deepEqual(init.form, { name: '青岚', role: '执行', duty: 'executor', category: '', tags: 'a, b', personality: 'p', avatar: { gender: 'male', age: 'youth', race: 'asian' } });
-	assert.deepEqual(init.pending, [{ name: 'delivery-checklist', kind: 'member', fromProject: 'prj_a', fromMember: 'mem_x' }]);
+	assert.deepEqual(init.pending, [{ name: 'delivery-checklist', kind: 'member', fromProject: 'prj_a', fromMember: 'mem_x' }, { name: 'dsh-workflow', kind: 'host' }]);
 	assert.deepEqual(init.missing, ['ghost']);
 	assert.equal(init.model.provider, 'qwen');
 	assert.equal(init.sourceName, '青岚');
 	const bare = plain(market.talentCreatorInit({ projectId: 'p', memberId: 'm', draft: { name: 'x', duty: 'boss' } }));
 	assert.deepEqual([bare.form.duty, bare.pending, bare.missing, bare.model], ['executor', [], [], null]);
+});
+
+test('DSH 技能选择按人才的个人范围或成员的项目范围查询', () => {
+	assert.equal(hostSkills.hostSkillCatalogPath(), '/ai-team/api/host-skills');
+	const member = new URL(hostSkills.hostSkillCatalogPath('project-a', 'member-青岚'), 'http://localhost');
+	assert.equal(member.pathname, '/ai-team/api/host-skills');
+	assert.deepEqual(Object.fromEntries(member.searchParams), { project: 'project-a', member: 'member-青岚' });
+	const refresh = new URL(hostSkills.hostSkillCatalogPath('project-a', 'member-青岚', true), 'http://localhost');
+	assert.deepEqual(Object.fromEntries(refresh.searchParams), { project: 'project-a', member: 'member-青岚', refresh: '1' });
+	assert.equal(hostSkills.hostSkillCatalogPath(undefined, undefined, true), '/ai-team/api/host-skills?refresh=1');
+	assert.equal(hostSkills.skillStationAllowsUpload(new URL('http://[::1]:33271/')), true);
+	assert.equal(hostSkills.skillStationAllowsUpload(new URL('http://127.0.0.1:33271/')), true);
+	assert.equal(hostSkills.skillStationAllowsUpload(new URL('dsh-app://app/')), true);
+	assert.equal(hostSkills.skillStationAllowsUpload(new URL('https://dsh.example/')), false);
+	assert.equal(hostSkills.skillStationAllowsUpload(new URL('http://dsh.example/')), false);
+});
+
+test('完整技能包保留文件夹内的相对路径和原始字节，.skill 沿用 ZIP 上传载荷', async () => {
+	const folder = { workspace: 'E:/works/示例', targetRoot: 'project-dsh:E:/works/示例' };
+	const main = Buffer.from('---\nname: review\n---\n');
+	const ref = Buffer.from([0, 1, 2, 255]);
+	const payload = await hostSkills.skillPackRequest(folder, 'folder', [
+		{ webkitRelativePath: 'review/SKILL.md', size: main.length, bytes: main },
+		{ webkitRelativePath: 'review/references/示例.bin', size: ref.length, bytes: ref },
+	]);
+	assert.deepEqual(JSON.parse(payload), { ...folder, conflict: 'skip', files: [
+		{ path: 'review/SKILL.md', contentBase64: main.toString('base64') },
+		{ path: 'review/references/示例.bin', contentBase64: ref.toString('base64') },
+	] });
+	const archive = [{ name: 'review.skill', size: ref.length, bytes: ref }];
+	assert.deepEqual(JSON.parse(await hostSkills.skillPackRequest({ workspace: null, targetRoot: 'user-dsh' }, 'archive', archive)),
+		{ targetRoot: 'user-dsh', conflict: 'skip', zipBase64: ref.toString('base64') });
+});
+
+test('技能包预检在读取文件前拒绝不支持的格式和超过 JSON 大小限制的载荷', async () => {
+	const personal = { workspace: null, targetRoot: 'user-dsh' };
+	await assert.rejects(hostSkills.skillPackRequest(personal, 'archive', [{ name: 'SKILL.md' }]), /tcHostArchiveType/);
+	await assert.rejects(hostSkills.skillPackRequest(personal, 'folder', [{ name: 'SKILL.md' }]), /tcHostFolderType/);
+	await assert.rejects(hostSkills.skillPackRequest(personal, 'archive', [{ name: 'big.zip', size: 48 * 1024 * 1024 }]), /tcHostPackLarge/);
+});
+
+test('只有目录中出现目标作用域的同名技能才确认导入成功', () => {
+	const catalog = { skills: [{ name: 'review', source: 'project-dsh' }, { name: 'other', source: 'user-dsh' }] };
+	assert.equal(hostSkills.hostSkillIsVisible(catalog, 'review', 'project-dsh:E:/works/示例'), true);
+	assert.equal(hostSkills.hostSkillIsVisible(catalog, 'review', 'user-dsh'), false);
+	assert.equal(hostSkills.hostSkillIsVisible(catalog, 'other', 'user-dsh'), true);
+	assert.equal(hostSkills.hostSkillIsVisible(catalog, 'unknown', 'project-dsh:E:/works/示例'), false);
 });
 
 test('组队草稿 → POST 体：只带人才 id 与改过的名字，负责人越界退回第一位；成员摘要给负责人打星', () => {
