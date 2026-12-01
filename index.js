@@ -419,6 +419,7 @@ export function apply(ctx, config = {}) {
 		};
 		/** 会话属于哪个团队（PMO 宿主会话或成员会话）：停止守卫与推进纪律共用这一份判定。 */
 		const teamProjectOf = (sessionId) => {
+			if (typeof sessionId !== 'string' || sessionId === '') return null;
 			for (const runtime of booted?.runtimes?.values() ?? []) {
 				const state = runtime.service.state;
 				const inTeam = state.hostSessionId === sessionId
@@ -2963,6 +2964,14 @@ export function apply(ctx, config = {}) {
 									}),
 							},
 						});
+					}
+					if (req.method === 'GET' && url.pathname === '/ai-team/api/session-project') {
+						const sessionId = url.searchParams.get('session');
+						const team = teamProjectOf(sessionId);
+						const project = team && projectRuntime(team.projectId)?.service.state.projects?.[team.projectId];
+						if (!project || project.status === 'archived') return send(res, { projectId: null });
+						diag.append({ ev: 'session.board.lookup', sessionId, projectId: team.projectId });
+						return send(res, { projectId: team.projectId, projectName: team.projectName });
 					}
 					if (req.method === 'GET' && url.pathname === '/ai-team/api/bootstrap') {
 						const requested = url.searchParams.get('project');

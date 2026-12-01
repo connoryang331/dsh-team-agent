@@ -230,6 +230,16 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.equal(data.project?.owner, 'mem_lead');
 		assert.equal(data.project?.pmoAuto, true);
 		assert.equal(data.projects[0].pmoAuto, true);
+		const sessionProject = async (sessionId) => {
+			const url = new URL('/ai-team/api/session-project', base);
+			if (sessionId !== undefined) url.searchParams.set('session', sessionId);
+			const response = await fetch(url);
+			assert.equal(response.status, 200);
+			assert.equal(response.headers.get('cache-control'), 'no-store');
+			return response.json();
+		};
+		assert.deepEqual(await sessionProject(), { projectId: null });
+		assert.deepEqual(await sessionProject('【我的项目】文渊阁·PMO'), { projectId: null });
 
 		// P5b：目录必须真实存在——测试用真实临时目录（假路径会被校验拒绝）。
 		const realWorkspace = await mkdtemp(join(tmpdir(), 'ai-team-ws-'));
@@ -290,6 +300,9 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		// （实机：PMO 收到「成员被停」通知后用 send_message 把成员续跑了 25 分钟）。
 		const hostSession = [...memberAgents.keys()].find((id) => id.startsWith('session-team-host'));
 		assert.equal(typeof hostSession, 'string', 'the PMO session exists');
+		const mainSessionProject = { projectId: 'prj_main', projectName: '我的项目' };
+		assert.deepEqual(await sessionProject(hostSession), mainSessionProject);
+		assert.deepEqual(await sessionProject(leadSession), mainSessionProject);
 		const guardSays = (name, sessionId) => toolGuards.map((guard) => guard({ name, agent: { id: sessionId }, arguments: {} })).find((verdict) => typeof verdict === 'string');
 		assert.match(guardSays('send_message', leadSession) ?? '', /已被 Human 停止/, 'a member cannot wake anyone while stopped');
 		assert.match(guardSays('subagent', leadSession) ?? '', /已被 Human 停止/, 'nor spawn a subagent');
@@ -562,6 +575,22 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		const healthAfterSwitch = await (await fetch(`${base}/ai-team/api/health`)).json();
 		assert.equal(healthAfterSwitch.activeProjectId, 'prj_main');
 		assert.equal(healthAfterSwitch.projects.length, 2);
+		const secondLeadCall = await fetch(`${base}/ai-team/api/projects/${secondProject}/commands`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ type: 'member.activate', payload: { memberId: 'mem_lead' } }),
+		});
+		assert.equal(secondLeadCall.status, 200, await secondLeadCall.clone().text());
+		const secondLead = (await secondLeadCall.json()).member.sessionId;
+		assert.ok(secondLead);
+		assert.deepEqual(await sessionProject(secondLead), { projectId: secondProject, projectName: '并发 P2' });
+		const archiveSecond = await fetch(`${base}/ai-team/api/projects/${secondProject}/commands`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ type: 'project.archive', payload: { archived: true } }),
+		});
+		assert.equal(archiveSecond.status, 200);
+		assert.deepEqual(await sessionProject(secondLead), { projectId: null });
 
 		// 换新团队会话（Human）：旧 PMO 的子智能体目录永久保留（il2c 挂着 330 个），只能换新 PMO。
 		const renewCall = (type) => fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
@@ -587,6 +616,8 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.deepEqual(archivedSessions.map((row) => row.sessionId), [oldHost], 'the old PMO is archived');
 		assert.ok(workspaceDetachments.includes(oldHost), 'and detached from the workspace');
 		assert.ok(workspaceAttachments.includes(renewed.hostSessionId), 'the new PMO joins the workspace');
+		assert.deepEqual(await sessionProject(oldHost), { projectId: null });
+		assert.deepEqual(await sessionProject(renewed.hostSessionId), mainSessionProject);
 
 		const missing = await fetch(`${base}/ai-team/api/nope`);
 		assert.equal(missing.status, 404);

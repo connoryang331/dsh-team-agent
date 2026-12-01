@@ -176,6 +176,59 @@ function makeReact() {
 	return React;
 }
 
+test('session header keeps the board shortcut scoped to the current session', async () => {
+	const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
+	const React = makeReact();
+	const lookups = [];
+	const panels = [];
+	let definition, renderHeader;
+	vm.runInNewContext(source, {
+		window: { __ModuleLoader__: { load(value) { definition = value; } } },
+		document: { createElement: () => ({ dataset: {}, remove() {} }), head: { append() {} } },
+		AbortController,
+		fetch: (url, options) => new Promise((resolve) => lookups.push({
+			sessionId: new URL(url, 'http://local').searchParams.get('session'),
+			signal: options.signal,
+			resolve: (project) => resolve({ ok: true, json: async () => project }),
+		})),
+		console,
+	});
+	definition.factory(() => React).apply({
+		effect(fn) { fn(); },
+		locale: { register() {}, bind: () => (key) => key },
+		get: (service) => service === 'layout' ? { selectPanel: (id) => panels.push(id) } : undefined,
+		slots: {
+			inject(name, register) { register(); },
+			register(options, render) {
+				if (options.id === 'ai-team-board') renderHeader = render;
+			},
+		},
+	});
+	const render = (sessionId, running = false) => renderHeader({ sessionId, useSession: (select) => select({ running }) }).children[0];
+	const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+	assert.equal(render('old-session'), null);
+	assert.equal(render('ordinary-session'), null);
+	assert.equal(lookups[0].signal.aborted, true);
+	lookups[0].resolve({ projectId: 'prj_old', projectName: '旧项目' });
+	lookups[1].resolve({ projectId: null });
+	await flush();
+	assert.equal(render('ordinary-session'), null);
+	assert.equal(render('old-session'), null, 'an aborted lookup must not supply a shortcut when a session is revisited');
+
+	assert.equal(render('member/session', true), null);
+	assert.equal(lookups.at(-1).sessionId, 'member/session');
+	lookups.at(-1).resolve({ projectId: 'prj_other', projectName: '另一个项目' });
+	await flush();
+	const button = render('member/session', true);
+	assert.equal(button.type, 'button');
+	assert.equal(button.props['aria-label'], 'sessionProjectBoard');
+	assert.equal(button.props['data-running'], true);
+	button.props.onClick();
+	assert.deepEqual(panels, ['ai-team']);
+	assert.equal(render('ordinary-session'), null, 'changing sessions hides the previous shortcut immediately');
+});
+
 test('headless render: workbench main path evaluates every component without reference errors', async () => {
 	const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
 	const React = makeReact();
