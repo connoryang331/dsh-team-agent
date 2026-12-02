@@ -43,24 +43,62 @@ test('host agent persists the resolved model selection into the session log', as
 	]);
 });
 
-test('resumed host agent also records its model selection', async () => {
+test('cold-resumed PMO passes the configured route before the first request (#112)', async () => {
 	const sessions = fakeSessions();
+	const resumeSessionId = 'session-host-2';
+	const fallback = { ...selection, reasoningEffort: 'high' };
 	const agents = fakeAgents({
 		get: () => undefined,
-		async resume() {
-			return { agent: { id: 'session-host-2' }, dispose: async () => {} };
+		async resume(request) {
+			assert.deepEqual(request, { resumeSessionId, agentOptions: fallback });
+			assert.equal(sessions.appended.length, 0, 'the first request can start before resume returns');
+			return { agent: { id: resumeSessionId }, dispose: async () => {} };
 		},
+	});
+	const value = await ensureHostAgent({
+		agents,
+		agentDefaultModel: { currentSelection: () => fallback },
+		sessions,
+		cwd: 'C:/tmp',
+		resumeSessionId,
+	});
+	assert.equal(value.resumed, true);
+	assert.equal(value.agent.id, resumeSessionId);
+	assert.equal(agents.created.length, 0);
+	assert.deepEqual(sessions.appended, [], 'resume must leave the persisted model choice intact');
+});
+
+test('a PMO that is already live keeps its current model and does not resume again', async () => {
+	const sessions = fakeSessions();
+	const agent = { id: 'session-live', model: { current: () => ({ provider: 'manual', model: 'selected' }) } };
+	const agents = fakeAgents({
+		get: () => agent,
+		async resume() { assert.fail('must keep the live PMO'); },
 	});
 	const value = await ensureHostAgent({
 		agents,
 		agentDefaultModel: { currentSelection: () => selection },
 		sessions,
 		cwd: 'C:/tmp',
-		resumeSessionId: 'session-host-2',
+		resumeSessionId: agent.id,
 	});
-	assert.equal(value.resumed, true);
+	assert.equal(value.agent, agent);
+	assert.deepEqual(sessions.appended, []);
+});
+
+test('a live PMO with no current model can still record the default selection', async () => {
+	const sessions = fakeSessions();
+	const agent = { id: 'session-live-missing-model', model: { current: () => undefined } };
+	const agents = fakeAgents({ get: () => agent });
+	await ensureHostAgent({
+		agents,
+		agentDefaultModel: { currentSelection: () => selection },
+		sessions,
+		cwd: 'C:/tmp',
+		resumeSessionId: agent.id,
+	});
 	assert.deepEqual(sessions.appended, [
-		{ sessionId: 'session-host-2', type: 'model/selection', data: { provider: 'p1', model: 'm1' } },
+		{ sessionId: agent.id, type: 'model/selection', data: selection },
 	]);
 });
 
