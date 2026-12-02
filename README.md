@@ -37,6 +37,7 @@
 
 ## 最近更新
 
+- **PMO 重启后续跑**（0.4.152）。恢复原会话时即提供模型路由，避免首轮因缺少模型而失败。保留原 PMO 会话、成员关系和任务。感谢 [@phm101299-ui](https://github.com/phm101299-ui)，[#112](https://github.com/suifei/dsh-ai-team/issues/112)。
 - **文渊阁直接导入技能包**（0.4.151）。「导入技能」可选 Markdown、技能文件夹、ZIP 和 `.skill`。只需安装文渊阁，即可安装完整包并在 DSH 确认可加载后加入技能列表。感谢 [@godfay-g](https://github.com/godfay-g)，[#109](https://github.com/suifei/dsh-ai-team/issues/109)。
 - **给成员装技能包**（0.4.150）。成员资料和新建人才增加已安装技能选择和完整技能包导入。感谢 [@godfay-g](https://github.com/godfay-g)，[#109](https://github.com/suifei/dsh-ai-team/issues/109)。
 - **会话标题栏看板入口**（0.4.149）。文渊阁管理的 PMO 和成员会话会显示文渊阁图标，点击直达所属项目的看板。运行时的轻微脉冲遵循系统的减少动态效果设置。
@@ -361,6 +362,7 @@ round-19  DeepSeek + Zhipu 双 provider
 
 | 贡献者 | 贡献 | 带来的进展 |
 |---|---|---|
+| [@phm101299-ui](https://github.com/phm101299-ui) | PMO 冷恢复的复现、根因和桌面验证 [#112](https://github.com/suifei/dsh-ai-team/issues/112) | 让原 PMO 在宿主重启后带着模型路由继续工作，保留成员关系和任务 |
 | [@godfay-g](https://github.com/godfay-g) | 技能目录和 ZIP 的导入建议 [#109](https://github.com/suifei/dsh-ai-team/issues/109) | 成员与自定义人才可在文渊阁选择已安装的技能或导入完整技能包。0.4.151 统一新建人才的导入入口，并由文渊阁直接安装整包 |
 | [@qq958691165](https://github.com/qq958691165) | 归档项目的成员反馈、团队管理建议 [#103](https://github.com/suifei/dsh-ai-team/issues/103) | 人员池排除归档项目，侧栏集中管理项目成员与团队预设 |
 | [@Arnoldnuo](https://github.com/Arnoldnuo) | 桌面端启动 503 反馈 [#102](https://github.com/suifei/dsh-ai-team/issues/102) | 工作台提供分情况的 503 提示，快速开始说明内置 `desktop` 与 `web` 的安装和启动方式，连接错误提示引导核对 profile |
