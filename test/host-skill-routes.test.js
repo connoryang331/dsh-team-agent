@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -42,27 +42,29 @@ test('host skills are scoped to the member workspace and survive saving as a tal
 	let registryReady = true;
 	let imported = false;
 	let invalidations = 0;
+	let fileProvider;
 	const services = {
 		connection: { requestRejection: (req) => req.headers.origin === 'https://untrusted.example' ? 403 : undefined },
 		permissionPresets: { catalog: () => ({ defaultPreset: 'danger-full-access', options: [], defaultOptions: [] }), resolve: () => ({ sandbox: 'danger-full-access', approval: 'never' }) },
 		sandboxPolicy: { defaultMode: 'danger-full-access' },
-		workspaceRegistry: { resolveByPath: async (path) => path === memberDir ? { path } : undefined },
 	};
 	let route;
 	services.webServer = { register(value) { route = value; return () => {}; } };
 	const skillsRegistry = {
 		registerProvider(factory) {
-			factory({ invalidate() { catalogCache.clear(); invalidations += 1; } });
+			fileProvider = factory({ invalidate() { catalogCache.clear(); invalidations += 1; } });
 			return () => {};
 		},
-		list({ cwd }) {
+		async list({ cwd }) {
 			if (!catalogCache.has(cwd)) {
+				const localSkills = (await fileProvider.list({ cwd })).filter((skill) => skill.source !== 'bundled');
 				catalogCache.set(cwd, [
 					globalSkill, { name: 'delivery-checklist', source: 'user-dsh' },
 					{ name: 'disabled-pack', source: 'user-dsh', invocation: { modelInvocable: false } },
 					{ name: 'huashu-nuwa', source: 'user-dsh' },
 					cwd === memberDir ? workspaceSkill : { name: 'project-pack', source: 'project-dsh' },
 					...(cwd === memberDir && imported ? [importedSkill] : []),
+					...localSkills,
 				]);
 			}
 			return catalogCache.get(cwd);
@@ -90,7 +92,7 @@ test('host skills are scoped to the member workspace and survive saving as a tal
 	});
 	const project = await (await fetch(`${endpoint}?project=prj_main`)).json();
 	assert.equal(project.workspace, projectDir);
-	assert.equal(project.targetRoot, null, '未在宿主注册，不提供项目导入根');
+	assert.equal(project.targetRoot, 'project-dsh:' + resolve(projectDir), '导入使用文渊阁的工作目录');
 	assert.ok(project.skills.some((skill) => skill.name === 'project-pack'));
 	const memberEndpoint = `${endpoint}?project=prj_main&member=mem_local`;
 	const member = await (await fetch(memberEndpoint)).json();
@@ -104,6 +106,27 @@ test('host skills are scoped to the member workspace and survive saving as a tal
 	const refreshed = await (await fetch(`${memberEndpoint}&refresh=1`)).json();
 	assert.ok(refreshed.skills.some((skill) => skill.name === importedSkill.name));
 	assert.equal(invalidations, 1);
+	const folder = [
+		{ path: 'outer/SKILL.md', contentBase64: Buffer.from('---\nname: direct-import\ndescription: A project skill\n---\nRead references/guide.md.\n').toString('base64') },
+		{ path: 'outer/references/guide.md', contentBase64: Buffer.from('中文参考文档').toString('base64') },
+	];
+	const upload = (files, requestOrigin = origin) => fetch(memberEndpoint, {
+		method: 'POST', headers: { origin: requestOrigin, 'content-type': 'application/json' },
+		body: JSON.stringify({ files, workspace: projectDir, targetRoot: 'user-dsh' }),
+	});
+	assert.equal((await upload(folder, 'https://untrusted.example')).status, 403);
+	const invalid = await upload([...folder, { path: 'outer/../forbidden.md', contentBase64: 'YQ==' }]);
+	assert.equal(invalid.status, 400);
+	const results = await Promise.all([upload(folder), upload(folder)]);
+	assert.deepEqual(results.map((response) => response.status).sort(), [201, 409]);
+	const savedPack = await results.find((response) => response.status === 201).json();
+	assert.deepEqual(savedPack.skill, { name: 'direct-import', description: 'A project skill', source: 'project-dsh' });
+	const workspaceSkills = join(memberDir, '.dsh', 'skills');
+	assert.deepEqual(await readdir(workspaceSkills), ['direct-import']);
+	assert.equal(await readFile(join(workspaceSkills, 'direct-import', 'references', 'guide.md'), 'utf8'), '中文参考文档');
+	assert.ok((await (await fetch(memberEndpoint)).json()).skills.some((skill) => skill.name === savedPack.skill.name));
+	assert.ok(!(await (await fetch(endpoint)).json()).skills.some((skill) => skill.name === savedPack.skill.name));
+	assert.ok(!(await (await fetch(endpoint + '?project=prj_main')).json()).skills.some((skill) => skill.name === savedPack.skill.name));
 	const post = (path, body) => fetch(`${origin}/ai-team/api${path}`, {
 		method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
 	});

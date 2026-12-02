@@ -12,9 +12,10 @@ import { HOST_SUBAGENT_LIMIT, planDispatch, planIdleRetry, planIdleStaffing, pla
 import { pmoHasNews } from './lib/ledger/fold.js';
 import { homedir, tmpdir } from 'node:os';
 import { randomUUID } from 'node:crypto';
-import { join, resolve, sep } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { realpath, stat } from 'node:fs/promises';
 import z from '@deepseek-ai/schemastery';
 import { ProjectRuntime } from './lib/host/project-runtime.js';
 import { ProjectRegistry } from './lib/host/project-registry.js';
@@ -34,6 +35,7 @@ import { skillKindForMember } from './lib/runtime/core-skill.js';
 import { formatSkillSummaries, modelInvocableSkills, readSkillCatalog } from './lib/runtime/skill-catalog.js';
 import { isSkillExcluded } from './lib/runtime/skill-policy.js';
 import { installFileSkillProvider, pickProjectForCwd } from './lib/runtime/skill-provider.js';
+import { installSkillPack, MAX_SKILL_IMPORT_REQUEST_BYTES } from './lib/host/skill-import.js';
 import { apply as applySkillOpt } from './lib/vendor/skillopt/src/index.js';
 import { createAdoptGate, wrapToolsWithAdoptGate } from './lib/skillopt/adopt-gate.js';
 import { wrapToolsWithSkilloptAccess } from './lib/skillopt/tool-access.js';
@@ -230,12 +232,14 @@ function send(res, body, status = 200) {
 	res.end(JSON.stringify(body));
 }
 
-async function readJson(req) {
+async function readJson(req, limit = 1_000_000) {
+	const tooLarge = () => Object.assign(new Error('body too large'), { code: 'E_INVALID_ARGUMENT', status: 413 });
+	if (Number(req.headers?.['content-length']) > limit) throw tooLarge();
 	const chunks = [];
 	let size = 0;
 	for await (const chunk of req) {
 		size += chunk.length;
-		if (size > 1_000_000) throw Object.assign(new Error('body too large'), { code: 'E_INVALID_ARGUMENT', status: 413 });
+		if (size > limit) throw tooLarge();
 		chunks.push(chunk);
 	}
 	if (chunks.length === 0) return {};
@@ -2554,25 +2558,28 @@ export function apply(ctx, config = {}) {
 							get: await skillsService.get('distilly', {}).then((skill) => skill?.name ?? null).catch(() => null),
 						});
 					}
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/host-skills') {
+					if (url.pathname === '/ai-team/api/host-skills' && (req.method === 'GET' || req.method === 'POST')) {
 						const projectId = url.searchParams.get('project');
 						const memberId = url.searchParams.get('member');
 						if (projectId === null && memberId !== null) return send(res, { error: { code: 'E_INVALID_ARGUMENT', message: 'project is required with member' } }, 400);
+						const importing = req.method === 'POST';
 						let workspace = null;
 						let targetRoot = projectId === null ? 'user-dsh' : null;
 						if (projectId !== null) {
 							const runtime = projectRuntime(projectId);
 							if (runtime === null) return send(res, { error: { code: 'NOT_FOUND', message: 'project not found' } }, 404);
+							if (importing && runtime.service.state.projects?.[projectId]?.status === 'archived') {
+								return send(res, { error: { code: 'E_PROJECT_ARCHIVED', message: 'This project is archived.' } }, 409);
+							}
 							const member = memberId === null ? undefined : runtime.service.state.members?.[memberId];
 							if (memberId !== null && member?.kind !== 'agent') return send(res, { error: { code: 'NOT_FOUND', message: 'member not found' } }, 404);
 							workspace = memberWorkspace(member, runtime) || null;
-							if (workspace !== null) {
+							if (workspace !== null && isAbsolute(workspace)) {
 								try {
-									// Skill Station only accepts an exact registered workspace path.
-									const registered = await serviceOf(ctx, 'workspaceRegistry')?.resolveByPath?.(workspace);
-									if (typeof registered?.path === 'string' && registered.path !== '') {
-										workspace = registered.path;
-										targetRoot = `project-dsh:${resolve(workspace)}`;
+									const canonical = await realpath(workspace);
+									if ((await stat(canonical)).isDirectory()) {
+										workspace = canonical;
+										targetRoot = 'project-dsh:' + canonical;
 									}
 								} catch (error) {
 									diag.append({ ev: 'skill.workspace.fail', projectId, workspace, message: error?.message ?? String(error) });
@@ -2580,11 +2587,49 @@ export function apply(ctx, config = {}) {
 							}
 						}
 						// Give the personal view an explicit cwd so the fallback provider cannot adopt the host's startup project.
-						// After an upload, refresh the catalog even if the workspace is nested below the official watcher root.
-						const summaries = await lookupHostSkills(workspace ?? dshHome(), {
+						const cwd = workspace ?? dshHome();
+						if (importing && targetRoot === null) {
+							return send(res, { error: { code: 'E_SKILL_WORKSPACE_REQUIRED', message: 'Set an existing workspace for this project or member.' } }, 400);
+						}
+						const summaries = await lookupHostSkills(cwd, {
 							requireRegistry: true, refresh: url.searchParams.get('refresh') === '1',
 						});
 						if (summaries === null) return send(res, { error: { code: 'E_RUNTIME_UNAVAILABLE', message: 'DSH skill catalog is unavailable' } }, 503);
+						if (importing) {
+							let confirming = false;
+							try {
+								const payload = await readJson(req, MAX_SKILL_IMPORT_REQUEST_BYTES);
+								const source = projectId === null ? 'user-dsh' : 'project-dsh';
+								const installedNames = new Set(summaries.filter((item) => item.source === source).map((item) => item.name));
+								const skill = await installSkillPack(payload, {
+									baseDir: cwd,
+									project: projectId !== null,
+									installedNames,
+									async confirm({ name, path }) {
+										confirming = true;
+										// 子工作区可能处于宿主监视根的下一层。主动刷新，再确认胜出的路径。
+										const updated = await lookupHostSkills(cwd, { requireRegistry: true, refresh: true });
+										const item = modelInvocableSkills(updated ?? []).find((entry) => entry.name === name && entry.source === source);
+										const loadedPath = typeof item?.path === 'string' ? await realpath(item.path).catch(() => null) : null;
+										if (loadedPath === null || relative(path, loadedPath) !== '') {
+											throw Object.assign(new Error('DSH did not resolve the imported skill in the selected scope.'), {
+												code: 'E_SKILL_NOT_VISIBLE', status: 409, details: { name },
+											});
+										}
+										return { name, description: item.description ?? '', source };
+									},
+								});
+								diag.append({ ev: 'skill.import', projectId, memberId, workspace, name: skill.name, source: skill.source });
+								return send(res, { skill }, 201);
+							} catch (error) {
+								if (confirming) disposeSkillProvider.invalidate?.();
+								const status = error?.status ?? (error instanceof SyntaxError ? 400 : 500);
+								const code = error?.code && error?.status ? error.code : 'E_SKILL_IMPORT';
+								diag.append({ ev: 'skill.import.fail', projectId, memberId, workspace, code, status, message: error?.message ?? String(error) });
+								const message = status === 500 ? 'Could not save the package to the DSH skill directory.' : error.message;
+								return send(res, { error: { code, message, details: error.details } }, status);
+							}
+						}
 						const skills = modelInvocableSkills(summaries)
 							.filter((skill) => workspace !== null || !skill.source?.startsWith('project-'))
 							.map((skill) => ({ name: skill.name, description: skill.description ?? '', source: skill.source ?? '' }));
