@@ -339,14 +339,14 @@ window.__ModuleLoader__.load({
 			tcHint: '填好职责与性格，按需装几份技能，存成可复用的人才。',
 			tcName: '名号', tcRole: '岗位', tcDuty: '职责', tcCategory: '分类', tcTags: '标签', tcTagsHint: '逗号分隔', tcPersonality: '性格', tcPersonalityHint: '它怎么做事、什么风格',
 			tcSkills: '技能', tcEmpty: '还没装技能（可选）', tcAddExisting: '从已有装', tcWriteOwn: '自写一份', tcImport: '导入 .md', tcPick: '选一个已有技能…', tcAdd: '加入', tcRemove: '移除',
+			tcImportSkill: '导入技能', tcImportSkillFiles: '导入 .md / ZIP / .skill', tcImportSkillType: '请选择 .md、ZIP 或 .skill 文件。',
 			tcSkillName: '技能名（英文/数字/-）', tcSkillBody: '技能正文（SKILL.md）', tcSkillDup: '已经装了同名技能', tcSave: '存为我的人才', tcSaving: '保存中…',
 			tcHostAdd: '添加 DSH 技能', tcHostPick: '选择已安装的技能', tcHostEmpty: '没有可添加的已安装技能', tcHostUnavailable: 'DSH 技能目录暂不可用，请确认宿主已加载技能服务后重试。',
 			tcHostFolder: '导入文件夹', tcHostArchive: '导入 ZIP / .skill', tcHostUserRoot: '完整技能包将安装到 DSH 个人技能目录。', tcHostProjectRoot: '完整技能包将安装到成员工作区的 DSH 技能目录。',
-			tcHostStationMissing: '导入完整技能包需要在当前 DSH profile 安装并启用 dsh-skill-station，启用后重新打开此处。',
-			tcHostLocalOnly: '请在 DSH 桌面版或本机 HTTP Web 页面打开文渊阁，即可导入完整技能包。', tcHostNoRoot: '请先在 DSH 打开成员的工作区，再导入工作区技能。',
+			tcHostNoRoot: '请先在文渊阁设置成员或项目的工作目录。',
 			tcHostFolderType: '请选择包含 SKILL.md 的技能文件夹。', tcHostArchiveType: '请选择 .zip 或 .skill 文件。', tcHostPackLarge: '技能包超过上传容量上限，请精简资源后重试。',
-			tcHostImporting: '正在安装技能包…', tcHostVerifying: '正在确认 DSH 已加载技能…', tcHostImportFailed: '技能包导入失败（{error}）',
-			tcHostConflict: '安装目录已存在同名技能 {name}。如需使用已安装的版本，请从上方选择。', tcHostUnseen: '已安装 {name}，DSH 目录暂未识别此版本。请检查技能作用域，然后重新打开技能选择。',
+			tcHostImporting: '正在安装技能包…', tcHostImportFailed: '技能包导入失败（{error}）',
+			tcHostConflict: '技能 {name} 已存在或正在导入。可以从已安装技能中选择。', tcHostUnseen: 'DSH 未在目标目录识别到 {name}，请检查同名技能后重试。',
 			memberSaveAsTalent: '存为人才', tcFromMember: '从成员「{name}」存出：沿用它此刻的岗位、职责、性格与技能，可先修改再保存。', tcModelKept: '沿用模型：{model}', tcMissing: '这些技能找不到正文，没有带上：{skills}', tcDraftFailed: '读取成员草稿失败：{error}',
 			teamManagement: '团队管理', teamManageGoal: '管理当前项目成员，或为新项目准备团队预设。', teamActiveProject: '当前项目成员', teamPickProject: '切换活动项目以管理成员', teamNoActiveProject: '请选择一个未归档的项目。', teamPresets: '团队预设', teamPresetHint: '预设用于新建项目，不会更改已创建的项目。', teamNoPresets: '没有可用的团队预设。',
 			projectTeam: '团队', teamCompose: '组一个新团队', teamComposeTitle: '组队', teamComposeHint: '从人才里挑人组队：同一人才可以招多位，给其中一位定为负责人（新项目的主理人）。', teamName: '团队名', teamDesc: '说明', teamMembers: '成员', teamPick: '从人才里挑人', teamAdd: '加入', teamLead: '负责人', teamEmptyPick: '还没挑人', teamSave: '保存团队', teamBack: '返回', teamDelete: '删除这个团队', teamDeleteConfirm: '删除自建团队「{name}」？团队文件会被删除，已用它建的项目和其中成员不受影响。', teamLoadFailed: '团队列表读取失败：{error}',
@@ -849,14 +849,14 @@ window.__ModuleLoader__.load({
 			tcHint: 'Set the duty and personality, install a few skills, save a reusable talent.',
 			tcName: 'Name', tcRole: 'Role', tcDuty: 'Duty', tcCategory: 'Category', tcTags: 'Tags', tcTagsHint: 'comma-separated', tcPersonality: 'Personality', tcPersonalityHint: 'how it works, its style',
 			tcSkills: 'Skills', tcEmpty: 'No skills yet (optional)', tcAddExisting: 'From existing', tcWriteOwn: 'Write one', tcImport: 'Import .md', tcPick: 'Pick an existing skill…', tcAdd: 'Add', tcRemove: 'Remove',
+			tcImportSkill: 'Import skill', tcImportSkillFiles: 'Import .md / ZIP / .skill', tcImportSkillType: 'Choose a .md, ZIP, or .skill file.',
 			tcSkillName: 'Skill name (a-z, 0-9, -)', tcSkillBody: 'Skill body (SKILL.md)', tcSkillDup: 'That skill name is already staged', tcSave: 'Save as my talent', tcSaving: 'Saving…',
 			tcHostAdd: 'Add DSH skill', tcHostPick: 'Choose an installed skill', tcHostEmpty: 'No installed skills to add', tcHostUnavailable: 'The DSH skill catalog is unavailable. Make sure the host skill service is running, then try again.',
 			tcHostFolder: 'Import folder', tcHostArchive: 'Import ZIP / .skill', tcHostUserRoot: 'Skill packages will be installed in your DSH user skill directory.', tcHostProjectRoot: 'Skill packages will be installed in the member workspace’s DSH skill directory.',
-			tcHostStationMissing: 'To import a skill package, install and enable dsh-skill-station in this DSH profile, then reopen this dialog.',
-			tcHostLocalOnly: 'Open Wenyuan in DSH Desktop or the local HTTP Web app to import a skill package.', tcHostNoRoot: 'Open the member’s workspace in DSH before importing a workspace skill.',
+			tcHostNoRoot: 'Set an existing workspace for the member or project in Wenyuan.',
 			tcHostFolderType: 'Choose a skill folder that contains SKILL.md.', tcHostArchiveType: 'Choose a .zip or .skill file.', tcHostPackLarge: 'This package exceeds the upload size limit. Reduce its size and try again.',
-			tcHostImporting: 'Installing skill package…', tcHostVerifying: 'Waiting for DSH to load the skill…', tcHostImportFailed: 'Skill package import failed ({error})',
-			tcHostConflict: 'The install directory already contains {name}. Choose it above to use the installed version.', tcHostUnseen: '{name} was installed, but the DSH catalog has yet to recognize this version. Check the skill scope and reopen the picker.',
+			tcHostImporting: 'Installing skill package…', tcHostImportFailed: 'Skill package import failed ({error})',
+			tcHostConflict: '{name} is already installed or being imported. Choose it from the installed skills.', tcHostUnseen: 'DSH could not resolve {name} in the selected directory. Check for a skill with the same name and try again.',
 			memberSaveAsTalent: 'Save as talent', tcFromMember: 'Saved from member “{name}”: its current role, duty, personality and skills are filled in; edit before saving.', tcModelKept: 'Keeps the model: {model}', tcMissing: 'These skills have no readable body and were left out: {skills}', tcDraftFailed: 'Could not read the member draft: {error}',
 			teamManagement: 'Team management', teamManageGoal: 'Manage the current project’s members or prepare team presets for new projects.', teamActiveProject: 'Current project members', teamPickProject: 'Switch active project to manage its members', teamNoActiveProject: 'Select a project that is not archived.', teamPresets: 'Team presets', teamPresetHint: 'Presets are used for new projects and do not change existing projects.', teamNoPresets: 'No available team presets.',
 			projectTeam: 'Team', teamCompose: 'Compose a new team', teamComposeTitle: 'Compose a team', teamComposeHint: 'Pick talents into a team: the same talent can be hired more than once; mark one as the lead (the new project owner).', teamName: 'Team name', teamDesc: 'Description', teamMembers: 'Members', teamPick: 'Pick from talents', teamAdd: 'Add', teamLead: 'Lead', teamEmptyPick: 'Nobody picked yet', teamSave: 'Save team', teamBack: 'Back', teamDelete: 'Delete this team', teamDeleteConfirm: 'Delete your team “{name}”? Its file is removed; projects already created from it and their members are unaffected.', teamLoadFailed: 'Could not load teams: {error}',
@@ -3402,18 +3402,18 @@ window.__ModuleLoader__.load({
 									h('button', { type: 'button', className: 'at-btn at-btn-small at-btn-primary', onClick: () => onHire(talent) }, withIco('userPlus', t('talentHire'), 12))))))));
 		}
 		// <host-skill-import>
-		const SKILL_STATION_API = '/skill-station/api';
 		const SKILL_PACK_LIMIT = 64 * 1024 * 1024;
-		function hostSkillCatalogPath(projectId, memberId, refresh = false) {
+		function hostSkillCatalogPath(projectId, memberId) {
 			const params = new URLSearchParams();
 			if (projectId) params.set('project', projectId);
 			if (memberId) params.set('member', memberId);
-			if (refresh) params.set('refresh', '1');
 			return '/ai-team/api/host-skills' + (params.size ? '?' + params : '');
 		}
-		function skillStationAllowsUpload({ protocol, hostname }) {
-			return (protocol === 'dsh-app:' && hostname === 'app')
-				|| (protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(hostname));
+		function skillImportKind(file) {
+			const name = file?.name ?? '';
+			if (/\.(zip|skill)$/i.test(name)) return 'archive';
+			if (/\.md$/i.test(name) || /^text\/(markdown|plain)$/.test(file?.type ?? '')) return 'markdown';
+			return null;
 		}
 		function readSkillFileBase64(file) {
 			return new Promise((resolve, reject) => {
@@ -3423,13 +3423,13 @@ window.__ModuleLoader__.load({
 				reader.readAsDataURL(file);
 			});
 		}
-		async function skillPackRequest({ workspace, targetRoot }, mode, files) {
-			const payload = { targetRoot, conflict: 'skip', ...(workspace ? { workspace } : {}) };
+		async function skillPackRequest(mode, files) {
+			const payload = {};
 			if (mode === 'folder') {
 				if (files.some((file) => !file.webkitRelativePath)) throw new Error('tcHostFolderType');
 				payload.files = files.map((file) => ({ path: file.webkitRelativePath, contentBase64: '' }));
 			} else {
-				if (!/\.(zip|skill)$/i.test(files[0]?.name ?? '')) throw new Error('tcHostArchiveType');
+				if (skillImportKind(files[0]) !== 'archive') throw new Error('tcHostArchiveType');
 				payload.zipBase64 = '';
 			}
 			const metadataBytes = new TextEncoder().encode(JSON.stringify(payload)).length;
@@ -3442,30 +3442,23 @@ window.__ModuleLoader__.load({
 			}
 			return JSON.stringify(payload);
 		}
-		function hostSkillIsVisible(catalog, name, targetRoot) {
-			const source = targetRoot.split(':', 1)[0];
-			return catalog.skills.some((skill) => skill.name === name && skill.source === source);
-		}
 		// </host-skill-import>
 
-		/** 人才和成员共用的 DSH 技能入口。整包由宿主同 profile 的 Skill Station 安装。 */
-		function HostSkillPicker({ t, projectId, memberId, selectedNames = [], disabled, onChoose }) {
+		/** 人才和成员共用的技能入口。宿主安装并确认 DSH 可调用后再分配。 */
+		function HostSkillPicker({ t, projectId, memberId, selectedNames = [], disabled, onChoose, onImportMarkdown }) {
 			const [open, setOpen] = React.useState(false);
 			const [catalog, setCatalog] = React.useState(null);
-			const [station, setStation] = React.useState(null);
 			const [selected, setSelected] = React.useState('');
 			const [busy, setBusy] = React.useState(false);
 			const [progress, setProgress] = React.useState('');
 			const [error, setError] = React.useState('');
 			const trigger = React.useRef(null);
 			const folderInput = React.useRef(null);
-			const archiveInput = React.useRef(null);
+			const fileInput = React.useRef(null);
 			const active = React.useRef(null);
 			const path = hostSkillCatalogPath(projectId, memberId);
-			const canUpload = skillStationAllowsUpload(window.location);
-			async function readCatalog(signal, refresh = false) {
-				const catalogPath = refresh ? hostSkillCatalogPath(projectId, memberId, true) : path;
-				const response = await fetch(catalogPath, { signal, headers: { accept: 'application/json' }, cache: 'no-store' });
+			async function readCatalog(signal) {
+				const response = await fetch(path, { signal, headers: { accept: 'application/json' }, cache: 'no-store' });
 				const body = await response.json().catch(() => null);
 				if (!response.ok || !Array.isArray(body?.skills)) throw new Error('tcHostUnavailable');
 				return body;
@@ -3480,17 +3473,17 @@ window.__ModuleLoader__.load({
 				}).catch(() => {
 					if (!signal.aborted) setCatalog(false);
 				});
-				if (canUpload) fetch(SKILL_STATION_API + '/roots', { signal, headers: { accept: 'application/json' } })
-					.then(async (response) => response.ok && Array.isArray((await response.json())?.workspaces))
-					.catch(() => false).then((ready) => { if (!signal.aborted) setStation(ready); });
 				return () => { controller.abort(); active.current = null; };
-			}, [open, path, canUpload]);
+			}, [open, path]);
 			const choices = (catalog?.skills ?? []).filter((skill) => !selectedNames.includes(skill.name));
 			const choice = choices.find((skill) => skill.name === selected);
-			const importHint = !canUpload ? 'tcHostLocalOnly' : !catalog?.targetRoot ? 'tcHostNoRoot' : station === false ? 'tcHostStationMissing' : '';
+			const canImportPack = Boolean(catalog?.targetRoot);
+			const importHint = catalog && !canImportPack ? 'tcHostNoRoot' : '';
+			const title = t(onImportMarkdown ? 'tcImportSkill' : 'tcHostAdd');
+			const fileLabel = t(onImportMarkdown ? (canImportPack ? 'tcImportSkillFiles' : 'tcImport') : 'tcHostArchive');
+			const fileAccept = [onImportMarkdown && '.md,text/markdown,text/plain', canImportPack && '.zip,.skill,application/zip'].filter(Boolean).join(',');
 			function show() {
 				setCatalog(null);
-				setStation(null);
 				setSelected('');
 				setError('');
 				setOpen(true);
@@ -3508,7 +3501,7 @@ window.__ModuleLoader__.load({
 				setBusy(true);
 				setError('');
 				try {
-					await action(signal);
+					if (await action(signal) === false) throw new Error(t('tcSkillDup'));
 					if (!signal.aborted) dismiss();
 				} catch (err) {
 					const message = err?.message || String(err);
@@ -3517,51 +3510,51 @@ window.__ModuleLoader__.load({
 					if (!signal.aborted) { setBusy(false); setProgress(''); }
 				}
 			}
-			function importPack(event, mode) {
+			function importSelected(event, isFolder) {
 				const files = Array.from(event.target.files ?? []);
 				event.target.value = '';
-				if (!files.length || importHint || !station) return;
+				if (!files.length) return;
+				const mode = isFolder ? 'folder' : skillImportKind(files[0]);
+				if (mode === 'markdown' && onImportMarkdown) {
+					void perform(() => onImportMarkdown(files[0]));
+					return;
+				}
+				if (mode !== 'folder' && mode !== 'archive') {
+					setError(t(onImportMarkdown ? 'tcImportSkillType' : 'tcHostArchiveType'));
+					return;
+				}
+				if (!canImportPack) {
+					setError(t(importHint || 'tcHostUnavailable'));
+					return;
+				}
 				void perform(async (signal) => {
 					setProgress('tcHostImporting');
-					const body = await skillPackRequest(catalog, mode, files);
-					const response = await fetch(SKILL_STATION_API + (mode === 'folder' ? '/upload' : '/upload-zip'), {
+					const body = await skillPackRequest(mode, files);
+					const response = await fetch(path, {
 						method: 'POST', signal, headers: { 'content-type': 'application/json', accept: 'application/json' }, body,
 					});
 					const result = await response.json().catch(() => null);
-					const outcome = result?.outcome;
-					if (response.status === 403) throw new Error('tcHostLocalOnly');
-					if (response.status === 404) throw new Error('tcHostStationMissing');
+					const failure = result?.error;
+					const name = failure?.details?.name;
 					if (response.status === 413) throw new Error('tcHostPackLarge');
-					if (result?.code === 'UNKNOWN_WORKSPACE') throw new Error('tcHostNoRoot');
-					if (response.ok && outcome?.status === 'skipped' && outcome.name && !outcome.error) {
-						if (!hostSkillIsVisible(catalog, outcome.name, catalog.targetRoot)) {
-							const refreshed = await readCatalog(signal, true).catch(() => null);
-							if (refreshed && !signal.aborted) setCatalog(refreshed);
-						}
-						throw new Error(tf(t, 'tcHostConflict', { name: outcome.name }));
+					if (failure?.code === 'E_SKILL_WORKSPACE_REQUIRED') throw new Error('tcHostNoRoot');
+					if (failure?.code === 'E_SKILL_EXISTS' && name) {
+						const refreshed = await readCatalog(signal).catch(() => null);
+						if (refreshed && !signal.aborted) setCatalog(refreshed);
+						throw new Error(tf(t, 'tcHostConflict', { name }));
 					}
-					if (!response.ok || outcome?.status !== 'imported' || typeof outcome.name !== 'string' || !outcome.name) {
-						throw new Error(tf(t, 'tcHostImportFailed', { error: outcome?.error || result?.error || 'HTTP ' + response.status }));
+					if (failure?.code === 'E_SKILL_NOT_VISIBLE' && name) throw new Error(tf(t, 'tcHostUnseen', { name }));
+					if (!response.ok || typeof result?.skill?.name !== 'string' || !result.skill.name) {
+						throw new Error(tf(t, 'tcHostImportFailed', { error: failure?.message || 'HTTP ' + response.status }));
 					}
-					setProgress('tcHostVerifying');
-					for (let attempt = 0; attempt < 12 && !signal.aborted; attempt++) {
-						if (attempt) await new Promise((resolve) => setTimeout(resolve, 250));
-						const refreshed = await readCatalog(signal, attempt === 0).catch(() => null);
-						if (!refreshed || signal.aborted) continue;
-						setCatalog(refreshed);
-						if (hostSkillIsVisible(refreshed, outcome.name, catalog.targetRoot)) {
-							await choose(outcome.name);
-							return;
-						}
-					}
-					throw new Error(tf(t, 'tcHostUnseen', { name: outcome.name }));
+					if (!selectedNames.includes(result.skill.name)) await choose(result.skill.name);
 				});
 			}
 			const close = () => { if (!busy) dismiss(); };
 			return h(React.Fragment, null,
-				h('button', { ref: trigger, type: 'button', className: 'at-btn', disabled, 'aria-haspopup': 'dialog', onClick: show }, withIco('plus', t('tcHostAdd'))),
-				open ? h(ModalBack, { onClose: close }, h('div', { className: 'at-modal at-hostskillpicker', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('tcHostAdd') },
-					h('h2', { className: 'at-modaltitle' }, t('tcHostAdd')),
+				h('button', { ref: trigger, type: 'button', className: 'at-btn', disabled, 'aria-haspopup': 'dialog', onClick: show }, withIco('plus', title)),
+				open ? h(ModalBack, { onClose: close }, h('div', { className: 'at-modal at-hostskillpicker', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+					h('h2', { className: 'at-modaltitle' }, title),
 					h('div', { className: 'at-modalactions' }, h('button', { type: 'button', className: 'at-btn', onClick: close, disabled: busy, autoFocus: true }, withIco('close', t('cancel')))),
 					catalog === null ? h('div', { className: 'at-modalmeta', role: 'status' }, t('loading'))
 						: catalog === false ? h('div', { className: 'at-modalerror', role: 'alert' }, t('tcHostUnavailable'))
@@ -3571,13 +3564,14 @@ window.__ModuleLoader__.load({
 									choices.map((skill) => h('option', { key: skill.name, value: skill.name }, skill.name))),
 								choice?.description ? h('div', { className: 'at-modalmeta' }, choice.description) : null,
 								h('div', { className: 'at-tcpick' }, h('button', { type: 'button', className: 'at-btn at-btn-primary', disabled: !choice || busy, onClick: () => void perform(() => choose(choice.name)) }, t('tcAdd')))),
-					catalog && (importHint ? h('div', { className: 'at-modalmeta' }, t(importHint)) : station && h('div', { className: 'at-field' },
-						h('div', { className: 'at-modalmeta' }, t(catalog.workspace ? 'tcHostProjectRoot' : 'tcHostUserRoot')),
-						h('input', { ref: folderInput, type: 'file', webkitdirectory: '', multiple: true, hidden: true, 'aria-label': t('tcHostFolder'), onChange: (event) => importPack(event, 'folder') }),
-						h('input', { ref: archiveInput, type: 'file', accept: '.zip,.skill,application/zip', hidden: true, 'aria-label': t('tcHostArchive'), onChange: (event) => importPack(event, 'archive') }),
+					importHint ? h('div', { className: 'at-modalmeta' }, t(importHint)) : null,
+					fileAccept ? h('div', { className: 'at-field' },
+						canImportPack ? h('div', { className: 'at-modalmeta' }, t(catalog.workspace ? 'tcHostProjectRoot' : 'tcHostUserRoot')) : null,
+						canImportPack ? h('input', { ref: folderInput, type: 'file', webkitdirectory: '', multiple: true, hidden: true, 'aria-label': t('tcHostFolder'), onChange: (event) => importSelected(event, true) }) : null,
+						h('input', { ref: fileInput, type: 'file', accept: fileAccept, hidden: true, 'aria-label': fileLabel, onChange: (event) => importSelected(event, false) }),
 						h('div', { className: 'at-tcpick' },
-							h('button', { type: 'button', className: 'at-btn', disabled: busy, onClick: () => folderInput.current?.click() }, withIco('folderPlus', t('tcHostFolder'))),
-							h('button', { type: 'button', className: 'at-btn', disabled: busy, onClick: () => archiveInput.current?.click() }, t('tcHostArchive'))))),
+							h('button', { type: 'button', className: 'at-btn', disabled: busy, onClick: () => fileInput.current?.click() }, fileLabel),
+							canImportPack ? h('button', { type: 'button', className: 'at-btn', disabled: busy, onClick: () => folderInput.current?.click() }, withIco('folderPlus', t('tcHostFolder'))) : null)) : null,
 					progress ? h('div', { className: 'at-modalmeta', role: 'status' }, t(progress)) : null,
 					error ? h('div', { className: 'at-modalerror', role: 'alert' }, error) : null)) : null);
 		}
@@ -3615,14 +3609,15 @@ window.__ModuleLoader__.load({
 				const name = skName.trim(); if (!name) return;
 				if (stage({ name, kind: 'write', markdown: skBody })) { setPick(''); setSkName(''); setSkBody(''); }
 			}
-			function importFile(event) {
-				const file = event.target.files && event.target.files[0]; if (!file) return;
-				const reader = new FileReader();
-				reader.onload = () => {
-					const name = (file.name.replace(/\.md$/i, '').replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 64)) || 'skill';
-					stage({ name, kind: 'write', markdown: String(reader.result || '') });
-				};
-				reader.readAsText(file); event.target.value = '';
+			async function importMarkdown(file) {
+				const name = (file.name.replace(/\.md$/i, '').replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 64)) || 'skill';
+				const markdown = await new Promise((resolve, reject) => {
+					const reader = new FileReader();
+					reader.onerror = () => reject(reader.error);
+					reader.onload = () => resolve(String(reader.result ?? ''));
+					reader.readAsText(file);
+				});
+				return stage({ name, kind: 'write', markdown });
 			}
 			async function save() {
 				if (!form.name.trim() || busy) return;
@@ -3670,10 +3665,9 @@ window.__ModuleLoader__.load({
 				h('div', { className: 'at-field' }, h('span', null, t('tcSkills')),
 					pending.length === 0 ? h('div', { className: 'at-modalmeta' }, t('tcEmpty')) : h('div', { className: 'at-tcskills' }, pending.map((sk) => h('span', { key: sk.name, className: 'at-tcskill' }, sk.name, h('button', { type: 'button', 'aria-label': t('tcRemove'), onClick: () => setPending((pp) => pp.filter((x) => x.name !== sk.name)) }, '×')))),
 					h('div', { className: 'at-tcpick' },
-						h(HostSkillPicker, { t, selectedNames: pending.map((skill) => skill.name), disabled: busy, onChoose: (name) => stage({ name, kind: 'host' }) }),
+						h(HostSkillPicker, { t, selectedNames: pending.map((skill) => skill.name), disabled: busy, onChoose: (name) => stage({ name, kind: 'host' }), onImportMarkdown: importMarkdown }),
 						h('button', { type: 'button', className: 'at-btn', onClick: () => setPick(pick === 'existing' ? '' : 'existing') }, withIco('store', t('tcAddExisting'))),
-						h('button', { type: 'button', className: 'at-btn', onClick: () => setPick(pick === 'write' ? '' : 'write') }, withIco('pen', t('tcWriteOwn'))),
-						h('label', { className: 'at-btn' }, withIco('folderPlus', t('tcImport')), h('input', { type: 'file', accept: '.md,text/markdown,text/plain', style: { display: 'none' }, onChange: importFile }))),
+						h('button', { type: 'button', className: 'at-btn', onClick: () => setPick(pick === 'write' ? '' : 'write') }, withIco('pen', t('tcWriteOwn')))),
 					pick === 'existing' ? h('div', { className: 'at-tcpanel' }, h('select', { value: pickFrom, onChange: (e) => setPickFrom(e.target.value) }, h('option', { value: '' }, t('tcPick')), installable.map((sk) => h('option', { key: sk.talent + '::' + sk.name, value: sk.talent + '::' + sk.name }, sk.name + ' — ' + sk.talentName))), h('button', { type: 'button', className: 'at-btn at-btn-primary', onClick: addExisting }, t('tcAdd'))) : null,
 					pick === 'write' ? h('div', { className: 'at-tcpanel' }, h('input', { value: skName, placeholder: t('tcSkillName'), onChange: (e) => setSkName(e.target.value) }), h('textarea', { value: skBody, placeholder: t('tcSkillBody'), onChange: (e) => setSkBody(e.target.value) }), h('button', { type: 'button', className: 'at-btn at-btn-primary', onClick: addWritten }, t('tcAdd'))) : null),
 				error ? h('div', { className: 'at-modalerror', role: 'alert' }, error) : null,
