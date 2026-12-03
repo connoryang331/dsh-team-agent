@@ -108,6 +108,41 @@ test('member profile, self-evolution, talent pool and takeover are append-only',
 	assert.ok(ledger.events.some((event) => event.type === 'task/taken-over'));
 });
 
+test('claim and leave share the same task handoff order (#117)', async (t) => {
+	for (const removal of ['member.leave', 'member.retire']) {
+		for (const claimFirst of [true, false]) {
+			await t.test(`${removal}, ${claimFirst ? 'claim first' : 'removal first'}`, async (scenario) => {
+				const ledger = openLedger({ dir: temp(scenario), projectId: PROJECT_ID });
+				const service = new TeamService({ ledger });
+				const human = { kind: 'human', memberId: 'h1' };
+				const agent = { kind: 'agent', memberId: 'a1' };
+				const dispatch = (type, actor, payload) => service.dispatch({ type, actor, projectId: PROJECT_ID, payload });
+				await dispatch('member.add', human, { id: 'h1', name: '你', kind: 'human' });
+				await dispatch('member.add', human, { id: 'a1', name: '离队成员' });
+				await dispatch('member.add', human, { id: 'a2', name: '接任成员' });
+				await dispatch('project.create', human, { workspacePath: process.cwd(), name: '交接', ownerId: 'h1' });
+				const { task } = await dispatch('task.create', human, { title: '待交接', resultDefinition: '保留原任务' });
+				const claim = () => dispatch('task.claim', agent, { taskId: task.id, expectedRevision: task.revision });
+				const remove = () => dispatch(removal, human, { memberId: 'a1' });
+				if (claimFirst) {
+					const [, removed] = await Promise.all([claim(), remove()]);
+					if (removal === 'member.leave') assert.deepEqual(removed.unfinishedTasks.map(({ id }) => id), [task.id]);
+					const { tasks } = await dispatch('member.takeover', human, { fromMemberId: 'a1', toMemberId: 'a2' });
+					assert.equal(tasks[0].id, task.id);
+					assert.equal(tasks[0].status, 'in_progress');
+					assert.equal(tasks[0].assigneeId, 'a2');
+					assert.deepEqual(tasks[0].claimHistory, ['a1']);
+				} else {
+					await Promise.all([remove(), assert.rejects(claim(), { code: 'E_INVALID_STATE', message: /is retired/ })]);
+					assert.equal(service.state.tasks[task.id].status, 'pending');
+					assert.equal(service.state.tasks[task.id].assigneeId, null);
+					assert.equal(ledger.events.some(({ type }) => type === 'task/claimed'), false);
+				}
+			});
+		}
+	}
+});
+
 test('a member can carry a reasoning level, and changing only that level does not rebuild the session', async (t) => {
 	const dir = temp(t);
 	const ledger = openLedger({ dir, projectId: PROJECT_ID });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { HOST_SUBAGENT_LIMIT, STAFFING_ADVICE_COOLDOWN, STAFFING_ADVICE_WAIT, planStaffingAdvice } from '../lib/host/pmo.js';
+import { HOST_SUBAGENT_LIMIT, STAFFING_ADVICE_COOLDOWN, STAFFING_ADVICE_WAIT, planStaffingAdvice, staffingReview } from '../lib/host/pmo.js';
 import { capacityLimit } from '../lib/runtime/wake-failure.js';
 import { ProjectRuntime } from '../lib/host/project-runtime.js';
 
@@ -85,6 +85,51 @@ test('over the host limit the advice says the extra members queue; one per kind 
 	assert.deepEqual(advise(team(many, tasks, item('unread', NOW - 10 * 60 * MIN))), [], '上一条还没处理');
 	assert.deepEqual(advise(team(many, tasks, item('read', NOW - 60 * MIN))), [], '冷却中');
 	assert.equal(advise(team(many, tasks, item('read', NOW - STAFFING_ADVICE_COOLDOWN))).length, 1);
+	const suppressed = [];
+	const onSuppressed = (entry) => suppressed.push(entry);
+	advise(team(many, tasks, item('unread', NOW - 10 * 60 * MIN)), { onSuppressed });
+	advise(team(many, tasks, item('read', NOW - 60 * MIN)), { onSuppressed });
+	assert.deepEqual(suppressed.map(({ reason, taskIds }) => [reason, taskIds]), [['unread-advice', ['t9']], ['cooldown', ['t9']]]);
+});
+
+test('read-only staffing review keeps named roles and pairs returns with submissions in the observation window (#116)', () => {
+	const members = [agent('biz', '业务', 1), agent('ux', 'UX', 2), agent('left', '验收', 3, { status: 'retired' })];
+	const state = team(members, [
+		card('t1', 'pending', NOW - 40 * MIN, { assigneeId: 'biz' }),
+		card('t2', 'pending', NOW - 20 * MIN, { assigneeId: 'biz' }),
+		card('t3', 'in_progress', NOW, { assigneeId: 'ux' }),
+		card('t4', 'pending', NOW - 10 * MIN),
+		card('t5', 'pending', NOW - 90 * MIN, { blockedBy: ['t3'] }),
+		card('t6', 'pending_acceptance', NOW - 15 * MIN),
+		card('t7', 'done', NOW - 100 * MIN, { assigneeId: 'biz' }),
+	]);
+	const event = (type, taskId, minutes, memberId) => ({ type: `task/${type}`, at: NOW - minutes * MIN, actor: { kind: 'agent', memberId }, payload: { taskId } });
+	const events = [
+		event('submitted', 'old', 181, 'biz'),
+		event('changes-requested', 'old', 110, 'lead'),
+		event('submitted', 'work', 90, 'biz'),
+		event('changes-requested', 'work', 80, 'lead'),
+		event('submitted', 'work', 70, 'biz'),
+		event('accepted', 'work', 60, 'lead'),
+		event('submitted', 'still-pending', 20, 'biz'),
+		event('submitted', 'departed', 10, 'left'),
+	];
+	const advice = advise(state);
+	const input = structuredClone({ state, events });
+	const report = staffingReview(state, events, { now: NOW, intervalMs: 180 * MIN, capacity: 12, advice });
+	assert.deepEqual({ state, events }, input);
+	assert.equal(report.since, NOW - 180 * MIN);
+	assert.equal(report.capacity, 12);
+	assert.deepEqual(report.claimable, { count: 1, oldestMinutes: 10, meanMinutes: 10 });
+	assert.deepEqual(report.pendingAcceptance, { count: 1, oldestMinutes: 15, meanMinutes: 15 });
+	const business = report.roles.find(({ role }) => role === '业务');
+	assert.deepEqual(business.assignedQueue, { count: 2, oldestMinutes: 40, meanMinutes: 30 });
+	assert.deepEqual(business.members[0], { id: 'biz', role: '业务', status: 'running', submitted: 3, returned: 1, accepted: 1, returnRate: 1 / 3 });
+	const design = report.roles.find(({ role }) => role === 'UX');
+	assert.equal(design.inProgress, 1);
+	assert.equal(design.members[0].returnRate, null);
+	assert.equal(report.roles.some(({ role }) => role === '验收'), false);
+	assert.deepEqual(report.advice, advice);
 });
 
 test('capacity limit is read from the host refusal message', () => {
@@ -117,8 +162,10 @@ test('the advice lands in the Human inbox without questions, so it is never auto
 
 test('index.js records advice each PMO tick and learns the host limit from capacity refusals', async () => {
 	const index = await readFile(new URL('../index.js', import.meta.url), 'utf8');
-	assert.match(index, /for \(const advice of planStaffingAdvice\(state, \{ now, inTurn: \(id\) => turnsInFlight\.has\(id\), capacity: hostCapacity, humanId: projectRuntime\.service\.humanId\(\), wait: \(config\.staffingAdviceMinutes \?\? 30\) \* 60_000 \}\)\)/);
+	assert.match(index, /const adviceList = planStaffingAdvice\(staffingState, \{/);
+	assert.match(index, /const review = staffingReview\(staffingState, projectRuntime\.ledger\.events/);
 	assert.match(index, /staffingAdviceMinutes: z\.number\(\)\.step\(1\)\.min\(1\)\.max\(1440\)\.default\(30\)/);
+	assert.match(index, /staffingReviewMinutes: z\.number\(\)\.step\(1\)\.min\(0\)\.max\(1440\)\.default\(0\)/);
 	assert.match(index, /await projectRuntime\.service\.recordStaffingAdvice\(projectRuntime\.id, advice\)/);
 	assert.equal((index.match(/noteHostCapacity\(error\);/g) ?? []).length, 2, '激活与投递两处');
 });
