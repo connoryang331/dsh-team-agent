@@ -88,7 +88,7 @@ window.__ModuleLoader__.load({
 			agentFailed: '失败',
 			agentRetired: '已退役',
 			groupCreated: '新建 {n} 个任务',
-			groupBlocked: '{n} 项有依赖',
+			groupBlocked: '{n} 项受阻',
 			groupMore: '展开其余 {n} 项',
 			groupLess: '收起其余 {n} 项',
 			fromDiscussion: '由讨论升格',
@@ -597,7 +597,7 @@ window.__ModuleLoader__.load({
 			agentFailed: 'Failed',
 			agentRetired: 'Retired',
 			groupCreated: '{n} tasks created',
-			groupBlocked: '{n} with dependencies',
+			groupBlocked: '{n} blocked',
 			groupMore: 'Show {n} more',
 			groupLess: 'Collapse {n}',
 			fromDiscussion: 'Promoted from discussion',
@@ -1125,7 +1125,8 @@ window.__ModuleLoader__.load({
 			if (data.thread && data.thread.taskId === taskId) return data.thread;
 			return null;
 		};
-		const blockedRefs = (task, tasks) => (task?.blockedBy ?? []).map((id) => {
+		const isBlocked = (task) => task.blocked === true;
+		const dependencyRefs = (task, tasks) => (task?.blockedBy ?? []).map((id) => {
 			const dep = (tasks ?? []).find((item) => item.id === id);
 			return '#' + taskNo(dep ?? { id });
 		});
@@ -1156,10 +1157,10 @@ window.__ModuleLoader__.load({
 			if (Object.hasOwn(STATUS, filter)) return task.status === filter;
 			if (filter === 'q1') {
 				return task.status === 'pending_acceptance'
-					|| (task.ownerId === humanId && task.status === 'pending' && task.blocked === true);
+					|| (task.ownerId === humanId && task.status === 'pending' && isBlocked(task));
 			}
 			if (filter === 'q2') return task.status === 'in_progress';
-			if (filter === 'q3') return task.status === 'pending' && task.blocked === true;
+			if (filter === 'q3') return task.status === 'pending' && isBlocked(task);
 			if (filter === 'q4') return task.status === 'done';
 			return true;
 		}
@@ -1379,7 +1380,7 @@ window.__ModuleLoader__.load({
 			.at-pill.at-tone-success { background: var(--dsw-alias-state-success-tertiary); color: var(--dsw-alias-state-success-primary); }
 			.at-pill.at-tone-muted { border: 1px solid var(--dsw-alias-border-l3); background: transparent; color: var(--dsw-alias-label-caption); }
 			.at-blocked { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 6px; border-radius: var(--dsw-radius-xs); background: var(--dsw-alias-state-warn-tertiary); color: var(--dsw-alias-state-warn-label); font-size: 11px; font-weight: 500; line-height: 16px; white-space: nowrap; }
-			.at-dep { color: var(--dsw-alias-state-warn-label); font-weight: 400; }
+			.at-dep { color: var(--dsw-alias-label-secondary); font-size: 11px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 			.at-replies { margin-left: auto; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 			.at-ct { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 500; line-height: 21px; overflow-wrap: anywhere; }
 			.at-card-board .at-ct { font-size: 13px; }
@@ -1899,7 +1900,9 @@ window.__ModuleLoader__.load({
 		function TaskCard({ t, card, tasks, variant, selected, following, onOpen, onToggleFollow }) {
 			const meta = statusMeta(card.status);
 			const no = taskNo(card);
-			const refs = blockedRefs(card, tasks);
+			const blocked = isBlocked(card);
+			const refs = dependencyRefs(card, tasks);
+			const dependencies = refs.length ? t('dependsOn') + ' ' + refs.join('、') : '';
 			const fromDiscussion = Array.isArray(card.originRefs) && card.originRefs.length > 0;
 			const ownerText = t('owner') + ' ' + (card.owner ?? t('unassigned'));
 			const execText = card.assignee ? t('executor') + ' ' + card.assignee : t('unassigned');
@@ -1909,7 +1912,8 @@ window.__ModuleLoader__.load({
 				'Task #' + no,
 				card.title,
 				t(meta.label),
-				refs.length ? t('blocked') + ' ' + t('dependsOn') + ' ' + refs.join('、') : '',
+				blocked ? t('blocked') : '',
+				dependencies,
 				ownerText,
 				execText,
 				replyLabel,
@@ -1939,7 +1943,8 @@ window.__ModuleLoader__.load({
 				h('span', { className: 'at-num' }, 'Task #' + no),
 				h(StatusPill, { t, status: card.status }),
 				card.irreversible ? h('span', { className: 'at-blocked', title: t('irreversibleBadge') }, t('irreversibleBadge')) : null,
-				refs.length ? h('span', { className: 'at-blocked' }, h(Ico, { name: 'block', size: 12 }), t('blocked'), h('span', { className: 'at-dep' }, '· ' + t('dependsOn') + ' ' + refs.join('、'))) : null,
+				blocked ? h('span', { className: 'at-blocked' }, h(Ico, { name: 'block', size: 12 }), t('blocked')) : null,
+				dependencies ? h('span', { className: 'at-dep', title: dependencies }, dependencies) : null,
 				h('span', { className: 'at-replies' }, replyLabel + (time ? ' · ' + time : '')),
 			),
 			h('div', { className: 'at-ct', title: card.title }, card.title),
@@ -1962,7 +1967,7 @@ window.__ModuleLoader__.load({
 			const parts = ['in_progress', 'pending_acceptance', 'pending', 'done']
 				.filter((status) => counts[status])
 				.map((status) => t(statusMeta(status).label) + ' ' + counts[status]);
-			const blockedCount = cards.filter((card) => (card.blockedBy ?? []).length > 0).length;
+			const blockedCount = cards.filter(isBlocked).length;
 			const groupLabel = tf(t, 'groupCreated', { n: cards.length });
 			const renderCard = (card) => h(TaskCard, {
 				key: card.id,
@@ -3177,10 +3182,7 @@ window.__ModuleLoader__.load({
 				quadrant.key === 'q4' && meta && meta.total > meta.count ? h('div', { className: 'at-qtotal' }, tf(t, 'q4Total', { n: meta.count, m: meta.total })) : null,
 				shown.length
 					? h('div', { className: 'at-qlist' }, shown.map((item) => {
-						const blocked = (item.blockedBy ?? []).map((id) => {
-							const dep = tasks.find((task) => task.id === id);
-							return '#' + taskNo(dep ?? { id });
-						});
+						const blocked = dependencyRefs(item, tasks);
 						const category = t(CATEGORY_LABEL[item.category] ?? 'catBlocked');
 						const parts = [category];
 						if (quadrant.key === 'q3') {

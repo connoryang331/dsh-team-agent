@@ -26,7 +26,7 @@ const BOOTSTRAP = {
 	],
 	humanMemberId: 'h1',
 	stream: [
-		{ id: 's1', type: 'agent_message', at: now - 60000, author: { name: '青岚', kind: 'agent' }, body: '已认领任务并开始执行。', taskIds: ['t1'] },
+		{ id: 's1', type: 'agent_message', at: now - 60000, author: { name: '青岚', kind: 'agent' }, body: '已认领任务并开始执行。', taskIds: ['t1', 't3', 't4', 't5'] },
 		{ id: 's2', type: 'human_message', at: now - 30000, author: { name: '你', kind: 'human' }, body: '请优先处理高风险项。' },
 		// #65：带图片与文件的 Human 消息（渲染 MessageAttachments）。
 		{ id: 's3', seq: 3, projectId: 'prj_t', type: 'human_message', at: now - 20000, author: { name: '你', kind: 'human' }, body: '@青岚 看下这张图', mentions: ['a1'], attachments: [
@@ -37,7 +37,9 @@ const BOOTSTRAP = {
 	tasks: [
 		{ id: 't1', number: 1, title: '实现登录页', status: 'in_progress', ownerId: 'a1', assigneeId: 'a1', revision: 3, blockedBy: [], irreversible: false, createdAt: now - 3600000, updatedAt: now - 60000, replies: 2, summary: '登录页初稿' },
 		{ id: 't2', number: 2, title: '数据迁移脚本', status: 'pending_acceptance', ownerId: 'h1', assigneeId: 'a2', revision: 5, blockedBy: [], irreversible: true, createdAt: now - 7200000, updatedAt: now - 120000, replies: 4, summary: '迁移脚本待验收' },
-		{ id: 't3', number: 3, title: '评审文档', status: 'done', ownerId: 'a2', assigneeId: 'a2', revision: 8, blockedBy: [], irreversible: false, createdAt: now - 86400000, updatedAt: now - 3600000, replies: 1 },
+		{ id: 't3', number: 3, title: '评审文档', status: 'done', ownerId: 'a2', assigneeId: 'a2', revision: 8, blockedBy: ['t1'], blocked: false, irreversible: false, createdAt: now - 86400000, updatedAt: now - 3600000, replies: 1 },
+		{ id: 't4', number: 4, title: '等待迁移验收', status: 'pending', blockedBy: ['t2'], blocked: true },
+		{ id: 't5', number: 5, title: '根据评审交付', status: 'pending', blockedBy: ['t3'], blocked: false },
 	],
 	inbox: [
 		{ id: 'i1', memberId: 'h1', type: 'decision_required', requiresDecision: true, state: 'unread', createdAt: now - 25 * 3600000, ackedAt: null, projectName: '测试项目', ref: { title: '迁移脚本验收', taskId: 't2', category: 'billing', memberName: '墨渊', questions: [{ id: 'q1', text: '是否通过验收？', options: ['通过', '打回'], recommendation: '通过' }] } },
@@ -231,6 +233,7 @@ test('session header keeps the board shortcut scoped to the current session', as
 
 test('headless render: workbench main path evaluates every component without reference errors', async () => {
 	const source = await readFile(new URL('../client.js', import.meta.url), 'utf8');
+	const bootstrap = structuredClone(BOOTSTRAP);
 	const React = makeReact();
 	const sandboxBox = { captured: null };
 	const sandbox = {
@@ -256,7 +259,7 @@ test('headless render: workbench main path evaluates every component without ref
 			const ok = (body) => ({ ok: true, status: 200, json: async () => body });
 			if (path === '/ai-team/api/bootstrap') {
 				if (String(url).endsWith('prj_other')) return ok({ ...BOOTSTRAP, project: BOOTSTRAP.projects[1], agents: [{ id: 'a3', name: '新成员', status: 'idle' }] });
-				return ok(BOOTSTRAP);
+				return ok(bootstrap);
 			}
 			if (path === '/ai-team/api/projects/prj_t/commands') {
 				assert.deepEqual(JSON.parse(options.body), { type: 'project.activate', payload: { projectId: 'prj_other' } });
@@ -281,7 +284,7 @@ test('headless render: workbench main path evaluates every component without ref
 	let mainRender = null;
 	const ctx = {
 		effect(fn) { fn(); },
-		locale: { register() {}, bind: (ns) => (key) => ns + '.' + key },
+		locale: { register() {}, bind: (ns) => (key) => key === 'groupBlocked' ? 'blocked={n}' : ns + '.' + key },
 		slots: {
 			inject(name, install) { install(); },
 			register(options, render) {
@@ -335,6 +338,37 @@ test('headless render: workbench main path evaluates every component without ref
 		return value;
 	});
 	assert.ok(flattened.includes('Task #'), 'task cards must render');
+
+	const byClass = (tree, className) => {
+		const found = [];
+		const visit = (node) => {
+			if (Array.isArray(node)) { node.forEach(visit); return; }
+			if (node === null || typeof node !== 'object') return;
+			if (String(node.props?.className ?? '').split(' ').includes(className)) found.push(node);
+			visit(node.children);
+		};
+		visit(tree);
+		return found;
+	};
+	assert.match(byClass(tree3, 'at-groupsummary')[0].children.join(''), /blocked=1\b/);
+	byClass(tree3, 'at-groupmore')[0].props.onClick();
+	const group = byClass(mainRender(), 'at-group')[0];
+	const groupCards = byClass(group, 'at-card');
+	for (const [number, blocked, dependency] of [[3, false, 1], [4, true, 2], [5, false, 3]]) {
+		const entry = groupCards.find((card) => card.props['aria-label'].startsWith(`Task #${number}，`));
+		assert.ok(entry);
+		assert.equal(/\.blocked\b/.test(entry.props['aria-label']), blocked);
+		assert.equal(byClass(entry, 'at-blocked').length, blocked ? 1 : 0);
+		assert.ok(byClass(entry, 'at-dep')[0].children.join('').includes(`#${dependency}`));
+		assert.ok(entry.props['aria-label'].includes(`#${dependency}`));
+	}
+	const waiting = bootstrap.tasks.find(({ id }) => id === 't4');
+	waiting.blocked = false;
+	const releasedGroup = byClass(mainRender(), 'at-group')[0];
+	assert.doesNotMatch(byClass(releasedGroup, 'at-groupsummary')[0].children.join(''), /blocked=/);
+	assert.equal(byClass(releasedGroup, 'at-blocked').length, 0);
+	assert.equal(byClass(releasedGroup, 'at-dep').length, 3);
+	waiting.blocked = true;
 
 	// R-04 防刷屏回归：管理视图的 UI children 不得携带超长技术原文
 	// （失败 message 等调试串只允许出现在 hover title 属性里）。

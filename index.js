@@ -8,7 +8,7 @@
  * The member runtime (real Agent sessions) lands in M2. Until then the
  * ledger/domain service is the only writer and the Host never fakes work.
  */
-import { HOST_SUBAGENT_LIMIT, planDispatch, planIdleRetry, planIdleStaffing, planStaffingAdvice, planTaskNudges } from './lib/host/pmo.js';
+import { HOST_SUBAGENT_LIMIT, planDispatch, planIdleRetry, planIdleStaffing, planStaffingAdvice, planTaskNudges, staffingReview } from './lib/host/pmo.js';
 import { pmoHasNews } from './lib/ledger/fold.js';
 import { homedir, tmpdir } from 'node:os';
 import { randomUUID } from 'node:crypto';
@@ -137,6 +137,8 @@ export const Config = z.object({
 	pmoMaxRounds: z.number().step(1).min(0).max(100).default(3),
 	// 加人建议：可认领的待办没人接、或待验收排队，持续这么多分钟算「推进过慢」，给 Human 收件箱一条加人建议。
 	staffingAdviceMinutes: z.number().step(1).min(1).max(1440).default(30),
+	// 只读编制巡检的采样周期。0 关闭；试跑记录通过 full 诊断日志回读。
+	staffingReviewMinutes: z.number().step(1).min(0).max(1440).default(0),
 	// 新项目的初始团队：内置 teams/<团队>/，或 ~/.dsh/ai-team/catalog/user/teams/<团队>/（同名覆盖内置）。
 	teamPreset: z.string().default('default'),
 });
@@ -975,6 +977,7 @@ export function apply(ctx, config = {}) {
 		const pmoLastDispatch = new Map();
 		// 空闲必派的节流状态（按项目）：上次叫的时间、局面签名、同一局面重复次数（planIdleStaffing）。
 		const pmoLastStaffing = new Map();
+		const pmoStaffingReviewWindows = new Map();
 		// 宿主同时在跑的子智能体上限：默认 8，见到容量报错就以报错里的数字为准（加人建议的排队提示用）。
 		let hostCapacity = HOST_SUBAGENT_LIMIT;
 		const noteHostCapacity = (error) => {
@@ -1472,7 +1475,28 @@ export function apply(ctx, config = {}) {
 				}, {});
 			}
 			// 加人建议：推进过慢（待办没人接 / 待验收排长队）时给 Human 收件箱一条建议，由 Human 决定（planStaffingAdvice）。
-			for (const advice of planStaffingAdvice(state, { now, inTurn: (id) => turnsInFlight.has(id), capacity: hostCapacity, humanId: projectRuntime.service.humanId(), wait: (config.staffingAdviceMinutes ?? 30) * 60_000 })) {
+			const staffingState = projectRuntime.service.state;
+			const reviewInterval = (config.staffingReviewMinutes ?? 0) * 60_000;
+			const reviewWindow = diag.level === 'full' && reviewInterval > 0 ? Math.floor(now / reviewInterval) : null;
+			const reviewDue = reviewWindow !== null && pmoStaffingReviewWindows.get(projectRuntime.id) !== reviewWindow;
+			const suppressed = [];
+			const adviceList = planStaffingAdvice(staffingState, {
+				now, inTurn: (id) => turnsInFlight.has(id), capacity: hostCapacity,
+				humanId: projectRuntime.service.humanId(), wait: (config.staffingAdviceMinutes ?? 30) * 60_000,
+				onSuppressed: reviewDue ? (entry) => suppressed.push(entry) : undefined,
+			});
+			if (reviewDue) {
+				pmoStaffingReviewWindows.set(projectRuntime.id, reviewWindow);
+				try {
+					const review = staffingReview(staffingState, projectRuntime.ledger.events, {
+						now, intervalMs: reviewInterval, capacity: hostCapacity, advice: adviceList, suppressed,
+					});
+					diag.append({ ev: 'pmo.staffing.review', projectId: projectRuntime.id, window: reviewWindow, ...review });
+				} catch (error) {
+					diag.append({ ev: 'pmo.staffing.review.fail', projectId: projectRuntime.id, message: error?.message ?? String(error) });
+				}
+			}
+			for (const advice of adviceList) {
 				const item = await projectRuntime.service.recordStaffingAdvice(projectRuntime.id, advice);
 				diag.append({ ev: 'pmo.advice', projectId: projectRuntime.id, role: advice.role, count: advice.count, title: advice.title, itemId: item?.id ?? null });
 			}
