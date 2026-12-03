@@ -2,7 +2,7 @@
   "name": "@suifei/dsh-ai-team",
   "version": "0.4.152",
   "type": "module",
-  "description": "文渊阁 (Wenyuan Pavilion) — AI Team mode for DeepSeek Harness: concurrent projects, owned tasks, threads, inbox and an append-only team ledger",
+  "description": "文渊阁 (Wenyuan Pavilion) — Agent Team mode for DeepSeek Harness: concurrent projects, owned tasks, threads, inbox and an append-only team ledger",
   "license": "MIT",
   "author": "suifei",
   "homepage": "https://github.com/suifei/dsh-ai-team#readme",

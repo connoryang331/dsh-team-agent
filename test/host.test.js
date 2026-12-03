@@ -250,7 +250,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 			return response.json();
 		};
 		assert.deepEqual(await sessionProject(), { projectId: null });
-		assert.deepEqual(await sessionProject('【我的项目】文渊阁·PMO'), { projectId: null });
+		assert.deepEqual(await sessionProject('[我的项目] Agent Team · PMO'), { projectId: null });
 
 		// P5b：目录必须真实存在——测试用真实临时目录（假路径会被校验拒绝）。
 		const realWorkspace = await mkdtemp(join(tmpdir(), 'ai-team-ws-'));
@@ -390,7 +390,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.ok(toolRegistration !== null);
 		// team 的可见性不再按「请求者是不是已知成员」判定：成员的首个 model step 发生在
 		// bindMemberSession 写入 sessionId 之前，按请求者判定会把 team 从首回合滤掉。
-		// 现在只要 AI Team runtime 已 boot，工具即对 agent 可见；非成员调用由工具本身
+		// 现在只要 Agent Team runtime 已 boot，工具即对 agent 可见；非成员调用由工具本身
 		// 以 E_NOT_MEMBER 拒绝（见下方 toolTasksOld 断言）。
 		assert.equal(toolRegistration.options.when({ agent: { id: memberSessionId } }), true);
 		assert.equal(toolRegistration.options.when({ agent: { id: 'other' } }), true);

@@ -100,8 +100,8 @@ window.__ModuleLoader__.load({
 			bootFailure503: '文渊阁初始化失败。请查看宿主日志中的文渊阁启动错误，再点重试。',
 			bootConnection503: '宿主未提供插件所需的连接服务。请确认文渊阁装在当前使用的 profile，桌面应用用 desktop，浏览器用 web，然后重启对应的宿主。',
 			bootUnknown503: '宿主或文渊阁暂不可用。请先确认 DSH 的工作区或设置能否正常打开，再重试。',
-			spike: 'AI Team',
-			spikeTitle: '文渊阁 AI Team 工作台：修书、校勘、纂辑；方向、验收与账本。',
+			spike: 'Agent Team',
+			spikeTitle: '文渊阁 Agent Team 工作台：修书、校勘、纂辑；方向、验收与账本。',
 			navAria: '页面导航',
 			menu: '目录',
 			menuAria: '打开项目与成员目录',
@@ -609,8 +609,8 @@ window.__ModuleLoader__.load({
 			bootUnknown503: 'The host or Wenyuan Pavilion is unavailable. Check whether a DSH workspace or Settings opens, then retry.',
 		streamDown: 'Live updates stopped; the view may lag while the stream reconnects…',
 		streamUp: 'Live updates are back.',
-			spike: 'AI Team',
-			spikeTitle: 'Wenyuan Pavilion AI Team workbench: compile, collate, edit; direction, acceptance and ledger.',
+			spike: 'Agent Team',
+			spikeTitle: 'Wenyuan Pavilion Agent Team workbench: compile, collate, edit; direction, acceptance and ledger.',
 			navAria: 'Page navigation',
 			menu: 'Menu',
 			menuAria: 'Open the project and member menu',
@@ -866,6 +866,7 @@ window.__ModuleLoader__.load({
 			talentSkills: 'Skills: {skills}',
 			talentUser: 'Custom',
 			avatarTitle: 'Avatar', avatarGender: 'Gender', avatarAge: 'Age', avatarRace: 'Kind', avatarArt: 'Style', avatarHint: 'Drawn locally from the name (hash-avatar, kept at the latest npm release); renaming gives a new face with the same settings.',
+			avatar_southasian: 'South Asian', avatar_seasian: 'Southeast Asian', avatar_mideast: 'Middle Eastern', avatar_latino: 'Latino', avatar_indigenous: 'Indigenous', avatar_pacific: 'Pacific Islander', avatar_elf: 'Elf', avatar_orc: 'Orc', avatar_goblin: 'Goblin', avatar_troll: 'Troll', avatar_vampire: 'Vampire', avatar_zombie: 'Zombie', avatar_mummy: 'Mummy', avatar_oni: 'Oni', avatar_tengu: 'Tengu', avatar_demon: 'Demon', avatar_angel: 'Angel', avatar_fairy: 'Fairy', avatar_mermaid: 'Mermaid', avatar_jinn: 'Jinn', avatar_dragon: 'Dragon', avatar_kitsune: 'Kitsune', avatar_qilin: 'Qilin', avatar_phoenix: 'Phoenix', avatar_unicorn: 'Unicorn', avatar_nian: 'Nian', avatar_tanuki: 'Tanuki', avatar_yeti: 'Yeti', avatar_werewolf: 'Werewolf', avatar_golem: 'Golem', avatar_ghost: 'Ghost', avatar_skeleton: 'Skeleton', avatar_slime: 'Slime', avatar_cat: 'Cat', avatar_dog: 'Dog', avatar_fox: 'Fox', avatar_wolf: 'Wolf', avatar_tiger: 'Tiger', avatar_lion: 'Lion', avatar_leopard: 'Leopard', avatar_panda: 'Panda', avatar_redpanda: 'Red Panda', avatar_bear: 'Bear', avatar_koala: 'Koala', avatar_raccoon: 'Raccoon', avatar_rabbit: 'Rabbit', avatar_mouse: 'Mouse', avatar_hamster: 'Hamster', avatar_hedgehog: 'Hedgehog', avatar_capybara: 'Capybara', avatar_monkey: 'Monkey', avatar_ox: 'Ox', avatar_horse: 'Horse', avatar_zebra: 'Zebra', avatar_giraffe: 'Giraffe', avatar_deer: 'Deer', avatar_goat: 'Goat', avatar_sheep: 'Sheep', avatar_pig: 'Pig', avatar_elephant: 'Elephant', avatar_snake: 'Snake', avatar_frog: 'Frog', avatar_octopus: 'Octopus', avatar_owl: 'Owl', avatar_penguin: 'Penguin', avatar_rooster: 'Rooster', avatar_chick: 'Chick', avatar_duck: 'Duck', avatar_parrot: 'Parrot', avatar_bee: 'Bee', avatar_cyborg: 'Cyborg', avatar_android: 'Android', avatar_hologram: 'Hologram', avatar_robot: 'Robot', avatar_ai: 'AI', avatar_alien: 'Alien', avatar_insectoid: 'Insectoid', avatar_mushroom: 'Mushroom', avatar_pumpkin: 'Pumpkin', avatar_snowman: 'Snowman', avatar_cactus: 'Cactus', avatar_star: 'Star', avatar_any: 'Random',
 			avatar_art_flat: 'Flat', avatar_art_pixel: 'Pixel', avatar_art_ink: 'Ink', avatar_art_comic: 'Comic', avatar_art_sketch: 'Sketch', avatar_art_neon: 'Neon', avatar_art_pop: 'Pop', avatar_art_mood: 'Mood', avatar_art_watercolor: 'Watercolor', avatar_art_glitch: 'Glitch', avatar_group_human: 'Human', avatar_group_fantasy: 'Fantasy', avatar_group_animal: 'Animal', avatar_group_scifi: 'Sci-fi', avatar_group_other: 'Other',
 			avatar_male: 'Male', avatar_female: 'Female', avatar_neutral: 'Neutral', avatar_baby: 'Baby', avatar_teen: 'Teen', avatar_youth: 'Young', avatar_middle: 'Middle-aged', avatar_old: 'Senior', avatar_asian: 'Asian', avatar_white: 'White', avatar_black: 'Black', avatar_brown: 'Brown', avatar_auto: 'Any',
 			profileTabBasic: 'Profile', profileTabModel: 'Model', profileTabSkills: 'Skills', profileTabCollab: 'Collaboration', profileNotes: 'Notes', profileNotesEmpty: 'No notes yet.', profileSkillsEmpty: 'No skills yet; add one by name below, or hire a talent that comes with skills.',
@@ -5360,7 +5361,7 @@ window.__ModuleLoader__.load({
 						memberId,
 						prompt: mPrompt.trim() || (mOwner
 							? '你是 Project owner。等待 Human 的 Main stream 消息；收到后用 team 工具 create 开卡并推进。不要修改无关文件。'
-							: '你已加入 AI Team。等待 Team event；先读 tasks/inbox，再行动。不要修改无关文件。'),
+							: '你已加入 Agent Team。等待 Team event；先读 tasks/inbox，再行动。不要修改无关文件。'),
 					});
 					if (mOwner) {
 						await runCommand('project.owner.update', { ownerMemberId: memberId, reason: 'workbench add member' });

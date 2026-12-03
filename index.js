@@ -457,7 +457,7 @@ export function apply(ctx, config = {}) {
 			try {
 				const existing = await registry.resolveByPath?.(path);
 				if (existing !== undefined && existing !== null) return existing;
-				const created = await registry.create?.(path, projectRuntime.service.state.projects[projectRuntime.id]?.name ?? '文渊阁');
+				const created = await registry.create?.(path, projectRuntime.service.state.projects[projectRuntime.id]?.name ?? 'Agent Team');
 				return created ?? null;
 			} catch (error) {
 				diag.append({ ev: 'workspace.fail', projectId: projectRuntime.id, path, message: error?.message ?? String(error) });
@@ -468,7 +468,7 @@ export function apply(ctx, config = {}) {
 		// 会话标题带项目前缀：多项目同名成员在 DSH 侧栏无法区分（用户实证）。
 		const memberSessionTitle = (member, projectName) => `${projectName ? '【' + projectName + '】' : ''}${member?.name ?? 'Agent'}（${member?.role ?? 'Agent'}）`.trim().slice(0, 120);
 		const projectNameOf = (projectRuntime) => projectRuntime?.service?.state?.projects?.[projectRuntime?.id]?.name ?? '';
-		const pmoSessionTitle = (projectName) => `${projectName ? '【' + projectName + '】' : ''}文渊阁·PMO`.slice(0, 120);
+		const pmoSessionTitle = (projectName) => `${projectName ? '[' + projectName + '] ' : ''}Agent Team · PMO`.slice(0, 120);
 		/** 给一个在线会话改标题（幂等）；不在线时跳过，下次再试。 */
 		const titleSession = (sessionId, title, projectId = null) => {
 			const sessions = serviceOf(ctx, 'sessions');
@@ -2069,7 +2069,7 @@ export function apply(ctx, config = {}) {
 					//     （activate() 返回后才写），此时 runtimeForAgent(请求者) 为 null，
 					//     实测首个 header 43 个工具、第二个起 44 个，差集恰好是 team；
 					//   * owner/宿主永远不是成员，按此判定它也拿不到 team。
-					// 因此只要本进程内 AI Team runtime 已 boot，团队板工具即对 agent 可见。
+					// 因此只要本进程内 Agent Team runtime 已 boot，团队板工具即对 agent 可见。
 					when: () => booted !== null,
 				})
 				: () => {};
@@ -2343,7 +2343,7 @@ export function apply(ctx, config = {}) {
 					// #65：激活时若带着 Human 消息的图片/文件，一并放进首条消息。
 					prompt: messageContent(`${memberIdentity(promptMember)}\n\n${typeof body.payload?.prompt === 'string'
 						? body.payload.prompt
-						: '你被加入 AI Team。先读取项目简报与收件箱，再处理分配给你的任务。'}${skillContext}`, body.payload?.attachments),
+						: '你被加入 Agent Team。先读取项目简报与收件箱，再处理分配给你的任务。'}${skillContext}`, body.payload?.attachments),
 				});
 				let bound;
 				try {
