@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 打包官方在线人才库 @suifei/dsh-ai-team-catalog：从仓库的 talents/ + teams/ 生成一个可直接 `npm publish` 的目录。
+// 打包官方在线人才库 @connoryang331/agent-team-catalog：从仓库的 talents/ + teams/ 生成一个可直接 `npm publish` 的目录。
 //   node bin/build-catalog.mjs <输出目录> --version 1.0.0
 // 只拷白名单内的文件（lib/domain/catalog-sync.js 的 isCatalogPath），并写 index.json（路径 / 字节数 / sha256）。
 // 打包前按插件的解析器把每个人才与团队读一遍：写坏的条目直接报错，不发出去。
@@ -40,15 +40,15 @@ const plugin = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8'));
 writeFileSync(join(dir, 'package.json'), JSON.stringify({
 	name: CATALOG_PACKAGE,
 	version,
-	description: '文渊阁（@suifei/dsh-ai-team）官方在线人才库：人才 talents/ 与团队 teams/，插件按 index.json 逐文件校验同步',
+	description: 'Agent Team（@connoryang331/agent-team）官方在线人才库：人才 talents/ 与团队 teams/，插件按 index.json 逐文件校验同步',
 	license: plugin.license,
 	author: plugin.author,
 	homepage: plugin.homepage,
 	repository: plugin.repository,
-	keywords: ['deepseek-harness', 'dsh', 'ai-team', 'talents', 'catalog'],
+	keywords: ['deepseek-harness', 'dsh', 'agent-team', 'talents', 'catalog'],
 	files: ['index.json', 'talents/**/*', 'teams/**/*', 'README.md', 'LICENSE'],
 	publishConfig: { access: 'public' },
 }, null, 2) + '\n');
-writeFileSync(join(dir, 'README.md'), `# ${CATALOG_PACKAGE}\n\n文渊阁（[@suifei/dsh-ai-team](https://www.npmjs.com/package/@suifei/dsh-ai-team)）官方在线人才库：${catalog.talents.size} 位人才、${catalog.teams.size} 个团队。\n\n不需要手动安装：在文渊阁「添加成员 → 人才市场」点「同步在线库」，插件按 \`index.json\` 逐文件下载、核对 sha256，落到 \`~/.dsh/ai-team/catalog/official/<版本>/\`。\n`);
+writeFileSync(join(dir, 'README.md'), `# ${CATALOG_PACKAGE}\n\nAgent Team（[@connoryang331/agent-team](https://www.npmjs.com/package/@connoryang331/agent-team)）官方在线人才库：${catalog.talents.size} 位人才、${catalog.teams.size} 个团队。\n\n不需要手动安装：在Agent Team「添加成员 → 人才市场」点「同步在线库」，插件按 \`index.json\` 逐文件下载、核对 sha256，落到 \`~/.dsh/agent-team/catalog/official/<版本>/\`。\n`);
 copyFileSync(join(repo, 'LICENSE'), join(dir, 'LICENSE'));
 console.log(JSON.stringify({ out: dir, version, files: index.files.length, talents: catalog.talents.size, teams: catalog.teams.size, skipped }, null, 2));

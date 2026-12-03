@@ -8,7 +8,7 @@ import { apply } from '../index.js';
 import { ProjectRuntime } from '../lib/host/project-runtime.js';
 
 test('host skills are scoped to the member workspace and survive saving as a talent reference', async (t) => {
-	const home = await mkdtemp(join(tmpdir(), 'ai-team-host-skills-'));
+	const home = await mkdtemp(join(tmpdir(), 'agent-team-host-skills-'));
 	const projectDir = join(home, 'project-workspace');
 	const memberDir = join(home, 'member-workspace');
 	await Promise.all([mkdir(projectDir), mkdir(memberDir)]);
@@ -26,7 +26,7 @@ test('host skills are scoped to the member workspace and survive saving as a tal
 		await rm(home, { recursive: true, force: true });
 	});
 	// 工作目录覆盖存于旧成员账本，复用真实的回放和 HTTP 路由。
-	const runtime = await ProjectRuntime.open({ rootDir: join(home, 'ai-team', 'skill-test'), workspacePath: projectDir });
+	const runtime = await ProjectRuntime.open({ rootDir: join(home, 'agent-team', 'skill-test'), workspacePath: projectDir });
 	try {
 		await runtime.ledger.append({
 			type: 'project/member-added', projectId: 'prj_main', actor: { kind: 'human', memberId: 'mem_human' },
@@ -79,7 +79,7 @@ test('host skills are scoped to the member workspace and survive saving as a tal
 	server = createServer((req, res) => route.handler(req, res));
 	await new Promise((done) => server.listen(0, '127.0.0.1', done));
 	const origin = `http://127.0.0.1:${server.address().port}`;
-	const endpoint = `${origin}/ai-team/api/host-skills`;
+	const endpoint = `${origin}/agent-team/api/host-skills`;
 	assert.equal((await fetch(endpoint)).status, 503, 'registry 未就绪时不可导入');
 	registryReady = true;
 	assert.equal((await fetch(endpoint, { headers: { origin: 'https://untrusted.example' } })).status, 403);
@@ -92,7 +92,7 @@ test('host skills are scoped to the member workspace and survive saving as a tal
 	});
 	const project = await (await fetch(`${endpoint}?project=prj_main`)).json();
 	assert.equal(project.workspace, projectDir);
-	assert.equal(project.targetRoot, 'project-dsh:' + resolve(projectDir), '导入使用文渊阁的工作目录');
+	assert.equal(project.targetRoot, 'project-dsh:' + resolve(projectDir), '导入使用Agent Team的工作目录');
 	assert.ok(project.skills.some((skill) => skill.name === 'project-pack'));
 	const memberEndpoint = `${endpoint}?project=prj_main&member=mem_local`;
 	const member = await (await fetch(memberEndpoint)).json();
@@ -127,13 +127,13 @@ test('host skills are scoped to the member workspace and survive saving as a tal
 	assert.ok((await (await fetch(memberEndpoint)).json()).skills.some((skill) => skill.name === savedPack.skill.name));
 	assert.ok(!(await (await fetch(endpoint)).json()).skills.some((skill) => skill.name === savedPack.skill.name));
 	assert.ok(!(await (await fetch(endpoint + '?project=prj_main')).json()).skills.some((skill) => skill.name === savedPack.skill.name));
-	const post = (path, body) => fetch(`${origin}/ai-team/api${path}`, {
+	const post = (path, body) => fetch(`${origin}/agent-team/api${path}`, {
 		method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
 	});
 	assert.equal((await post('/projects/prj_main/commands', {
 		type: 'member.skill', payload: { memberId: 'mem_local', name: workspaceSkill.name },
 	})).status, 200);
-	const draft = await (await fetch(`${origin}/ai-team/api/projects/prj_main/members/mem_local/talent-draft`)).json();
+	const draft = await (await fetch(`${origin}/agent-team/api/projects/prj_main/members/mem_local/talent-draft`)).json();
 	assert.deepEqual(draft.draft.skills, [
 		{ name: 'delivery-checklist', found: true }, { name: workspaceSkill.name, found: true, host: true },
 	]);

@@ -1,5 +1,5 @@
 ---
-name: ai-team-executor
+name: agent-team-executor
 description: 执行成员的作业规程：按 resultDefinition 交付、只做被要求的事、交付必须带实测证据、阻塞立刻上报。
 whenToUse: 领取任务并动手实现、修改文件、跑命令、提交验收之前加载。
 ---

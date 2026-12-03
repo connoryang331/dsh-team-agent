@@ -16,7 +16,7 @@ const human = { kind: 'human', memberId: 'h1' };
 const agent = { kind: 'agent', memberId: 'lead' };
 
 async function withService(run) {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-pmo-quiet-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-pmo-quiet-'));
 	const dir = join(root, 'ledger');
 	let ledger = openLedger({ dir, projectId: 'prj_q', fsync: false });
 	const reopen = () => {

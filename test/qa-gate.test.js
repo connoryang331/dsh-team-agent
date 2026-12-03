@@ -10,7 +10,7 @@ import { eligibleReviewers } from '../lib/domain/member-profile.js';
 const PROJECT_ID = 'prj_qa';
 
 test('qaRequired routes the reviewer to QA and rejects non-QA acceptance', async (t) => {
-	const dir = mkdtempSync(join(tmpdir(), 'ai-team-qa-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-qa-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	const ledger = openLedger({ dir, projectId: PROJECT_ID });
 	const service = new TeamService({ ledger });
@@ -89,7 +89,7 @@ test('lead delivery-only: the lead is never a review candidate, duty qa ranks as
 });
 
 test('lead delivery-only: TeamService refuses accept and request_changes from the lead; the QA member still accepts', async () => {
-	const dir = mkdtempSync(join(tmpdir(), 'ai-team-lead-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-lead-'));
 	try {
 		const ledger = openLedger({ dir, projectId: PROJECT_ID });
 		const service = new TeamService({ ledger });

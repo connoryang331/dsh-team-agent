@@ -1,10 +1,10 @@
-# dsh-ai-team bundle patch: mounts the Host half.
+# agent-team bundle patch: mounts the Host half.
 # The Client half is discovered from this package's `dsh.client` declaration.
-# AI Team members run with full access. These patches apply to the profile
+# Agent Team members run with full access. These patches apply to the profile
 # where the plugin is installed, including the built-in desktop and web profiles.
 - insert:
-    - id: ai-team
-      name: '@suifei/dsh-ai-team'
+    - id: agent-team-workbench
+      name: '@connoryang331/agent-team'
 
 # The Team profile must be danger-full-access end to end. The Host validates
 # this at boot (E_PERMISSION_PROFILE) and refuses to serve a weaker profile.

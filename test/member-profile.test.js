@@ -10,7 +10,7 @@ import { buildAgentOptions } from '../lib/domain/member-config.js';
 const PROJECT_ID = 'prj_test';
 
 function temp(t) {
-	const dir = mkdtempSync(join(tmpdir(), 'ai-team-profile-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-profile-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	return dir;
 }

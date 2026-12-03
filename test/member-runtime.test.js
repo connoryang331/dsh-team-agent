@@ -68,7 +68,7 @@ function makeRuntime(overrides = {}) {
 		sandboxPolicy: policy,
 		parent: { id: 'session-host' },
 		provider: 'local',
-		cwd: 'E:/works/dsh-ai-team',
+		cwd: 'E:/works/agent-team',
 		clock: () => 100,
 		...overrides,
 	});
@@ -90,14 +90,14 @@ test('activate starts a child, sets danger-full-access and returns a bound membe
 	const result = await runtime.activate({
 		id: 'mem_1',
 		name: '沈舟',
-		workspace: 'E:/works/dsh-ai-team',
+		workspace: 'E:/works/agent-team',
 		config: { provider: 'p1', model: 'm1', maxTokens: 4096 },
 	}, { prompt: '开始工作' });
 	assert.equal(result.childId, 'session-member-1');
 	assert.equal(result.member.status, 'running');
 	assert.equal(result.member.sessionId, 'session-member-1');
 	assert.equal(calls.start.length, 1);
-	assert.equal(calls.start[0].request.cwd, 'E:/works/dsh-ai-team');
+	assert.equal(calls.start[0].request.cwd, 'E:/works/agent-team');
 	assert.equal(calls.start[0].request.parent.id, 'session-host');
 	assert.equal(calls.start[0].delivery, 'caller', 'member turns do not wake the PMO host model');
 	assert.deepEqual(calls.start[0].request.agentOptions, { provider: 'p1', model: 'm1', maxTokens: 4096 });

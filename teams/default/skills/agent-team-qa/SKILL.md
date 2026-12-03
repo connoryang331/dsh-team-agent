@@ -1,5 +1,5 @@
 ---
-name: ai-team-qa
+name: agent-team-qa
 description: 验收成员的作业规程：独立复跑、只按 resultDefinition 与 QA checklist 判定、不采信执行者自述、证据不足即退回。
 whenToUse: 拿到待验收的任务、需要判定是否通过、或要退回并写最小修复建议时加载。
 ---

@@ -1,27 +1,25 @@
 {
-  "name": "@suifei/dsh-ai-team",
+  "name": "@connoryang331/agent-team",
   "version": "0.4.152",
   "type": "module",
-  "description": "文渊阁 (Wenyuan Pavilion) — Agent Team mode for DeepSeek Harness: concurrent projects, owned tasks, threads, inbox and an append-only team ledger",
+  "description": "Agent Team for DeepSeek Harness: concurrent projects, owned tasks, threads, inbox and an append-only team ledger",
   "license": "MIT",
-  "author": "suifei",
-  "homepage": "https://github.com/suifei/dsh-ai-team#readme",
+  "author": "connoryang331",
+  "homepage": "https://github.com/connoryang331/dsh-team-agent#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/suifei/dsh-ai-team.git"
+    "url": "https://github.com/connoryang331/dsh-team-agent.git"
   },
   "bugs": {
-    "url": "https://github.com/suifei/dsh-ai-team/issues"
+    "url": "https://github.com/connoryang331/dsh-team-agent/issues"
   },
   "keywords": [
     "deepseek-harness",
     "dsh",
     "dsh-plugin",
-    "ai-team",
     "multi-agent",
     "agent-team",
-    "task-ledger",
-    "wenyuan"
+    "task-ledger"
   ],
   "publishConfig": {
     "access": "public"

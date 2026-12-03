@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createFileSkillProvider, installFileSkillProvider, pickProjectForCwd } from '../lib/runtime/skill-provider.js';
 
 test('file skill provider discovers user and project skills', async (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'ai-team-skills-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-skills-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const home = join(root, 'home');
 	const cwd = join(root, 'project');
@@ -25,7 +25,7 @@ test('file skill provider discovers user and project skills', async (t) => {
 });
 
 test('explicit cwd isolates projects, chooses the local version and keeps package resources', async (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'ai-team-skills-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-skills-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const startup = join(root, 'startup');
 	const workspace = join(root, 'workspace');
@@ -58,7 +58,7 @@ test('explicit cwd isolates projects, chooses the local version and keeps packag
 });
 
 test('file skill provider rejects names the host registry would refuse', async (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'ai-team-skills-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-skills-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const home = join(root, 'home');
 	const cwd = join(root, 'project');
@@ -81,7 +81,7 @@ test('file skill provider installs through the skills registry', () => {
 		registered = factory({ signal: new AbortController().signal, invalidate() { invalidations += 1; } });
 		return () => { disposals += 1; };
 	} }, {});
-	assert.equal(registered.name, 'ai-team-files');
+	assert.equal(registered.name, 'agent-team-files');
 	assert.equal(typeof dispose, 'function');
 	dispose.invalidate();
 	dispose();
@@ -90,7 +90,7 @@ test('file skill provider installs through the skills registry', () => {
 });
 
 test('file skill provider parses CRLF frontmatter (description on the last line)', async (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'ai-team-crlf-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-crlf-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const home = join(root, 'home');
 	const cwd = join(root, 'project');
@@ -108,7 +108,7 @@ test('file skill provider parses CRLF frontmatter (description on the last line)
 test('the skill tool path renders {{GOAL}} too, resolving the project from cwd', async (t) => {
 	// list() 知道自己属于哪个 cwd，get() 只知道候选——cwd 随候选带下去，再反查项目目标，
 	// 这样成员主动用 skill 工具加载时也不会看到字面量占位符。
-	const dir = mkdtempSync(join(tmpdir(), 'aiteam-skill-provider-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-skill-provider-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	const bundle = join(dir, 'skills', 'demo');
 	mkdirSync(bundle, { recursive: true });

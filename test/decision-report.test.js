@@ -45,7 +45,7 @@ test('accepts a Chinese section number (六) for the decision table', () => {
 
 test('prefers a path that exists over a trailing template example', (t) => {
 	// 真实产物存在、文末模板不存在：靠存在性判别，而不是「取第一个/取最后一个」。
-	const dir = mkdtempSync(join(tmpdir(), 'aiteam-report-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-report-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	const real = join(dir, '决策报告.md');
 	writeFileSync(real, '# report\n', 'utf8');

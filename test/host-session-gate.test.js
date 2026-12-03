@@ -37,7 +37,7 @@ function gate({ humanFails = false, memberFails = false } = {}) {
 			if (memberFails) throw new Error('no member');
 			members.push([projectId, from, text]);
 		},
-		memberOf: (projectId, from) => ({ 'mem-a': { name: '墨渊', avatarUrl: 'C:/Users/me/.dsh/ai-team/avatars/ab12.svg' }, 'mem-b': { name: '玄策' } })[from] ?? null,
+		memberOf: (projectId, from) => ({ 'mem-a': { name: '墨渊', avatarUrl: 'C:/Users/me/.dsh/agent-team/avatars/ab12.svg' }, 'mem-b': { name: '玄策' } })[from] ?? null,
 		diag: { append: (row) => rows.push(row) },
 	});
 	const run = (payload) => g.preStep(payload, () => Promise.resolve({ kind: 'enter', messages: payload.messages }));
@@ -59,7 +59,7 @@ test('a host turn woken by member-settled notices shows each full closing report
 	const chunks = await collect(g.llmStream({ sessionId: HOST, messages: [] }, () => { modelCalled = true; return MODEL; }));
 	assert.equal(modelCalled, false, '本步不发模型请求');
 	const text = chunks.filter((chunk) => chunk.type === 'text-delta').map((chunk) => chunk.text).join('');
-	assert.equal(text, `![墨渊](<C:/Users/me/.dsh/ai-team/avatars/ab12.svg>) **墨渊** 收工汇报（完成）\n\n${long}\n\n---\n\n**玄策** 收工汇报（完成）\n\nmem-b 的收工汇报`, '收工汇报全文，不截取');
+	assert.equal(text, `![墨渊](<C:/Users/me/.dsh/agent-team/avatars/ab12.svg>) **墨渊** 收工汇报（完成）\n\n${long}\n\n---\n\n**玄策** 收工汇报（完成）\n\nmem-b 的收工汇报`, '收工汇报全文，不截取');
 	assert.deepEqual(chunks.at(-2), { type: 'block-end', index: 0, block: { type: 'text', text } });
 	assert.deepEqual(chunks.at(-1), { type: 'finish', reason: { kind: 'stop' } });
 	// 短路只用一次：同会话下一次调用、别的会话、辅助调用（压缩摘要等带 purpose）都照常走模型。
@@ -107,7 +107,7 @@ test('a notice with no closing message still says who settled and how; auxiliary
 });
 
 test('what Human types in the host session goes to the project main conversation, and the host model stays quiet (il2c 11-17 16:33)', async () => {
-	// il2c 11-17 16:33：Human 在「【il2c】文渊阁·PMO」里发「继续」，账本没有 Human 消息，
+	// il2c 11-17 16:33：Human 在「【il2c】Agent Team·PMO」里发「继续」，账本没有 Human 消息，
 	// 自主预算的暂停不解除；宿主模型代办办不成，还让 Human「去点一下墨渊的席位」。
 	const { rows, human, run } = gate();
 	assert.equal((await run({ agent: agentOf(HOST), messages: [say('继续'), context], turn: 197, step: 1 })).kind, 'reject');

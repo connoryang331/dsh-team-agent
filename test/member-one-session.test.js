@@ -15,7 +15,7 @@ const human = { kind: 'human', memberId: 'h1' };
 
 test('an unresumable session stops the member and asks Human; rebinding keeps the same session', async () => {
 	assert.equal(FAILURE_CATEGORY.SESSION, 'session');
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-one-session-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-one-session-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_s', fsync: false });
 	const service = new TeamService({ ledger });
 	try {

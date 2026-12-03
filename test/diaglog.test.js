@@ -6,21 +6,21 @@ import { join } from 'node:path';
 
 test('the diagnostic dir follows DSH_HOME so isolated instances cannot pollute production', () => {
 	// 实机事故：跑测试（DSH_HOME 指到临时目录）时，诊断行仍写进真实的
-	// `~/.dsh/ai-team`，生产日志里混进了 `E:/definitely-not-existing-dir-xyz`
+	// `~/.dsh/agent-team`，生产日志里混进了 `E:/definitely-not-existing-dir-xyz`
 	// 这类夹具行。
 	const previous = process.env.DSH_HOME;
 	try {
 		delete process.env.DSH_HOME;
-		assert.equal(defaultDiagDir(), join(homedir(), '.dsh', 'ai-team'));
+		assert.equal(defaultDiagDir(), join(homedir(), '.dsh', 'agent-team'));
 
-		const isolated = join(homedir(), 'aiteam-fake-home');
+		const isolated = join(homedir(), 'agent-team-fake-home');
 		process.env.DSH_HOME = isolated;
-		assert.equal(defaultDiagDir(), join(isolated, 'ai-team'));
-		assert.notEqual(defaultDiagDir(), join(homedir(), '.dsh', 'ai-team'));
+		assert.equal(defaultDiagDir(), join(isolated, 'agent-team'));
+		assert.notEqual(defaultDiagDir(), join(homedir(), '.dsh', 'agent-team'));
 
-		// 空白值按未设置处理（不要拼出 `/ai-team` 这种根路径）。
+		// 空白值按未设置处理（不要拼出 `/agent-team` 这种根路径）。
 		process.env.DSH_HOME = '   ';
-		assert.equal(defaultDiagDir(), join(homedir(), '.dsh', 'ai-team'));
+		assert.equal(defaultDiagDir(), join(homedir(), '.dsh', 'agent-team'));
 	} finally {
 		if (previous === undefined) delete process.env.DSH_HOME;
 		else process.env.DSH_HOME = previous;

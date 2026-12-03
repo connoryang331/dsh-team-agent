@@ -8,14 +8,14 @@ import { apply, inject, name } from '../index.js';
 
 test('bundle metadata is coherent', async () => {
 	const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
-	assert.equal(pkg.name, '@suifei/dsh-ai-team');
+	assert.equal(pkg.name, '@connoryang331/agent-team');
 	assert.equal(pkg.type, 'module');
 	assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml');
 	assert.equal(pkg.dsh.client.platform, 'web');
 	assert.equal(pkg.scripts.test, 'node --test');
 	const patch = await readFile(new URL('../cordis.patch.yml', import.meta.url), 'utf8');
-	assert.match(patch, /id:\s*ai-team/);
-	assert.match(patch, /@suifei\/dsh-ai-team/);
+	assert.match(patch, /id:\s*agent-team/);
+	assert.match(patch, /@connoryang331\/agent-team/);
 	assert.match(patch, /mode:\s*danger-full-access/);
 	assert.match(patch, /defaultPreset:\s*danger-full-access/);
 	const icon = await readFile(new URL('../icon.svg', import.meta.url), 'utf8');
@@ -45,7 +45,7 @@ test('host refuses a profile without danger-full-access', async () => {
 	try {
 		await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 		const base = `http://127.0.0.1:${server.address().port}`;
-		const health = await fetch(`${base}/ai-team/api/health`);
+		const health = await fetch(`${base}/agent-team/api/health`);
 		assert.equal(health.status, 503);
 		const body = await health.json();
 		assert.equal(body.error.code, 'BOOT_FAILED');
@@ -74,7 +74,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 	const memberAgents = new Map();
 	const disposedHandles = [];
 	let toolRegistration = null;
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-host-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-host-'));
 	await mkdir(join(root, 'skills'));
 	await writeFile(join(root, 'skills', 'selected-pack.md'), '读取参考资料的原始指令，不应出现在激活提示里。', 'utf8');
 	await writeFile(join(root, 'skills', 'human-only-pack.md'), '仅供 Human 的原始正文，不应出现在激活提示里。', 'utf8');
@@ -205,29 +205,29 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 	let server = null;
 	try {
 		apply(ctx);
-		assert.equal(name, 'ai-team');
+		assert.equal(name, 'agent-team-workbench');
 		assert.deepEqual(inject, ['webServer', 'connection', 'permissionPresets', 'sandboxPolicy', 'tools', 'shell', 'agents', 'subagents', 'sessions', 'systemPrompt'], 'inject declares every service the plugin touches (cordis proxies need it)');
 		assert.equal(routes.length, 1);
 		const route = routes[0];
 		assert.equal(route.kind, 'prefix');
-		assert.equal(route.path, '/ai-team');
+		assert.equal(route.path, '/agent-team');
 		assert.equal(typeof route.handler, 'function');
 
 		server = createServer((req, res) => route.handler(req, res));
 		await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 		const base = `http://127.0.0.1:${server.address().port}`;
 
-		const ledgerFile = join(root, 'ai-team', 'test', 'projects', 'prj_main', 'ledger-000001.jsonl');
+		const ledgerFile = join(root, 'agent-team', 'test', 'projects', 'prj_main', 'ledger-000001.jsonl');
 		assert.equal((await stat(ledgerFile)).isFile(), true);
 
-		const health = await fetch(`${base}/ai-team/api/health`);
+		const health = await fetch(`${base}/agent-team/api/health`);
 		assert.equal(health.status, 200);
 		const healthBody = await health.json();
 		assert.equal(healthBody.ok, true);
-		assert.equal(healthBody.plugin, 'ai-team');
+		assert.equal(healthBody.plugin, 'agent-team');
 		assert.equal(healthBody.projectId, 'prj_main');
 
-		const boot = await fetch(`${base}/ai-team/api/bootstrap`);
+		const boot = await fetch(`${base}/agent-team/api/bootstrap`);
 		assert.equal(boot.status, 200);
 		const data = await boot.json();
 		assert.equal(data.project.name, '我的项目');
@@ -242,7 +242,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.equal(data.project?.pmoAuto, true);
 		assert.equal(data.projects[0].pmoAuto, true);
 		const sessionProject = async (sessionId) => {
-			const url = new URL('/ai-team/api/session-project', base);
+			const url = new URL('/agent-team/api/session-project', base);
 			if (sessionId !== undefined) url.searchParams.set('session', sessionId);
 			const response = await fetch(url);
 			assert.equal(response.status, 200);
@@ -253,8 +253,8 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.deepEqual(await sessionProject('[我的项目] Agent Team · PMO'), { projectId: null });
 
 		// P5b：目录必须真实存在——测试用真实临时目录（假路径会被校验拒绝）。
-		const realWorkspace = await mkdtemp(join(tmpdir(), 'ai-team-ws-'));
-		const workspace = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const realWorkspace = await mkdtemp(join(tmpdir(), 'agent-team-ws-'));
+		const workspace = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({
@@ -264,11 +264,11 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		});
 		assert.equal(workspace.status, 200);
 		assert.equal((await workspace.json()).project.workspacePath, realWorkspace);
-		const afterWorkspace = await (await fetch(`${base}/ai-team/api/bootstrap`)).json();
+		const afterWorkspace = await (await fetch(`${base}/agent-team/api/bootstrap`)).json();
 		assert.equal(afterWorkspace.project.workspacePath, realWorkspace);
 
 		// P5b 回归：不存在的目录必须被拒绝（成员会话 cwd 无效会让回合全失败）。
-		const badWorkspace = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const badWorkspace = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({
@@ -279,27 +279,27 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.equal(badWorkspace.status, 409, 'a non-existent workspace must be rejected');
 
 		// P4 回归：最后一个 active 项目不可归档（host 层用全局 registry 判定）。
-		const lastArchive = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const lastArchive = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'project.archive', payload: { archived: true } }),
 		});
 		assert.equal(lastArchive.status, 409, 'the last active project cannot be archived');
 
-		const stream = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const stream = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'stream.post', payload: { body: '先做第一件事' } }),
 		});
 		assert.equal(stream.status, 200);
 		await new Promise((resolve) => setTimeout(resolve, 40));
-		const afterStream = await (await fetch(`${base}/ai-team/api/bootstrap`)).json();
+		const afterStream = await (await fetch(`${base}/agent-team/api/bootstrap`)).json();
 		assert.equal(afterStream.stream.at(-1).body, '先做第一件事');
 		assert.equal(afterStream.agents.find((agent) => agent.id === 'mem_lead').sessionId !== null, true);
 
 		// Human 停止项目 → 中断成员正在进行的回合（实机 il2c：停止后成员仍在执行命令）。
 		const leadSession = afterStream.agents.find((agent) => agent.id === 'mem_lead').sessionId;
-		const stop = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const stop = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'project.runState', payload: { runState: 'stopped' } }),
@@ -320,7 +320,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.match(guardSays('send_message', hostSession) ?? '', /已被 Human 停止/, 'the PMO cannot re-wake members while stopped');
 		assert.equal(guardSays('read', leadSession), undefined, 'other tools are untouched');
 		assert.equal(guardSays('send_message', 'session-not-in-team'), undefined, 'sessions outside the team are untouched');
-		const resume = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const resume = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'project.runState', payload: { runState: 'running' } }),
@@ -329,7 +329,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.equal(interrupts.filter((call) => call.targetId === leadSession).length, 1, 'running again interrupts nothing');
 		assert.equal(guardSays('send_message', leadSession), undefined, 'running again: members may message each other');
 
-		const models = await fetch(`${base}/ai-team/api/models`);
+		const models = await fetch(`${base}/agent-team/api/models`);
 		assert.equal(models.status, 200);
 		const modelBody = await models.json();
 		assert.equal(modelBody.ok, true);
@@ -337,7 +337,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.deepEqual(modelBody.providers.map((provider) => provider.id), ['p1', 'p2']);
 		assert.deepEqual(modelBody.providers[0].models.map((model) => model.id), ['m1']);
 
-		const create = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const create = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({
@@ -350,14 +350,14 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.equal(created.task.title, '第一条真实任务');
 		assert.equal(created.task.status, 'pending');
 
-		const after = await fetch(`${base}/ai-team/api/bootstrap`);
+		const after = await fetch(`${base}/agent-team/api/bootstrap`);
 		const afterBody = await after.json();
 		assert.equal(afterBody.tasks.length, 1);
 		assert.equal(afterBody.tasks[0].title, '第一条真实任务');
 		assert.equal(afterBody.runtime.defaultModel.provider, 'p1');
 		assert.deepEqual(afterBody.runtime.providers, ['local']);
 
-		const addMember = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const addMember = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({
@@ -369,7 +369,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 			}),
 		});
 		assert.equal(addMember.status, 200);
-		const activate = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const activate = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'member.activate', payload: { memberId: 'a1' } }),
@@ -396,7 +396,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.equal(toolRegistration.options.when({ agent: { id: 'other' } }), true);
 
 		// 会话重建（reseat）：force 重建同一成员 → 旧句柄被 dispose、绑定切换到新会话。
-		const reseat = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const reseat = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'member.activate', payload: { memberId: 'a1', force: true } }),
@@ -420,7 +420,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		// reseat 之后的下游断言一律使用新会话 id。
 		const reseatedSessionId = reseated.member.sessionId;
 
-		const agentTask = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const agentTask = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({
@@ -439,7 +439,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		// （实机 il2c：自愈重建两天建了 322 个），成员记 failed、交给 Human 决策。
 		const activationsBefore = activationCounter;
 		sendFailures.push(Object.assign(new Error(`subagent "${reseatedSessionId}" is unavailable`), { code: 'NOT_RESUMABLE' }));
-		const resumeTask = await (await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const resumeTask = await (await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'task.create', payload: { title: '续接任务', resultDefinition: 'x', ownerId: 'a1' } }),
@@ -447,12 +447,12 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		await new Promise((resolve) => setTimeout(resolve, 300));
 		assert.equal(sendFailures.length, 0, 'the wake reached sendMessage');
 		assert.equal(activationCounter, activationsBefore, 'no new subagent is created for an unresumable session');
-		const afterUnresumable = await (await fetch(`${base}/ai-team/api/bootstrap`)).json();
+		const afterUnresumable = await (await fetch(`${base}/agent-team/api/bootstrap`)).json();
 		const failedA1 = afterUnresumable.members.find((member) => member.id === 'a1');
 		assert.equal(failedA1.status, 'failed');
 		assert.equal(failedA1.sessionId, reseatedSessionId, 'the member keeps its one session');
 		// Human 决定复用同一会话：重新绑定后照常投递，仍是同一个会话。
-		const rebind = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const rebind = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'member.bind', payload: { memberId: 'a1', sessionId: reseatedSessionId } }),
@@ -460,11 +460,11 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.equal(rebind.status, 200, await rebind.clone().text());
 		// 同一会话正常跑完一轮：失败计数归零，后续断言（requestError 等）的前提不变。
 		await sessionEventListeners[0]({ id: reseatedSessionId }, { type: 'turn/end', data: { reason: { kind: 'completed' } } });
-		const afterRebind = await (await fetch(`${base}/ai-team/api/bootstrap`)).json();
+		const afterRebind = await (await fetch(`${base}/agent-team/api/bootstrap`)).json();
 		assert.equal(afterRebind.members.find((member) => member.id === 'a1').status, 'running');
 		assert.equal(activationCounter, activationsBefore, 'still the same subagent');
 		// 收回这张卡：后续看板计数断言按原有卡片数。
-		const removed = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const removed = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'task.delete', payload: { taskId: resumeTask.task.id, reason: 'test cleanup' } }),
@@ -483,7 +483,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		);
 		assert.equal(retry, undefined);
 		assert.equal(nextCalls, 1);
-		const afterRate = await (await fetch(`${base}/ai-team/api/bootstrap`)).json();
+		const afterRate = await (await fetch(`${base}/agent-team/api/bootstrap`)).json();
 		assert.equal(afterRate.agents.find((agent) => agent.name === '临时成员').lastFailure.category, 'rate_limit');
 		assert.equal(afterRate.agents.find((agent) => agent.name === '临时成员').attempts, 1);
 
@@ -492,7 +492,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 			{ id: reseatedSessionId },
 			{ type: 'turn/end', data: { reason: { kind: 'completed' } } },
 		);
-		const afterRecovery = await (await fetch(`${base}/ai-team/api/bootstrap`)).json();
+		const afterRecovery = await (await fetch(`${base}/agent-team/api/bootstrap`)).json();
 		assert.equal(afterRecovery.agents.find((agent) => agent.name === '临时成员').attempts, 0);
 		assert.equal(afterRecovery.agents.find((agent) => agent.name === '临时成员').status, 'running');
 		assert.ok(afterRecovery.agents.find((agent) => agent.name === '临时成员').lastRecoveredAt !== undefined);
@@ -504,18 +504,18 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.equal(terminal, undefined);
 		// nextCalls now counts the rate-limit turn above plus this auth failure.
 		assert.equal(nextCalls, 2);
-		const afterAuth = await (await fetch(`${base}/ai-team/api/bootstrap`)).json();
+		const afterAuth = await (await fetch(`${base}/agent-team/api/bootstrap`)).json();
 		assert.equal(afterAuth.agents.find((agent) => agent.name === '临时成员').status, 'failed');
 		assert.equal(afterAuth.agents.find((agent) => agent.name === '临时成员').lastFailure.category, 'auth');
 
-		const board = await fetch(`${base}/ai-team/api/projects/prj_main/board`);
+		const board = await fetch(`${base}/agent-team/api/projects/prj_main/board`);
 		assert.equal(board.status, 200);
 		const boardBody = await board.json();
 		assert.equal(boardBody.counts.todo, 2);
 		assert.equal(boardBody.counts.in_progress, 0);
 		assert.equal(boardBody.columns.todo[0].title, '第一条真实任务');
 
-		const quadrants = await fetch(`${base}/ai-team/api/projects/prj_main/quadrants`);
+		const quadrants = await fetch(`${base}/agent-team/api/projects/prj_main/quadrants`);
 		assert.equal(quadrants.status, 200);
 		const quadrantBody = await quadrants.json();
 		assert.equal(quadrantBody.q1.count, 1);
@@ -524,7 +524,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.equal(quadrantBody.q4.count, 0);
 
 		const controller = new AbortController();
-		const events = await fetch(`${base}/ai-team/api/projects/prj_main/events`, { signal: controller.signal });
+		const events = await fetch(`${base}/agent-team/api/projects/prj_main/events`, { signal: controller.signal });
 		assert.equal(events.status, 200);
 		assert.match(events.headers.get('content-type') ?? '', /text\/event-stream/);
 		const reader = events.body.getReader();
@@ -546,7 +546,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.equal(initial.type, 'ready');
 		assert.equal(initial.board.counts.todo, 2);
 
-		const createSecond = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const createSecond = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({
@@ -564,38 +564,38 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		// project.create 现在要求工作目录真实存在（与 project.workspace.update 一致）。
 		const secondWorkspace = join(root, 'p2-workspace');
 		await mkdir(secondWorkspace, { recursive: true });
-		const projectCreate = await fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const projectCreate = await fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'project.create', payload: { name: '并发 P2', goal: '并发运行', workspacePath: secondWorkspace } }),
 		});
 		assert.equal(projectCreate.status, 200);
 		const secondProject = (await projectCreate.json()).project.id;
-		const healthWithTwo = await (await fetch(`${base}/ai-team/api/health`)).json();
+		const healthWithTwo = await (await fetch(`${base}/agent-team/api/health`)).json();
 		assert.equal(healthWithTwo.projects.length, 2);
 		assert.equal(healthWithTwo.projects.filter((project) => project.active).length, 1);
 
-		const secondTask = await fetch(`${base}/ai-team/api/projects/${secondProject}/commands`, {
+		const secondTask = await fetch(`${base}/agent-team/api/projects/${secondProject}/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'task.create', payload: { title: 'P2 任务', resultDefinition: 'done', ownerId: 'mem_human' } }),
 		});
 		assert.equal(secondTask.status, 200);
-		const p1Board = await (await fetch(`${base}/ai-team/api/projects/prj_main/board`)).json();
-		const p2Board = await (await fetch(`${base}/ai-team/api/projects/${secondProject}/board`)).json();
+		const p1Board = await (await fetch(`${base}/agent-team/api/projects/prj_main/board`)).json();
+		const p2Board = await (await fetch(`${base}/agent-team/api/projects/${secondProject}/board`)).json();
 		assert.equal(p1Board.counts.todo, 3);
 		assert.equal(p2Board.counts.todo, 1);
 
-		const activateP1 = await fetch(`${base}/ai-team/api/projects/${secondProject}/commands`, {
+		const activateP1 = await fetch(`${base}/agent-team/api/projects/${secondProject}/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'project.activate', payload: { projectId: 'prj_main' } }),
 		});
 		assert.equal(activateP1.status, 200);
-		const healthAfterSwitch = await (await fetch(`${base}/ai-team/api/health`)).json();
+		const healthAfterSwitch = await (await fetch(`${base}/agent-team/api/health`)).json();
 		assert.equal(healthAfterSwitch.activeProjectId, 'prj_main');
 		assert.equal(healthAfterSwitch.projects.length, 2);
-		const secondLeadCall = await fetch(`${base}/ai-team/api/projects/${secondProject}/commands`, {
+		const secondLeadCall = await fetch(`${base}/agent-team/api/projects/${secondProject}/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'member.activate', payload: { memberId: 'mem_lead' } }),
@@ -604,7 +604,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		const secondLead = (await secondLeadCall.json()).member.sessionId;
 		assert.ok(secondLead);
 		assert.deepEqual(await sessionProject(secondLead), { projectId: secondProject, projectName: '并发 P2' });
-		const archiveSecond = await fetch(`${base}/ai-team/api/projects/${secondProject}/commands`, {
+		const archiveSecond = await fetch(`${base}/agent-team/api/projects/${secondProject}/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type: 'project.archive', payload: { archived: true } }),
@@ -613,7 +613,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.deepEqual(await sessionProject(secondLead), { projectId: null });
 
 		// 换新团队会话（Human）：旧 PMO 的子智能体目录永久保留（il2c 挂着 330 个），只能换新 PMO。
-		const renewCall = (type) => fetch(`${base}/ai-team/api/projects/prj_main/commands`, {
+		const renewCall = (type) => fetch(`${base}/agent-team/api/projects/prj_main/commands`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ type, payload: type === 'project.runState' ? { runState: 'stopped' } : {} }),
@@ -639,7 +639,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.deepEqual(await sessionProject(oldHost), { projectId: null });
 		assert.deepEqual(await sessionProject(renewed.hostSessionId), mainSessionProject);
 
-		const missing = await fetch(`${base}/ai-team/api/nope`);
+		const missing = await fetch(`${base}/agent-team/api/nope`);
 		assert.equal(missing.status, 404);
 	} finally {
 		if (server !== null) {

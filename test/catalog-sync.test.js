@@ -40,7 +40,7 @@ async function mirrorServer(state) {
 		const tgz = url.match(/^\/tgz\/(.+)\.tgz$/);
 		if (tgz && filesOf(tgz[1])) return res.end(tarOf(filesOf(tgz[1])));
 		if (url === '/cdn-latest') return json({ version: state.latest });
-		const cdn = url.match(/^\/cdn\/@suifei\/dsh-ai-team-catalog@([^/]+)\/(.+)$/);
+		const cdn = url.match(/^\/cdn\/@connoryang331\/agent-team-catalog@([^/]+)\/(.+)$/);
 		const files = cdn ? filesOf(cdn[1]) : undefined;
 		if (files && cdn[2] in files) return res.end(files[cdn[2]]);
 		res.statusCode = 404;
@@ -49,7 +49,7 @@ async function mirrorServer(state) {
 	await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 	base = `http://127.0.0.1:${server.address().port}`;
 	const cdn = { name: 'cdn', kind: 'cdn', latest: () => `${base}/cdn-latest`, file: (pkg, version, path) => `${base}/cdn/${pkg}@${version}/${path}` };
-	return { base, hits, cdn, mirrors: catalogMirrors({ DSH_AI_TEAM_CATALOG_MIRROR: base }), close: () => new Promise((r) => server.close(r)) };
+	return { base, hits, cdn, mirrors: catalogMirrors({ DSH_AGENT_TEAM_CATALOG_MIRROR: base }), close: () => new Promise((r) => server.close(r)) };
 }
 
 const talentYml = (name, version = '1.0.0') => `version: ${version}\nname: ${name}\nrole: 执行\nduty: executor\ncategory: 测试\npersonality: 只做测试\nskills: [drill]\n`;
@@ -66,7 +66,7 @@ function withIndex(dir, files, version) {
 }
 
 test('isCatalogPath only admits talent.yml / team.yml / skills markdown under talents/ and teams/', () => {
-	for (const ok of ['talents/a/talent.yml', 'teams/default/team.yml', 'talents/a/skills/x/SKILL.md', 'teams/t/skills/ai-team-core/SKILL.md', 'talents/a/skills/x.md']) assert.equal(isCatalogPath(ok), true, ok);
+	for (const ok of ['talents/a/talent.yml', 'teams/default/team.yml', 'talents/a/skills/x/SKILL.md', 'teams/t/skills/agent-team-core/SKILL.md', 'talents/a/skills/x.md']) assert.equal(isCatalogPath(ok), true, ok);
 	for (const bad of ['talents/a/team.yml', 'teams/a/talent.yml', '../x', 'talents/../a/talent.yml', 'talents/A/talent.yml', 'talents/a/skills/x/run.sh', 'talents/a/skills/x/SKILL.md/..', '/talents/a/talent.yml', 'index.json', 'talents\\a\\talent.yml']) assert.equal(isCatalogPath(bad), false, bad);
 	assert.equal(compareVersions('0.4.130', '0.4.129'), 1);
 	assert.equal(compareVersions('1.0.0', '1.0.0'), 0);
@@ -75,7 +75,7 @@ test('isCatalogPath only admits talent.yml / team.yml / skills markdown under ta
 	assert.equal(MIRRORS[0].manifest(PKG, '1.0.0'), `https://registry.npmmirror.com/${PKG}/1.0.0`, 'npmmirror 按文件接口只对白名单包开放（403），走整包');
 	assert.equal(MIRRORS[1].file(PKG, '1.0.0', 'teams/default/team.yml'), `https://cdn.jsdelivr.net/npm/${PKG}@1.0.0/teams/default/team.yml`);
 	assert.equal(catalogMirrors({}), MIRRORS);
-	assert.equal(catalogMirrors({ DSH_AI_TEAM_CATALOG_MIRROR: 'file:///etc' }), MIRRORS, '只认 http(s)');
+	assert.equal(catalogMirrors({ DSH_AGENT_TEAM_CATALOG_MIRROR: 'file:///etc' }), MIRRORS, '只认 http(s)');
 });
 
 test('buildIndex over the repo covers every bundled talent and team file, and validateIndex rejects tampered indexes', () => {
@@ -97,8 +97,8 @@ test('buildIndex over the repo covers every bundled talent and team file, and va
 });
 
 test('syncOfficialCatalog downloads, verifies and swaps in a version; official sits between user and bundled; bad updates keep the old version', async (t) => {
-	const home = await mkdtemp(join(tmpdir(), 'ai-team-sync-'));
-	const src = await mkdtemp(join(tmpdir(), 'ai-team-sync-src-'));
+	const home = await mkdtemp(join(tmpdir(), 'agent-team-sync-'));
+	const src = await mkdtemp(join(tmpdir(), 'agent-team-sync-src-'));
 	const state = { latest: '1.0.0', versions: {}, index: {} };
 	state.versions['1.0.0'] = withIndex(join(src, 'v1'), {
 		'talents/executor/talent.yml': talentYml('在线执行', '9.0.0'),
@@ -115,7 +115,7 @@ test('syncOfficialCatalog downloads, verifies and swaps in a version; official s
 	const first = await sync();
 	assert.deepEqual(first, { updated: true, version: '1.0.0', previous: null, files: 4, mirror: 'custom' });
 	assert.deepEqual(catalogRoots({ dshHome: home }).map((r) => r.source), ['user', 'official', 'bundled']);
-	assert.deepEqual(readdirSync(join(home, 'ai-team', 'catalog', 'official')).sort(), ['1.0.0', 'current.json']);
+	assert.deepEqual(readdirSync(join(home, 'agent-team', 'catalog', 'official')).sort(), ['1.0.0', 'current.json']);
 	const cat = loadCatalog({ roots: catalogRoots({ dshHome: home }) });
 	assert.deepEqual([cat.talents.get('executor').source, cat.talents.get('executor').name], ['official', '在线执行']);
 	assert.equal(cat.talents.get('online-only').source, 'official');
@@ -135,7 +135,7 @@ test('syncOfficialCatalog downloads, verifies and swaps in a version; official s
 	state.latest = '1.1.0';
 	await assert.rejects(sync(), /校验不符：talents\/executor\/talent\.yml/);
 	assert.equal(officialStatus(home).version, '1.0.0');
-	assert.deepEqual(readdirSync(join(home, 'ai-team', 'catalog', 'official')).sort(), ['1.0.0', 'current.json']);
+	assert.deepEqual(readdirSync(join(home, 'agent-team', 'catalog', 'official')).sort(), ['1.0.0', 'current.json']);
 
 	// index 要求更新的插件：拒绝，换镜像也没用。
 	state.versions['1.2.0'] = { 'talents/executor/talent.yml': 'x' };
@@ -149,13 +149,13 @@ test('syncOfficialCatalog downloads, verifies and swaps in a version; official s
 	state.latest = '1.1.0';
 	const second = await sync();
 	assert.deepEqual([second.updated, second.version, second.previous, second.files], [true, '1.1.0', '1.0.0', 1]);
-	assert.deepEqual(readdirSync(join(home, 'ai-team', 'catalog', 'official')).sort(), ['1.1.0', 'current.json']);
+	assert.deepEqual(readdirSync(join(home, 'agent-team', 'catalog', 'official')).sort(), ['1.1.0', 'current.json']);
 	const cat2 = loadCatalog({ roots: catalogRoots({ dshHome: home }) });
 	assert.equal(cat2.talents.get('executor').name, '新版执行');
 	assert.equal(cat2.talents.has('online-only'), false);
 
 	// 镜像全挂：报错，不动现有。
-	await assert.rejects(syncOfficialCatalog({ dshHome: home, pluginVersion: '0.4.130', mirrors: catalogMirrors({ DSH_AI_TEAM_CATALOG_MIRROR: 'http://127.0.0.1:1' }), timeoutMs: 2000 }), /取不到在线人才库版本/);
+	await assert.rejects(syncOfficialCatalog({ dshHome: home, pluginVersion: '0.4.130', mirrors: catalogMirrors({ DSH_AGENT_TEAM_CATALOG_MIRROR: 'http://127.0.0.1:1' }), timeoutMs: 2000 }), /取不到在线人才库版本/);
 	assert.equal(officialStatus(home).version, '1.1.0');
 
 	clearOfficialCatalog(home);
@@ -164,16 +164,16 @@ test('syncOfficialCatalog downloads, verifies and swaps in a version; official s
 });
 
 test('a bundled talent newer than the stale online copy wins; user copies still shadow both and are marked edited', async (t) => {
-	const home = await mkdtemp(join(tmpdir(), 'ai-team-sync-ver-'));
+	const home = await mkdtemp(join(tmpdir(), 'agent-team-sync-ver-'));
 	t.after(() => rm(home, { recursive: true, force: true }));
 	const bundledVersion = loadCatalog({ roots: [{ source: 'bundled', dir: BUNDLED_CATALOG_DIR }] }).talents.get('editor').version;
-	const official = join(home, 'ai-team', 'catalog', 'official');
+	const official = join(home, 'agent-team', 'catalog', 'official');
 	for (const [path, body] of [['talents/editor/talent.yml', talentYml('旧在线编辑', '0.0.1')], ['talents/copywriter/talent.yml', talentYml('新在线文案', '99.0.0')], ['talents/online-x/talent.yml', talentYml('在线X')]]) {
 		mkdirSync(join(official, '1.0.0', ...path.split('/').slice(0, -1)), { recursive: true });
 		writeFileSync(join(official, '1.0.0', ...path.split('/')), body);
 	}
 	writeFileSync(join(official, 'current.json'), JSON.stringify({ version: '1.0.0' }));
-	const user = join(home, 'ai-team', 'catalog', 'user', 'talents', 'online-x');
+	const user = join(home, 'agent-team', 'catalog', 'user', 'talents', 'online-x');
 	mkdirSync(user, { recursive: true });
 	writeFileSync(join(user, 'talent.yml'), talentYml('我改的X'));
 	const cat = loadCatalog({ roots: catalogRoots({ dshHome: home }) });
@@ -191,8 +191,8 @@ test('registry mirrors fetch the whole tgz and check its integrity; a bad regist
 	const long = `talents/${'a'.repeat(60)}/skills/${'b'.repeat(40)}/SKILL.md`;
 	const files = untar(gunzipSync(tarOf({ 'index.json': '{}', [long]: 'x' })));
 	assert.deepEqual([...files.keys()], ['index.json', long]);
-	const home = await mkdtemp(join(tmpdir(), 'ai-team-sync-tgz-'));
-	const src = await mkdtemp(join(tmpdir(), 'ai-team-sync-tgz-src-'));
+	const home = await mkdtemp(join(tmpdir(), 'agent-team-sync-tgz-'));
+	const src = await mkdtemp(join(tmpdir(), 'agent-team-sync-tgz-src-'));
 	const state = { latest: '1.0.0', versions: {}, index: {}, badIntegrity: true };
 	state.versions['1.0.0'] = withIndex(src, { 'talents/online-only/talent.yml': talentYml('只在线有') }, '1.0.0');
 	const mirror = await mirrorServer(state);
@@ -209,15 +209,15 @@ test('registry mirrors fetch the whole tgz and check its integrity; a bad regist
 test('routes: GET /api/catalog, POST /api/catalog/sync against a mirror, the market shows online talents, clear goes back to built-in', async (t) => {
 	const { apply } = await import('../index.js');
 	const routes = [];
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-sync-routes-'));
-	const src = await mkdtemp(join(tmpdir(), 'ai-team-sync-routes-src-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-sync-routes-'));
+	const src = await mkdtemp(join(tmpdir(), 'agent-team-sync-routes-src-'));
 	const state = { latest: '1.0.0', versions: {}, index: {} };
 	state.versions['1.0.0'] = withIndex(src, { 'talents/online-only/talent.yml': talentYml('只在线有'), 'talents/online-only/skills/drill/SKILL.md': '---\nname: drill\n---\n练' }, '1.0.0');
 	const mirror = await mirrorServer(state);
-	const prev = { home: process.env.DSH_HOME, profile: process.env.DSH_PROFILE, mirror: process.env.DSH_AI_TEAM_CATALOG_MIRROR };
+	const prev = { home: process.env.DSH_HOME, profile: process.env.DSH_PROFILE, mirror: process.env.DSH_AGENT_TEAM_CATALOG_MIRROR };
 	process.env.DSH_HOME = root;
 	process.env.DSH_PROFILE = 'sync';
-	process.env.DSH_AI_TEAM_CATALOG_MIRROR = mirror.base;
+	process.env.DSH_AGENT_TEAM_CATALOG_MIRROR = mirror.base;
 	const realError = console.error; const realWarn = console.warn;
 	console.error = () => {}; console.warn = () => {};
 	let server = null;
@@ -225,7 +225,7 @@ test('routes: GET /api/catalog, POST /api/catalog/sync against a mirror, the mar
 		console.error = realError; console.warn = realWarn;
 		if (server) await new Promise((r) => server.close(r));
 		await mirror.close();
-		for (const [k, v] of [['DSH_HOME', prev.home], ['DSH_PROFILE', prev.profile], ['DSH_AI_TEAM_CATALOG_MIRROR', prev.mirror]]) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+		for (const [k, v] of [['DSH_HOME', prev.home], ['DSH_PROFILE', prev.profile], ['DSH_AGENT_TEAM_CATALOG_MIRROR', prev.mirror]]) if (v === undefined) delete process.env[k]; else process.env[k] = v;
 		await rm(root, { recursive: true, force: true });
 		await rm(src, { recursive: true, force: true });
 	});
@@ -246,26 +246,26 @@ test('routes: GET /api/catalog, POST /api/catalog/sync against a mirror, the mar
 	const base = `http://127.0.0.1:${server.address().port}`;
 	const call = async (method, path, body) => { const r = await fetch(base + path, { method, headers: { 'content-type': 'application/json', accept: 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) }); return { status: r.status, body: await r.json().catch(() => null) }; };
 
-	assert.deepEqual((await call('GET', '/ai-team/api/catalog')).body, { package: PKG, official: null });
-	const synced = await call('POST', '/ai-team/api/catalog/sync', {});
+	assert.deepEqual((await call('GET', '/agent-team/api/catalog')).body, { package: PKG, official: null });
+	const synced = await call('POST', '/agent-team/api/catalog/sync', {});
 	assert.equal(synced.status, 200, JSON.stringify(synced.body));
 	assert.deepEqual([synced.body.updated, synced.body.version, synced.body.files, synced.body.official.version], [true, '1.0.0', 2, '1.0.0']);
-	assert.equal(JSON.stringify(synced.body).includes('ai-team-sync-routes-'), false, '不回本机路径');
-	const online = (await call('GET', '/ai-team/api/talents')).body.talents.find((x) => x.id === 'online-only');
+	assert.equal(JSON.stringify(synced.body).includes('agent-team-sync-routes-'), false, '不回本机路径');
+	const online = (await call('GET', '/agent-team/api/talents')).body.talents.find((x) => x.id === 'online-only');
 	assert.deepEqual([online?.source, online?.skills], ['official', ['drill']]);
 	// 在线人才只读：删 / 装技能被拒；可以 fork 成可编辑副本。
-	assert.equal((await call('POST', '/ai-team/api/talents/delete', { id: 'online-only' })).status, 409);
-	assert.equal((await call('POST', '/ai-team/api/talents/online-only/skills', { name: 'x', markdown: 'x' })).status, 409);
-	const forked = await call('POST', '/ai-team/api/talents/online-only/fork', {});
+	assert.equal((await call('POST', '/agent-team/api/talents/delete', { id: 'online-only' })).status, 409);
+	assert.equal((await call('POST', '/agent-team/api/talents/online-only/skills', { name: 'x', markdown: 'x' })).status, 409);
+	const forked = await call('POST', '/agent-team/api/talents/online-only/fork', {});
 	assert.deepEqual([forked.status, forked.body.forked, forked.body.talent.forked], [200, true, true]);
-	assert.ok(existsSync(join(root, 'ai-team', 'catalog', 'user', 'talents', 'online-only', 'skills', 'drill', 'SKILL.md')));
-	assert.equal((await call('POST', '/ai-team/api/catalog/sync', {})).body.updated, false);
+	assert.ok(existsSync(join(root, 'agent-team', 'catalog', 'user', 'talents', 'online-only', 'skills', 'drill', 'SKILL.md')));
+	assert.equal((await call('POST', '/agent-team/api/catalog/sync', {})).body.updated, false);
 	// 上游坏了：502 + 现有状态。
 	state.latest = '2.0.0';
-	const bad = await call('POST', '/ai-team/api/catalog/sync', {});
+	const bad = await call('POST', '/agent-team/api/catalog/sync', {});
 	assert.deepEqual([bad.status, bad.body.error.code, bad.body.official.version], [502, 'E_UPSTREAM', '1.0.0']);
-	assert.deepEqual((await call('POST', '/ai-team/api/catalog/clear', {})).body, { ok: true, official: null });
-	assert.equal(existsSync(join(root, 'ai-team', 'catalog', 'official')), false);
+	assert.deepEqual((await call('POST', '/agent-team/api/catalog/clear', {})).body, { ok: true, official: null });
+	assert.equal(existsSync(join(root, 'agent-team', 'catalog', 'official')), false);
 	// 发布默认 diagLevel=errors：只留失败行 catalog.sync.fail（成功行在 full 下才记）。
 	const diagText = (function walk(dir) { let out = ''; for (const e of readdirSync(dir, { withFileTypes: true })) { const f = join(dir, e.name); if (e.isDirectory()) out += walk(f); else if (/diag/i.test(f)) out += readFileSync(f, 'utf8'); } return out; })(root);
 	assert.ok(diagText.includes('"catalog.sync.fail"'), 'catalog.sync.fail');

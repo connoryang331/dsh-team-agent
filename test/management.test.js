@@ -15,7 +15,7 @@ import { apply, name as pluginName, inject } from '../index.js';
 
 test('workspace-less projects, activation gate and the global people pool', async (t) => {
 	const routes = [];
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-mgmt-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-mgmt-'));
 	const previousHome = process.env.DSH_HOME;
 	const previousProfile = process.env.DSH_PROFILE;
 	process.env.DSH_HOME = root;
@@ -60,7 +60,7 @@ test('workspace-less projects, activation gate and the global people pool', asyn
 	let server = null;
 	try {
 		apply(ctx);
-		assert.equal(pluginName, 'ai-team');
+		assert.equal(pluginName, 'agent-team');
 		assert.deepEqual(inject, ['webServer', 'connection', 'permissionPresets', 'sandboxPolicy', 'tools', 'shell', 'agents', 'subagents', 'sessions', 'systemPrompt'], 'inject declares every service the plugin touches (cordis proxies need it)');
 		const route = routes[0];
 		server = createServer((req, res) => route.handler(req, res));
@@ -76,43 +76,43 @@ test('workspace-less projects, activation gate and the global people pool', asyn
 		};
 
 		// 显式请求不存在的项目必须 404：否则删掉项目后旧链接会静默显示另一个项目。
-		const missing = await fetch(`${base}/ai-team/api/bootstrap?project=prj_does_not_exist`);
+		const missing = await fetch(`${base}/agent-team/api/bootstrap?project=prj_does_not_exist`);
 		assert.equal(missing.status, 404);
 		const missingBody = await missing.json().catch(() => null);
 		assert.equal(missingBody?.error?.code, 'NOT_FOUND');
 		// 新建项目必须指定一个真实存在的目录（服务端强制）。
-		const workspaceDir = await mkdtemp(join(tmpdir(), 'ai-team-mgmt-ws-'));
+		const workspaceDir = await mkdtemp(join(tmpdir(), 'agent-team-mgmt-ws-'));
 
 		// 首次安装：默认项目**不带**工作目录，界面进入「必须先设目录」状态；
 		// 宿主只给一个建议值（配置 → 宿主 cwd → 主目录），不替用户落盘。
-		const before = await (await fetch(`${base}/ai-team/api/bootstrap`)).json();
+		const before = await (await fetch(`${base}/agent-team/api/bootstrap`)).json();
 		assert.ok(before.project, 'bootstrap must return a project: ' + JSON.stringify(before).slice(0, 400));
 		assert.equal(before.project.workspacePath ?? '', '', 'a fresh project must start without a workspace');
 		assert.equal(before.setupRequired, true);
 		assert.equal(typeof before.defaultWorkspace, 'string');
-		const discussion = await post('/ai-team/api/projects/prj_main/commands', { type: 'stream.post', payload: { body: '还没目录也能聊' } });
+		const discussion = await post('/agent-team/api/projects/prj_main/commands', { type: 'stream.post', payload: { body: '还没目录也能聊' } });
 		assert.equal(discussion.status, 200);
-		const blocked = await post('/ai-team/api/projects/prj_main/commands', { type: 'member.activate', payload: { memberId: 'mem_lead' } });
+		const blocked = await post('/agent-team/api/projects/prj_main/commands', { type: 'member.activate', payload: { memberId: 'mem_lead' } });
 		assert.equal(blocked.status, 409);
 		assert.equal(blocked.body.error.code, 'E_WORKSPACE_REQUIRED');
 
 		// 用户设定目录后，首次使用状态必须解除（否则界面会一直卡在引导页）。
-		const setWorkspace = await post('/ai-team/api/projects/prj_main/commands', {
+		const setWorkspace = await post('/agent-team/api/projects/prj_main/commands', {
 			type: 'project.workspace.update',
 			payload: { workspacePath: workspaceDir },
 		});
 		assert.equal(setWorkspace.status, 200, JSON.stringify(setWorkspace.body));
-		const afterSetup = await (await fetch(`${base}/ai-team/api/bootstrap`)).json();
+		const afterSetup = await (await fetch(`${base}/agent-team/api/bootstrap`)).json();
 		assert.equal(afterSetup.project.workspacePath, workspaceDir);
 		assert.equal(afterSetup.setupRequired, false, 'setup must clear once a workspace exists');
 
 		// 新建项目必须指定工作目录（不能建出用不了的项目）。
-		const noWorkspace = await post('/ai-team/api/projects/prj_main/commands', {
+		const noWorkspace = await post('/agent-team/api/projects/prj_main/commands', {
 			type: 'project.create',
 			payload: { name: '无目录项目', goal: '应当被拒' },
 		});
 		assert.equal(noWorkspace.status, 400, JSON.stringify(noWorkspace.body));
-		const withWorkspace = await post('/ai-team/api/projects/prj_main/commands', {
+		const withWorkspace = await post('/agent-team/api/projects/prj_main/commands', {
 			type: 'project.create',
 			payload: { name: '有目录项目', goal: 'ok', workspacePath: workspaceDir },
 		});
@@ -120,7 +120,7 @@ test('workspace-less projects, activation gate and the global people pool', asyn
 		assert.equal(withWorkspace.body.project.workspacePath, workspaceDir);
 
 		// 人员池：同名成员跨项目聚合成一行。
-		const people = await (await fetch(`${base}/ai-team/api/people`)).json();
+		const people = await (await fetch(`${base}/agent-team/api/people`)).json();
 		assert.equal(people.ok, true);
 		assert.ok(Array.isArray(people.people) && people.people.length > 0);
 		const lead = people.people.find((person) => person.name === '墨渊');
@@ -129,29 +129,29 @@ test('workspace-less projects, activation gate and the global people pool', asyn
 		assert.ok(lead.projects.every((row) => row.activeTasks === 0));
 
 		// 打开新项目后成员名册照常播种（各自项目各自会话的数据基础）。
-		const activate = await post('/ai-team/api/projects/prj_main/commands', {
+		const activate = await post('/agent-team/api/projects/prj_main/commands', {
 			type: 'project.activate',
 			payload: { projectId: withWorkspace.body.project.id },
 		});
 		assert.equal(activate.status, 200);
-		const bootLite = await (await fetch(`${base}/ai-team/api/bootstrap?project=${withWorkspace.body.project.id}`)).json();
+		const bootLite = await (await fetch(`${base}/agent-team/api/bootstrap?project=${withWorkspace.body.project.id}`)).json();
 		assert.equal(bootLite.project.name, '有目录项目');
 		assert.equal(bootLite.agents.length > 0, true, 'default roster seeded for the new project');
 		// #103：实际 HTTP 归档后，人员池与统计不再包含该项目，原项目仍可查阅。
 		const archivedId = withWorkspace.body.project.id;
-		const archivedPath = `/ai-team/api/projects/${archivedId}/commands`;
+		const archivedPath = `/agent-team/api/projects/${archivedId}/commands`;
 		const task = await post(archivedPath, { type: 'task.create', payload: {
 			title: '归档后保留的任务', resultDefinition: '验证', ownerId: 'mem_lead',
 		} });
 		assert.equal(task.status, 200, JSON.stringify(task.body));
-		const leadBefore = (await (await fetch(`${base}/ai-team/api/people`)).json()).people.find((person) => person.name === '墨渊');
+		const leadBefore = (await (await fetch(`${base}/agent-team/api/people`)).json()).people.find((person) => person.name === '墨渊');
 		assert.ok(leadBefore.activeTasks > 0);
 		const archive = await post(archivedPath, { type: 'project.archive', payload: {} });
 		assert.equal(archive.status, 200, JSON.stringify(archive.body));
-		const leadAfter = (await (await fetch(`${base}/ai-team/api/people`)).json()).people.find((person) => person.name === '墨渊');
+		const leadAfter = (await (await fetch(`${base}/agent-team/api/people`)).json()).people.find((person) => person.name === '墨渊');
 		assert.deepEqual(leadAfter.projects.map((row) => row.projectId), ['prj_main']);
 		assert.equal(leadAfter.activeTasks, 0);
-		const history = await fetch(`${base}/ai-team/api/bootstrap?project=${archivedId}`);
+		const history = await fetch(`${base}/agent-team/api/bootstrap?project=${archivedId}`);
 		assert.equal(history.status, 200);
 		const archivedView = await history.json();
 		assert.equal(archivedView.project.id, archivedId);
@@ -163,7 +163,7 @@ test('workspace-less projects, activation gate and the global people pool', asyn
 		assert.equal(stale.status, 409);
 		assert.equal(stale.body.error.code, 'E_INVALID_STATE');
 		// 正常流程里不允许出现插件级的运行时错误。
-		const runtimeErrors = consoleErrors.filter((line) => /\[ai-team\].*(failed|error)/i.test(line));
+		const runtimeErrors = consoleErrors.filter((line) => /\[agent-team\].*(failed|error)/i.test(line));
 		assert.deepEqual(runtimeErrors, [], 'plugin must not log runtime errors during a healthy flow');
 	} finally {
 		server?.close();

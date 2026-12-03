@@ -21,9 +21,9 @@ async function put(root, rel, body) {
 }
 const skillMd = (name, body) => `---\nname: ${name}\ndescription: test\n---\n${body}\n`;
 async function withUser(run) {
-	const home = await mkdtemp(join(tmpdir(), 'ai-team-catalog-'));
+	const home = await mkdtemp(join(tmpdir(), 'agent-team-catalog-'));
 	try {
-		const user = join(home, 'ai-team', 'catalog', 'user');
+		const user = join(home, 'agent-team', 'catalog', 'user');
 		await run({ home, user, catalog: (diag) => loadCatalog({ roots: catalogRoots({ dshHome: home }), diag }) });
 	} finally {
 		await rm(home, { recursive: true, force: true });
@@ -86,7 +86,7 @@ test('talent.yml and team.yml are validated with messages that name the field', 
 	assert.throws(() => parseTeam('lead: mem_x\nmembers:\n  - { talent: dev }'), /lead「mem_x」不在 members 的 id 里/);
 	assert.throws(() => parseTeam('procedures: { boss: x }\nmembers:\n  - { talent: dev }'), /procedures\.boss 不是职责/);
 	const team = parseTeam('members:\n  - { talent: dev-ops }\n  - { talent: dev-ops, id: mem_ops2, name: 二号 }');
-	assert.deepEqual([team.lead, team.members.map((m) => m.id), team.procedures.lead], ['mem_dev_ops', ['mem_dev_ops', 'mem_ops2'], 'ai-team-core']);
+	assert.deepEqual([team.lead, team.members.map((m) => m.id), team.procedures.lead], ['mem_dev_ops', ['mem_dev_ops', 'mem_ops2'], 'agent-team-core']);
 });
 
 test('user talents and teams override bundled ones by id; broken files are skipped with a .fail row', async () => {
@@ -128,7 +128,7 @@ test("a member gets its team's procedure for its duty and finds skills in its ta
 });
 
 async function withProject(run) {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-seed-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-seed-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_s', fsync: false });
 	try {
 		const service = new TeamService({ ledger });
@@ -143,8 +143,8 @@ async function withProject(run) {
 
 test('a new Project is seeded from the chosen team: members remember team, talent@version, duty and skills', async () => {
 	await withProject(async (service, root) => {
-		await put(root, 'ai-team/catalog/user/talents/dev/talent.yml', 'name: 阿码\nrole: 编程\nduty: executor\nversion: 1.2.0\nskills: [tdd]\npersonality: 先写测试\n');
-		await put(root, 'ai-team/catalog/user/teams/duo/team.yml', 'lead: mem_pm\nmembers:\n  - { talent: dev }\n  - { talent: pmo-lead, id: mem_pm, name: 阿策 }\n');
+		await put(root, 'agent-team/catalog/user/talents/dev/talent.yml', 'name: 阿码\nrole: 编程\nduty: executor\nversion: 1.2.0\nskills: [tdd]\npersonality: 先写测试\n');
+		await put(root, 'agent-team/catalog/user/teams/duo/team.yml', 'lead: mem_pm\nmembers:\n  - { talent: dev }\n  - { talent: pmo-lead, id: mem_pm, name: 阿策 }\n');
 		const preset = resolveTeam(loadCatalog({ roots: catalogRoots({ dshHome: root }) }), 'duo');
 		assert.deepEqual(await seedDefaultRoster(service, 'prj_s', { preset }), { seeded: true, members: ['mem_dev', 'mem_pm'], renamed: [] });
 		const dev = service.state.members.mem_dev;
@@ -163,7 +163,7 @@ test('an existing Project is left alone by a user team; only the bundled team ba
 	await withProject(async (service, root) => {
 		await service.dispatch({ type: 'member.add', actor: human, payload: { id: 'mem_lead', name: '墨渊', role: '主理人', kind: 'agent' } });
 		assert.deepEqual([service.state.members.mem_lead.team, service.state.members.mem_lead.talent], [null, null]);
-		await put(root, 'ai-team/catalog/user/teams/duo/team.yml', 'members:\n  - { talent: engineer }\n');
+		await put(root, 'agent-team/catalog/user/teams/duo/team.yml', 'members:\n  - { talent: engineer }\n');
 		const custom = resolveTeam(loadCatalog({ roots: catalogRoots({ dshHome: root }) }), 'duo');
 		assert.deepEqual(await seedDefaultRoster(service, 'prj_s', { preset: custom }), { seeded: false, members: [], renamed: [] });
 		const bundled = await seedDefaultRoster(service, 'prj_s');

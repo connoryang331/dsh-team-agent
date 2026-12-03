@@ -41,7 +41,7 @@ test('every bundled talent ships an Asian avatar preset; teams and the market ca
 });
 
 test('custom talents keep the chosen avatar; save-as-talent carries the member avatar', () => {
-	const root = mkdtempSync(join(tmpdir(), 'ai-team-avatar-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-avatar-'));
 	try {
 		const saved = writeTalent(root, 'my-artist', { name: '画眉', role: '插画', avatar: { gender: 'female', age: 'teen', race: 'white' } });
 		assert.deepEqual(saved.avatar, { gender: 'female', age: 'teen', race: 'white' });
@@ -67,7 +67,7 @@ test('the ledger remembers a member avatar from member-added and profile-updated
 test('service: member.add keeps the avatar, an avatar-only profile update is a change, a typo is INVALID_ARGUMENT', async (t) => {
 	const { openLedger } = await import('../lib/ledger/writer.js');
 	const { TeamService } = await import('../lib/host/service.js');
-	const dir = mkdtempSync(join(tmpdir(), 'ai-team-avatar-svc-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-avatar-svc-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	const service = new TeamService({ ledger: openLedger({ dir, projectId: 'prj_av' }) });
 	const human = { kind: 'human', memberId: 'h1' };
@@ -111,7 +111,7 @@ async function avatarRegistry(state) {
 	});
 	await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 	base = `http://127.0.0.1:${server.address().port}`;
-	return { base, hits, mirrors: catalogMirrors({ DSH_AI_TEAM_CATALOG_MIRROR: base }), close: () => new Promise((r) => server.close(r)) };
+	return { base, hits, mirrors: catalogMirrors({ DSH_AGENT_TEAM_CATALOG_MIRROR: base }), close: () => new Promise((r) => server.close(r)) };
 }
 
 test('options and validation follow the loaded library: new kinds and styles pass, typos still fail, no library means the v1 base set', (t) => {
@@ -141,7 +141,7 @@ test('options and validation follow the loaded library: new kinds and styles pas
 const plainGroups = (groups) => JSON.parse(JSON.stringify(groups));
 
 test('syncAvatarLib pulls the latest hash-avatar from npm at runtime, verifies the tarball, swaps versions and keeps the old one on failure', async (t) => {
-	const home = mkdtempSync(join(tmpdir(), 'ai-team-avatar-lib-'));
+	const home = mkdtempSync(join(tmpdir(), 'agent-team-avatar-lib-'));
 	const state = { latest: '1.0.0', versions: { '1.0.0': { 'package.json': '{}', 'src/hash-avatar.js': fakeLib('one') } } };
 	const registry = await avatarRegistry(state);
 	t.after(async () => { useAvatarLib(null); await registry.close(); rmSync(home, { recursive: true, force: true }); });
@@ -182,7 +182,7 @@ test('syncAvatarLib pulls the latest hash-avatar from npm at runtime, verifies t
 });
 
 test('startAvatarLib: first use waits for the download, later uses only re-check on the throttle, offline fails fast without hammering', async (t) => {
-	const home = mkdtempSync(join(tmpdir(), 'ai-team-avatar-rt-'));
+	const home = mkdtempSync(join(tmpdir(), 'agent-team-avatar-rt-'));
 	const state = { latest: '1.3.0', versions: { '1.3.0': { 'src/hash-avatar.js': fakeLib('rt') } }, down: true };
 	const registry = await avatarRegistry(state);
 	t.after(async () => { useAvatarLib(null); await registry.close(); rmSync(home, { recursive: true, force: true }); });
@@ -214,15 +214,15 @@ test('startAvatarLib: first use waits for the download, later uses only re-check
 	runtime.dispose();
 });
 
-test('GET /ai-team/api/avatar/meta and avatar.svg: the plugin fetches the library on first use and serves it; unreachable npm is a 503', async (t) => {
+test('GET /agent-team/api/avatar/meta and avatar.svg: the plugin fetches the library on first use and serves it; unreachable npm is a 503', async (t) => {
 	const { apply } = await import('../index.js');
 	const state = { latest: '1.3.0', versions: { '1.3.0': { 'src/hash-avatar.js': fakeLib('route') } } };
 	const registry = await avatarRegistry(state);
 	const routes = [];
-	const root = mkdtempSync(join(tmpdir(), 'ai-team-avatar-route-'));
-	const prev = { home: process.env.DSH_HOME, mirror: process.env.DSH_AI_TEAM_CATALOG_MIRROR };
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-avatar-route-'));
+	const prev = { home: process.env.DSH_HOME, mirror: process.env.DSH_AGENT_TEAM_CATALOG_MIRROR };
 	process.env.DSH_HOME = root;
-	process.env.DSH_AI_TEAM_CATALOG_MIRROR = registry.base;
+	process.env.DSH_AGENT_TEAM_CATALOG_MIRROR = registry.base;
 	useAvatarLib(null);
 	const ctx = {
 		effect(fn) { fn(); },
@@ -242,23 +242,23 @@ test('GET /ai-team/api/avatar/meta and avatar.svg: the plugin fetches the librar
 		useAvatarLib(null);
 		await new Promise((r) => server.close(r));
 		await registry.close();
-		for (const [key, value] of [['DSH_HOME', prev.home], ['DSH_AI_TEAM_CATALOG_MIRROR', prev.mirror]]) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+		for (const [key, value] of [['DSH_HOME', prev.home], ['DSH_AGENT_TEAM_CATALOG_MIRROR', prev.mirror]]) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
 		rmSync(root, { recursive: true, force: true });
 	});
 	const base = `http://127.0.0.1:${server.address().port}`;
-	const meta = await (await fetch(`${base}/ai-team/api/avatar/meta?wait=5000`)).json();
+	const meta = await (await fetch(`${base}/agent-team/api/avatar/meta?wait=5000`)).json();
 	assert.deepEqual([meta.package, meta.version, meta.contract, meta.ready], [AVATAR_PACKAGE, '1.3.0', 'v1', true]);
 	assert.ok(meta.options.races.includes('elf'));
 	assert.deepEqual(meta.options.arts, ['flat', 'pixel']);
-	const r = await fetch(`${base}/ai-team/api/avatar.svg?name=${encodeURIComponent('青岚')}&gender=female&age=youth&race=elf&art=pixel&size=80&v=1.3.0`);
+	const r = await fetch(`${base}/agent-team/api/avatar.svg?name=${encodeURIComponent('青岚')}&gender=female&age=youth&race=elf&art=pixel&size=80&v=1.3.0`);
 	assert.equal(r.status, 200);
 	assert.match(r.headers.get('content-type'), /^image\/svg\+xml/);
 	assert.match(r.headers.get('cache-control'), /immutable/);
 	assert.equal(await r.text(), renderAvatarSvg('青岚', { gender: 'female', age: 'youth', race: 'elf', art: 'pixel', size: 80 }));
 	useAvatarLib(null);
-	rmSync(join(root, 'ai-team', 'vendor'), { recursive: true, force: true });
+	rmSync(join(root, 'agent-team', 'vendor'), { recursive: true, force: true });
 	state.latest = '9.9.9';
-	const missing = await fetch(`${base}/ai-team/api/avatar.svg?name=x`);
+	const missing = await fetch(`${base}/agent-team/api/avatar.svg?name=x`);
 	assert.equal(missing.status, 503);
 });
 
@@ -266,10 +266,10 @@ test('client: the picker and image URLs follow the library meta (version in the 
 	const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 	const between = (tag) => source.slice(source.indexOf(`// <${tag}>`), source.indexOf(`// </${tag}>`));
 	const c = vm.runInNewContext(`${between('member-copy')}\n({ avatarUrl, setAvatarMeta, avatarLabel, avatarPickNext, AVATAR_META })`);
-	assert.equal(c.avatarUrl('墨渊', { gender: 'male', age: 'middle', race: 'elf' }, 24), '/ai-team/api/avatar.svg?name=%E5%A2%A8%E6%B8%8A&gender=male&age=middle&race=asian&size=48', 'before meta: only the base set, no version');
+	assert.equal(c.avatarUrl('墨渊', { gender: 'male', age: 'middle', race: 'elf' }, 24), '/agent-team/api/avatar.svg?name=%E5%A2%A8%E6%B8%8A&gender=male&age=middle&race=asian&size=48', 'before meta: only the base set, no version');
 	c.setAvatarMeta({ version: '1.3.0', options: { genders: ['male', 'female', 'neutral'], ages: ['youth', 'middle'], races: ['asian', 'elf'], groups: { human: ['asian'], fantasy: ['elf'] }, arts: ['flat', 'pixel'] } });
-	assert.equal(c.avatarUrl('墨渊', { gender: 'male', age: 'middle', race: 'elf', art: 'pixel' }, 24), '/ai-team/api/avatar.svg?name=%E5%A2%A8%E6%B8%8A&gender=male&age=middle&race=elf&art=pixel&size=48&v=1.3.0');
-	assert.equal(c.avatarUrl('墨渊', { gender: 'male', age: 'middle', race: 'elf', art: 'flat' }, 24), '/ai-team/api/avatar.svg?name=%E5%A2%A8%E6%B8%8A&gender=male&age=middle&race=elf&size=48&v=1.3.0');
+	assert.equal(c.avatarUrl('墨渊', { gender: 'male', age: 'middle', race: 'elf', art: 'pixel' }, 24), '/agent-team/api/avatar.svg?name=%E5%A2%A8%E6%B8%8A&gender=male&age=middle&race=elf&art=pixel&size=48&v=1.3.0');
+	assert.equal(c.avatarUrl('墨渊', { gender: 'male', age: 'middle', race: 'elf', art: 'flat' }, 24), '/agent-team/api/avatar.svg?name=%E5%A2%A8%E6%B8%8A&gender=male&age=middle&race=elf&size=48&v=1.3.0');
 	assert.deepEqual(JSON.parse(JSON.stringify(c.avatarPickNext({ gender: 'male', art: 'pixel' }, 'art', 'flat'))), { gender: 'male' });
 	const t = (key) => ({ avatar_elf: '精灵', avatar_art_pixel: '像素' })[key] ?? key;
 	assert.deepEqual([c.avatarLabel(t, 'elf'), c.avatarLabel(t, 'pixel', 'avatar_art_'), c.avatarLabel(t, 'capybara2')], ['精灵', '像素', 'capybara2']);

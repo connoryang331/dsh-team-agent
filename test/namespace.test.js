@@ -6,12 +6,12 @@ import { join } from 'node:path';
 import { dirBytes, migrateLegacyNamespace, resolveProfile, resolveProfileName } from '../lib/ledger/namespace.js';
 
 test('profile name is read from every shape the launchers use', () => {
-	assert.equal(resolveProfileName(['node', 'dsh', '--profile', 'ai-team'], {}), 'ai-team');
+	assert.equal(resolveProfileName(['node', 'dsh', '--profile', 'agent-team'], {}), 'agent-team');
 	assert.equal(resolveProfileName(['node', 'dsh', '--profile=web'], {}), 'web');
 	// 桌面启动器：profile 目录按位置参数传入
 	assert.equal(resolveProfileName(['node', 'app.asar/dsh', 'C:/Users/x/.dsh/profiles/desktop', 'runtime'], {}), 'desktop');
 	assert.equal(resolveProfileName(['node', 'app.asar\\dsh', 'C:\\Users\\x\\.dsh\\profiles\\desktop'], {}), 'desktop');
-	assert.equal(resolveProfileName(['node'], { DSH_PROFILE: 'ai-team' }), 'ai-team');
+	assert.equal(resolveProfileName(['node'], { DSH_PROFILE: 'agent-team' }), 'agent-team');
 	assert.equal(resolveProfileName(['node'], {}), 'default');
 });
 
@@ -27,7 +27,7 @@ function makeDir(root, name, files) {
 }
 
 test('a legacy namespace with more data is migrated and the old target is preserved', (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'aiteam-ns-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-ns-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const legacy = makeDir(root, 'default', { 'projects.json': '{"projects":[]}', 'projects/p1/ledger-000001.jsonl': 'x'.repeat(500) });
 	const target = makeDir(root, 'desktop', { 'projects.json': '{"projects":[]}' });
@@ -44,7 +44,7 @@ test('a legacy namespace with more data is migrated and the old target is preser
 });
 
 test('a target that already holds more data is kept as-is', (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'aiteam-ns2-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-ns2-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const legacy = makeDir(root, 'default', { 'projects.json': '{}' });
 	const target = makeDir(root, 'desktop', { 'projects.json': '{}', 'projects/p9/ledger-000001.jsonl': 'y'.repeat(900) });
@@ -53,7 +53,7 @@ test('a target that already holds more data is kept as-is', (t) => {
 });
 
 test('nothing happens when there is no legacy namespace at all', (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'aiteam-ns3-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-ns3-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	assert.equal(migrateLegacyNamespace({ fromDir: join(root, 'default'), toDir: join(root, 'desktop') }), 'none');
 });
@@ -63,14 +63,14 @@ function readdirPreserved(root) {
 }
 
 test('only a positional profile path may trigger the legacy migration', () => {
-	assert.deepEqual(resolveProfile(['node', 'x', '--profile', 'ai-team'], {}), { name: 'ai-team', source: 'flag' });
+	assert.deepEqual(resolveProfile(['node', 'x', '--profile', 'agent-team'], {}), { name: 'agent-team', source: 'flag' });
 	assert.deepEqual(resolveProfile(['node', 'C:/x/.dsh/profiles/desktop'], {}), { name: 'desktop', source: 'argv-path' });
 	assert.deepEqual(resolveProfile(['node'], { DSH_PROFILE: 'web' }), { name: 'web', source: 'env' });
 	assert.deepEqual(resolveProfile(['node'], {}), { name: 'default', source: 'default' });
 });
 
 test('a failed migration restores the target instead of leaving it renamed away', (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'aiteam-ns5-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-ns5-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const legacy = makeDir(root, 'default', { 'projects.json': '{"projects":[]}', 'projects/p1/l': 'z'.repeat(400) });
 	const target = makeDir(root, 'desktop', { 'projects.json': '{"projects":[]}', 'keep.txt': 'keep' });
@@ -91,8 +91,8 @@ test('a failed migration restores the target instead of leaving it renamed away'
 
 test('a launcher that only passes dsh-root still resolves the single installed profile', async (t) => {
 	// 实机事故：某些启动器只传 dsh-root，argv 里没有 profiles/<name>，于是账本写进
-	// `ai-team/default/`（那台机器的诊断目录就是 ai-team/default）。
-	const root = mkdtempSync(join(tmpdir(), 'aiteam-ns-single-'));
+	// `agent-team/default/`（那台机器的诊断目录就是 agent-team/default）。
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-ns-single-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	mkdirSync(join(root, 'profiles', 'desktop'), { recursive: true });
 	const env = { DSH_HOME: root };
@@ -104,10 +104,10 @@ test('a launcher that only passes dsh-root still resolves the single installed p
 
 	// 显式 argv / env 仍然优先于该兜底。
 	assert.deepEqual(resolveProfile(['dsh', join(root, 'profiles', 'web')], env), { name: 'web', source: 'argv-path' });
-	assert.deepEqual(resolveProfile(['dsh', root], { ...env, DSH_PROFILE: 'ai-team' }), { name: 'ai-team', source: 'env' });
+	assert.deepEqual(resolveProfile(['dsh', root], { ...env, DSH_PROFILE: 'agent-team' }), { name: 'agent-team', source: 'env' });
 
 	// 没有 profiles 目录（全新环境）时保持 default。
-	const empty = mkdtempSync(join(tmpdir(), 'aiteam-ns-empty-'));
+	const empty = mkdtempSync(join(tmpdir(), 'agent-team-ns-empty-'));
 	t.after(() => rmSync(empty, { recursive: true, force: true }));
 	assert.deepEqual(resolveProfile(['dsh'], { DSH_HOME: empty }), { name: 'default', source: 'default' });
 });

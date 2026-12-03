@@ -72,7 +72,7 @@ task's last result and the `cron.log` timestamp: a trigger that fires every
 night can still fail every night.
 
 With `backend=handoff` the engine stops with exit 3 whenever model calls need
-answers (`<project>/.skillopt-sleep-handoff/pending.json`). The AI team answers
+answers (`<project>/.skillopt-sleep-handoff/pending.json`). Agent Team answers
 them automatically: on each PMO tick, one fresh one-shot reviewer subagent per
 call writes `answers/<id>.md`, then the scheduled `run.ps1` is rerun to resume.
 The answering subagent runs outside the workspace and every tool call it makes
@@ -86,7 +86,7 @@ held-out gate. Exit 3 in the task result means "waiting for answers", not failur
 |---|---|---|
 | `project` | config or cwd | project directory to evolve |
 | `backend` | `mock` | `mock\|claude\|codex\|copilot\|cursor\|pi\|opencode\|handoff\|azure_openai` (mock = no model calls) |
-| `source` | config | transcript source: `claude\|codex\|copilot\|cursor\|pi\|opencode\|dsh\|auto` — `dsh` reads DeepSeek Harness sessions (AI-team members included) whose working directory is the project; schedule it with `project=<workspace>` |
+| `source` | config | transcript source: `claude\|codex\|copilot\|cursor\|pi\|opencode\|dsh\|auto` — `dsh` reads DeepSeek Harness sessions (Agent Team members included) whose working directory is the project; schedule it with `project=<workspace>` |
 | `model` | backend default | replay model override |
 | `maxTasks` | 40 | mined-task cap |
 | `preferences` | empty | house rules for the reflection prior (e.g. "always use async/await") |

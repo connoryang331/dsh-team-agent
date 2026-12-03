@@ -13,7 +13,7 @@
 ## 0.4.151 - 2026-12-02
 
 - 统一新建人才的技能导入入口。单个 Markdown、完整技能文件夹、ZIP 与 `.skill` 都从「导入技能」进入。
-- 文渊阁直接校验、安装并回读完整技能包，可安装到个人目录或成员实际工作区。项目导入以文渊阁工作目录为准。感谢 @godfay-g 提出技能包导入建议（#109）。
+- Agent Team直接校验、安装并回读完整技能包，可安装到个人目录或成员实际工作区。项目导入以Agent Team工作目录为准。感谢 @godfay-g 提出技能包导入建议（#109）。
 - 完整包在 DSH 扫描范围外暂存，准备就绪后一次发布。Windows 临时占用导致重命名失败时自动重试。
 
 ## 0.4.150 - 2026-12-02
@@ -23,7 +23,7 @@
 
 ## 0.4.149 - 2026-12-01
 
-- 文渊阁管理的 PMO 和成员会话在标题栏显示看板图标，点击直达该会话所属项目的看板。会话运行时图标有轻微脉冲，并遵循系统的减少动态效果设置。
+- Agent Team管理的 PMO 和成员会话在标题栏显示看板图标，点击直达该会话所属项目的看板。会话运行时图标有轻微脉冲，并遵循系统的减少动态效果设置。
 
 ## 0.4.148 - 2026-12-01
 
@@ -55,7 +55,7 @@
   - 真提升：训练集与留出集都 0→1，必须采纳为新最佳。
 - 断言里写明一个容易看错的地方：拒绝后引擎回滚再测，顶层 `candidate_score` 等于基线；候选的真实分（0 / 0.5）只在 `gate_trials` 里。
 - 变异实测：在临时副本里让闸门不看分数，三个场景的 `gate_action` 仍写 reject / accept_new_best，但 `accepted` 变成 true、试验里的候选被采纳。只看 `gate_action` 或只看最后结果都发现不了，这条回归能发现。
-- 文渊阁自己的成对评审（优化循环、异步任务、评审卡三处写 `results.tsv`）：以前评审输出解析不出、超时或缺票，与「三票都有效、评审认为没提升」都写 `revert`，看记录分不出是评审坏了还是改动没用。现在 status 列分三种：`keep`、`revert`（有效评分但没提升）、`inconclusive`（有效票不足，多半是评分解析失败）；note 在有无效票时附「unparsed 无效票数/总票数」，例如 `0-1 inconclusive · unparsed 2/3`；诊断事件 `skillopt.job.done` 带 `unparsed`。三处写记录共用 `judgeRecord` 一个函数。评审卡里解析不出的回帖以前直接跳过，现在按应投数量补成无效票计入。采纳判据不变：只有 `keep` 能放行。
+- Agent Team自己的成对评审（优化循环、异步任务、评审卡三处写 `results.tsv`）：以前评审输出解析不出、超时或缺票，与「三票都有效、评审认为没提升」都写 `revert`，看记录分不出是评审坏了还是改动没用。现在 status 列分三种：`keep`、`revert`（有效评分但没提升）、`inconclusive`（有效票不足，多半是评分解析失败）；note 在有无效票时附「unparsed 无效票数/总票数」，例如 `0-1 inconclusive · unparsed 2/3`；诊断事件 `skillopt.job.done` 带 `unparsed`。三处写记录共用 `judgeRecord` 一个函数。评审卡里解析不出的回帖以前直接跳过，现在按应投数量补成无效票计入。采纳判据不变：只有 `keep` 能放行。
 - 测试：全量 481。
 
 ## 0.4.143 - 2026-11-20
@@ -122,10 +122,10 @@
 
 **PMO 宿主会话里显示成员的收工汇报全文，带头像，不经模型**
 
-- 问题：il2c 的「【il2c】文渊阁·PMO」会话里只有一排「已完成，用时1秒」。成员收工时，宿主往这个会话发「子智能体已完成」通知，0.4.118 起插件在首步把这些回合拒掉（不让宿主模型自当第二个 PMO），通知连同成员写好的收工汇报一起丢了（11-17 以来 133 条）。
+- 问题：il2c 的「【il2c】Agent Team·PMO」会话里只有一排「已完成，用时1秒」。成员收工时，宿主往这个会话发「子智能体已完成」通知，0.4.118 起插件在首步把这些回合拒掉（不让宿主模型自当第二个 PMO），通知连同成员写好的收工汇报一起丢了（11-17 以来 133 条）。
 - 现在：新通知照常进入这一步，通知本身留在会话里；插件在官方 `llm/stream` 接缝上短路这一步的模型调用，回复就是收工汇报原文，全文不截取，markdown 表格原样渲染，不发模型请求。抬头是「头像 **成员名** 收工汇报（完成 / 失败 / 中止）」；同一回合有多条时用分隔线隔开；没留汇报的写「（未留下收工汇报）」。压缩摘要等辅助调用照常走模型。
-- 宿主重启后重放的同文通知（il2c：133 条里 31 条）对照会话里已有的通知去重，不再显示；一个回合里只有重放通知时照旧拒掉。Human 和成员发进宿主会话的话照旧转到文渊阁主对话，不进宿主模型的历史。
-- 头像：DSH 会话 markdown 只直接显示绝对 http(s) 图片，其它地址都当本地文件交给它自己的 `/api/file`。所以头像按「名字 + 参数 + 头像库版本」画成 SVG 存到 `~/.dsh/ai-team/avatars/`，markdown 引用这个文件的绝对路径；同参同图只写一次，宿主换端口、头像库换版本后旧消息里的图都还在。参数优先用成员自己设的，其次用来源人才的，最后用默认值，和文渊阁界面是同一张脸。头像库还没就绪时最多等 5 秒，取不到就只显示名字。
+- 宿主重启后重放的同文通知（il2c：133 条里 31 条）对照会话里已有的通知去重，不再显示；一个回合里只有重放通知时照旧拒掉。Human 和成员发进宿主会话的话照旧转到Agent Team主对话，不进宿主模型的历史。
+- 头像：DSH 会话 markdown 只直接显示绝对 http(s) 图片，其它地址都当本地文件交给它自己的 `/api/file`。所以头像按「名字 + 参数 + 头像库版本」画成 SVG 存到 `~/.dsh/agent-team/avatars/`，markdown 引用这个文件的绝对路径；同参同图只写一次，宿主换端口、头像库换版本后旧消息里的图都还在。参数优先用成员自己设的，其次用来源人才的，最后用默认值，和Agent Team界面是同一张脸。头像库还没就绪时最多等 5 秒，取不到就只显示名字。
 - 诊断日志：`host.turn.report`（呈现汇报：通知数、重放数）、`host.turn.blocked` 新增 `replays`、`host.report.member.fail`、`host.report.avatar.fail`。
 - 测试：`test/host-session-gate.test.js` 新增全文不截取且不调模型、重放去重、成员查询异步与失败、没留汇报、辅助调用不短路；`test/avatar.test.js` 新增 `avatarFile`。全量 443。实机：隔离宿主（桌面版运行时）里成员收工后，宿主回合以 `completed` 收口，回复流里没有 usage（没发模型请求），会话页表格正常渲染，头像图片经 `/api/file` 加载成功（`.ptc/rounds/r41-*`）。
 
@@ -133,9 +133,9 @@
 
 **头像库运行时从 npm 取最新版，不再随插件打包**
 
-- `@suifei/hash-avatar` 从插件依赖里去掉。插件运行时从 npm 取 latest：只走 registry 型镜像（npmmirror → npmjs），整包核对 registry 给的 sha512 integrity，取出 `src/hash-avatar.js` 先试画一张再换上；缓存在 `~/.dsh/ai-team/vendor/hash-avatar/<版本>/`，只留当前版本。下载与解包复用在线人才库同步的同一套实现。库更新了插件不用重发。
+- `@suifei/hash-avatar` 从插件依赖里去掉。插件运行时从 npm 取 latest：只走 registry 型镜像（npmmirror → npmjs），整包核对 registry 给的 sha512 integrity，取出 `src/hash-avatar.js` 先试画一张再换上；缓存在 `~/.dsh/agent-team/vendor/hash-avatar/<版本>/`，只留当前版本。下载与解包复用在线人才库同步的同一套实现。库更新了插件不用重发。
 - 什么时候查新版：启动只装本机缓存，不联网；界面第一次取头像时才查，之后每 6 小时最多查一次。首次使用会等库下载完（最多 15 秒）；离线又没有缓存时头像接口回 503，界面退回首字母，60 秒内不重试。
-- 可选值以当前加载的库为准：新增 `GET /ai-team/api/avatar/meta`（库版本、性别 / 年龄 / 种族 / 画风、种族分组）。挑选界面的种族改成按分组的下拉（人类、奇幻与神话、动物、科幻与奇物，没归组的进「其它」），新增画风下拉；1.3.0 的 88 个种族、10 种画风都配了中文名，库以后新增的取值先显示原 id。校验（talent.yml、成员资料）同样按库的取值，写错仍拒绝；头像参数可带可选的 `art`。
+- 可选值以当前加载的库为准：新增 `GET /agent-team/api/avatar/meta`（库版本、性别 / 年龄 / 种族 / 画风、种族分组）。挑选界面的种族改成按分组的下拉（人类、奇幻与神话、动物、科幻与奇物，没归组的进「其它」），新增画风下拉；1.3.0 的 88 个种族、10 种画风都配了中文名，库以后新增的取值先显示原 id。校验（talent.yml、成员资料）同样按库的取值，写错仍拒绝；头像参数可带可选的 `art`。
 - 图片地址带库版本（`v=`），同版本可长缓存，换版本自动刷新；显示不到 64px 时去掉外圈指纹和动效。
 - 诊断日志：`avatar.lib.load` / `avatar.lib.missing` / `avatar.lib.update` / `avatar.lib.current` / `avatar.lib.sync.fail`。
 - README：加 Star 徽章、欢迎 Star 与「参与贡献」一节。
@@ -145,7 +145,7 @@
 
 **头像：人才市场、团队、成员卡片都有头像（@suifei/hash-avatar，本机生成）**
 
-- 头像由插件依赖 [`@suifei/hash-avatar`](https://www.npmjs.com/package/@suifei/hash-avatar)（契约 v1）在本机按名字画，经 `GET /ai-team/api/avatar.svg` 出 SVG，不连外网；与 [avatar.onrpc.com](https://avatar.onrpc.com/) 同参同图（实测逐字节一致）。参数是性别 / 年龄 / 人种。人才和按原名招来的成员是同一张脸；改名换脸，参数不变。显示不到 64px 时去掉外圈指纹。图片加载失败时退回首字母。
+- 头像由插件依赖 [`@suifei/hash-avatar`](https://www.npmjs.com/package/@suifei/hash-avatar)（契约 v1）在本机按名字画，经 `GET /agent-team/api/avatar.svg` 出 SVG，不连外网；与 [avatar.onrpc.com](https://avatar.onrpc.com/) 同参同图（实测逐字节一致）。参数是性别 / 年龄 / 人种。人才和按原名招来的成员是同一张脸；改名换脸，参数不变。显示不到 64px 时去掉外圈指纹。图片加载失败时退回首字母。
 - **44 位内置人才都预置了头像参数**，默认亚洲人；负责人多为中年，执行、验收多为青年，性别按名字分配。`talent.yml` 新增可选字段 `avatar: { gender, age, race }`，取值 `male|female|neutral`、`baby|teen|youth|middle|old`、`asian|white|black|brown|auto`；写错的人才文件按 `catalog.load.fail` 跳过。内置人才版本各升一个小版本，盖过在线库 1.0.0 的旧副本。
 - **出现头像的地方**：人才市场卡片、新建项目的团队成员卡片、组队的人才列表与已选成员、左栏成员、消息、人员池卡片、批量配置模型、成员资料标题。
 - **自定义可选**：添加成员 · 自定义、新建人才、成员资料 · 资料页有头像挑选（性别 / 年龄 / 人种，左边实时预览）。招聘时带上人才的头像，复制成员带上原成员的，存为人才带上成员的。
@@ -190,9 +190,9 @@
 
 **在线人才库走 npmmirror 整包；内容型弹窗放大到 90%，补单色图标**
 
-- 实机发现：npmmirror 的按文件接口只对白名单包开放（`cnpm/unpkg-white-list`），`@suifei/dsh-ai-team-catalog` 的 `/files/index.json` 返回 403，
+- 实机发现：npmmirror 的按文件接口只对白名单包开放（`cnpm/unpkg-white-list`），`@connoryang331/agent-team-catalog` 的 `/files/index.json` 返回 403，
   0.4.130 的「同步在线库」实际每次都退到 jsDelivr（本机 `current.json` 记的是 `mirror: jsdelivr`，单次约 20 秒）。
-- **registry 型镜像改为下整包**：npmmirror、npmjs 与私有源（`DSH_AI_TEAM_CATALOG_MIRROR`）按 `<源>/<包>/<版本>` 取 `dist.tarball` 与 `dist.integrity`，
+- **registry 型镜像改为下整包**：npmmirror、npmjs 与私有源（`DSH_AGENT_TEAM_CATALOG_MIRROR`）按 `<源>/<包>/<版本>` 取 `dist.tarball` 与 `dist.integrity`，
   下载 tgz 后先核对 sha512 integrity，再在内存里解 tar（ustar + pax 长路径），之后照旧逐文件核对 `index.json` 的大小与 sha256。不需要白名单。
   jsDelivr 仍按文件取，作为第二个镜像；npmjs 官方源作为第三个。镜像顺序：npmmirror → jsDelivr → npmjs。
   真实镜像实测（`r51`）：npmmirror 0.6 秒、jsDelivr 21 秒、npmjs 1.7 秒，均同步 91 个文件。
@@ -205,12 +205,12 @@
 **人才市场（第 3 步）：官方在线人才库同步**
 
 - 此前人才与团队只能随插件发版更新：改一位人才的性格或技能，要等用户升级插件才看得到。
-- **在线人才库**：独立 npm 包 `@suifei/dsh-ai-team-catalog`，内容与内置同格式（`talents/` + `teams/`），包根多一份 `index.json`（格式号、版本、最低插件版本、每个文件的路径 / 字节数 / sha256）。
+- **在线人才库**：独立 npm 包 `@connoryang331/agent-team-catalog`，内容与内置同格式（`talents/` + `teams/`），包根多一份 `index.json`（格式号、版本、最低插件版本、每个文件的路径 / 字节数 / sha256）。
   打包脚本 `bin/build-catalog.mjs <输出目录> --version x.y.z`：按插件解析器把每个人才与团队读一遍（写坏不打包），只拷白名单文件。
 - **同步**：人才市场顶部显示本机在线库版本，「同步在线库」按镜像顺序（npmmirror → jsDelivr）取最新版本；已是最新只问一次版本号。
-  新版本逐文件下载并核对大小与 sha256，全部落进临时目录后整体改名为 `~/.dsh/ai-team/catalog/official/<版本>/` 再写 `current.json`；
+  新版本逐文件下载并核对大小与 sha256，全部落进临时目录后整体改名为 `~/.dsh/agent-team/catalog/official/<版本>/` 再写 `current.json`；
   任何一步失败（文件被篡改、路径越界、格式号不认识、要求更新的插件、镜像全挂）都丢掉临时目录，旧版本原样保留。只留当前版本。
-  「退回内置」删掉本机在线库。`DSH_AI_TEAM_CATALOG_MIRROR` 可指向 npmmirror / cnpmcore 同形的私有源（内网、E2E）。
+  「退回内置」删掉本机在线库。`DSH_AGENT_TEAM_CATALOG_MIRROR` 可指向 npmmirror / cnpmcore 同形的私有源（内网、E2E）。
 - **优先级**：自建 > 在线 > 内置；插件升级后某位内置人才版本比本机在线库的更高时用内置版。在线人才卡片标「在线」，只读（删、装技能回 409），可「复制为可编辑」；
   遮盖在线人才的副本同样标「已改」（`forked` 改为按「用户根遮盖了下层同 id 条目」判定，去掉 `bundledHasTalent`）。在线库同步下来的 `default` 团队与内置的一样参与老项目补岗。
 - 接口：`GET /api/catalog`、`POST /api/catalog/sync`（上游失败 502 `E_UPSTREAM`，附现有状态）、`POST /api/catalog/clear`；诊断行 `catalog.sync` / `catalog.sync.fail` / `catalog.clear`。不回本机路径。
@@ -238,7 +238,7 @@
 **主理人只调度交付，不看产出**
 
 - 用户定的规则：主理人把工作产出只交给对应角色，不查看、不核对其他子智能体的成果内容；只问负责人做全了没有——没做全催继续，做全了交给下一个负责人。
-- **岗位规程**：`teams/default/skills/ai-team-core` 从「审查与导航（自己翻 diff、跑测试、挑问题）」改成「交付调度」：以卡的状态判断做全没有（没交 = 没做全；已提交 = 归验收人；已验收 = 做全了），
+- **岗位规程**：`teams/default/skills/agent-team-core` 从「审查与导航（自己翻 diff、跑测试、挑问题）」改成「交付调度」：以卡的状态判断做全没有（没交 = 没做全；已提交 = 归验收人；已验收 = 做全了），
   只 @负责人催进度或 @下一位接手；不打开、不评价产出，内容对不对整体归验收人。9 个团队共用这一份。9 位主理人才的性格里「盯内容」的半句同步改掉（版本升到 1.1.0）。
 - **系统兜住，不只靠提示词**：
   - 主理人（项目 owner 或 `duty: lead`）不再进验收候选：提交后的验收唤醒、待验收巡检提醒都不会落到主理人头上；
@@ -290,7 +290,7 @@
   按需装技能，存成可复用的人才，再招进项目——内置没有的角色也能自己攒出来；
 - **catalog.js 增加「写」的唯一一份实现**（此前只读）：`writeTalent` / `deleteTalent` / `installSkill` /
   `readSkillText` / `listInstallableSkills` / `talentIdFrom` / `userCatalogDir`。校验复用 `parseTalent`
-  （先 `stringify` 再 `parse`，验不过就抛、绝不落盘），**只往用户根 `~/.dsh/ai-team/catalog/user/` 写，内置永不触碰**；
+  （先 `stringify` 再 `parse`，验不过就抛、绝不落盘），**只往用户根 `~/.dsh/agent-team/catalog/user/` 写，内置永不触碰**；
 - **技能装进人才自己的文件夹** `talents/<id>/skills/<技能>/SKILL.md`——自包含、可打包、可分享（也是第 3 步在线库的最小单元）。
   来源三选：从现成人才 fork、自写一份、导入 `.md` 文件；
 - **新接口**：`POST /api/talents` 建/覆盖自定义人才（中文名自动生成兜底 id），`POST /api/talents/delete`，
@@ -312,8 +312,8 @@
 - **团队** `teams/<团队>/team.yml` 只引用人才（可覆盖名字、岗位、性格，追加技能），团队的三份岗位规程放在
   `teams/<团队>/skills/`，`procedures` 可替换，没带的退回内置；内置默认团队搬到 `teams/default/`，名单与规程原文不变；
 - **添加成员**弹窗第一页是人才市场：分类、搜索、卡片，「招聘」按人才预填表单（名字占用时加序号），改完再创建；「自定义」页是原表单；
-- 用户自建放 `~/.dsh/ai-team/catalog/user/{talents,teams}/`，同名覆盖内置；插件设置 `teamPreset` 选新项目的团队；
-  新接口 `GET /ai-team/api/talents`；
+- 用户自建放 `~/.dsh/agent-team/catalog/user/{talents,teams}/`，同名覆盖内置；插件设置 `teamPreset` 选新项目的团队；
+  新接口 `GET /agent-team/api/talents`；
 - 成员在账本里记下 `team`、`talent`、`talentVersion`、`duty`；激活时岗位规程取所属团队的，技能先在人才目录里找；
   老成员没有记录，按默认团队与岗位文字推断，行为不变；用户团队只用于新项目；
 - 写坏的文件跳过并记 `catalog.load.fail` / `catalog.team.fail`；新依赖 `yaml`（~2.9.1，无传递依赖）；
@@ -329,7 +329,7 @@
 
 **被 @ 的成员可以在主对话直接回一条**
 
-- il2c 11-17 21:44 实机：Human 在「文渊阁·PMO」里「@tony老师 hi」，tony 老师被直接叫醒、也看到了图，
+- il2c 11-17 21:44 实机：Human 在「Agent Team·PMO」里「@tony老师 hi」，tony 老师被直接叫醒、也看到了图，
   可唤醒提示让他「用 team action=say 在主对话回复」，而 `say` 只许负责人用，被 `E_UNAUTHORIZED` 拒，只能请墨渊代发；
 - 规则改为：Human 每 @ 一次，被 @ 的成员可在主对话回一条（`unansweredMention`），回完发言权收回；
   其余时候仍只有负责人在主对话说话；team 工具说明与点名唤醒提示同步改写；
@@ -340,7 +340,7 @@
 
 **DSH 标准会话里的 @ 也能点名成员**
 
-- il2c 11-17 20:53 实机：在「【il2c】文渊阁·PMO」里用 DSH 输入框 @ 了 tony 老师，DSH 插入的是会话链接
+- il2c 11-17 20:53 实机：在「【il2c】Agent Team·PMO」里用 DSH 输入框 @ 了 tony 老师，DSH 插入的是会话链接
   `@[tony老师](dsh-session:…)`，0.4.121 只认「@名字」，账本没有 mentions，tony 老师没被直接叫醒（靠墨渊建卡转达）；
   主对话里还露出一长串链接编码；
 - `findMentions` 也认 DSH 会话链接：先按链接里的会话 id 对上成员，对不上再按链接里的名字；与普通 @ 混用按出现顺序；
@@ -350,25 +350,25 @@
 
 ## 0.4.121 - 2026-11-17
 
-**主对话支持图片、文件与 @成员；文渊阁对话框与 DSH 标准会话同一套**（#65）
+**主对话支持图片、文件与 @成员；Agent Team对话框与 DSH 标准会话同一套**（#65）
 
-- #65：文渊阁对话框不能贴图、拖文件，@ 也点不到具体成员；DSH 标准会话（「文渊阁·PMO」）输入框能贴图，
+- #65：Agent Team对话框不能贴图、拖文件，@ 也点不到具体成员；DSH 标准会话（「Agent Team·PMO」）输入框能贴图，
   但 0.4.119 转发时只取文字，图片和文件丢了；
 - 一份实现 `lib/domain/rich-message.js`：附件只收 DSH 附件存储的持久引用（与官方 ImageBlock / FileBlock 同形），
   @成员按花名册长名优先识别；
 - 账本：`stream.post` 可带 `attachments`，只有附件没有文字也能发；Human 消息记下 `mentions`；
 - 唤醒：Human 的话照常交给项目负责人，被 @ 的成员另行唤醒（`human_mention`）；两边都把图片/文件块带进成员会话；
 - DSH 标准会话：Human 在宿主会话里贴的图片、文件随文字一起转进主对话；
-- 文渊阁对话框：粘贴、拖入或点回形针添加图片/文件，选中即上传进 DSH 附件存储（`POST /ai-team/api/attachments`，
+- Agent Team对话框：粘贴、拖入或点回形针添加图片/文件，选中即上传进 DSH 附件存储（`POST /agent-team/api/attachments`，
   图片走宿主的格式与尺寸校验，文件原样保存）；输入 @ 弹出成员列表（方向键选择，Enter/Tab 插入）；
-  主对话里显示缩略图（点开看原图）与可下载的文件条（`GET /ai-team/api/attachments/content`，只按账本里记下的引用读）；
+  主对话里显示缩略图（点开看原图）与可下载的文件条（`GET /agent-team/api/attachments/content`，只按账本里记下的引用读）；
 - 测试：`test/rich-message.test.js`、`test/client-composer-rich.test.js`，`test/host-session-gate.test.js` 补附件转发。
 
 ## 0.4.120 - 2026-11-17
 
 **输入框随内容长高、可拖大；成员可一键复制**（#65 的前两项）
 
-- #65：文渊阁主对话与任务回复的输入框只显示一两行，长文看不全也拉不大；想要两个「玄策」一起写代码只能手工重填一遍；
+- #65：Agent Team主对话与任务回复的输入框只显示一两行，长文看不全也拉不大；想要两个「玄策」一起写代码只能手工重填一遍；
 - 输入框：随内容自动长高，封顶为窗口高度的 45%（至少 160px），超出才出滚动条；可拖动右下角调高，
   拖出来的高度记为下限，发送清空后仍保持（`fitTextarea` / `rememberTextareaDrag`，主对话与任务回复共用）；
 - 复制成员：成员资料里新增「复制成员」，按原成员预填新增表单——名字取「原名去尾部数字 + 最小未占用序号」（玄策 → 玄策2），
@@ -377,13 +377,13 @@
 
 ## 0.4.119 - 2026-11-17
 
-**在「文渊阁·PMO」会话里说话等于在文渊阁主对话里说话；宿主模型不再自己跑**
+**在「Agent Team·PMO」会话里说话等于在Agent Team主对话里说话；宿主模型不再自己跑**
 
-- il2c 11-17 16:33：Human 在桌面版的「【il2c】文渊阁·PMO」会话里发「继续」。插件只认文渊阁主对话，账本没有 Human 消息，
+- il2c 11-17 16:33：Human 在桌面版的「【il2c】Agent Team·PMO」会话里发「继续」。插件只认Agent Team主对话，账本没有 Human 消息，
   自主预算（满 3 批）的暂停不解除、墨渊不被叫醒；宿主模型自己代办，send_message 与 team 都办不成，还让 Human「去点一下墨渊的席位」；
 - 宿主会话的闸（0.4.118 的 `host-notice-gate` 扩为 `lib/runtime/host-session-gate.js`）：宿主会话每个回合的首步一律拒绝，
   回合以 `blocked` 收口、不发模型请求；被拒前先把话转走：
-  - Human 的文字以 Human 身份发进该项目主对话（与在文渊阁里发言同一条路径：解除暂停、转给项目负责人）；转发失败时放行，让宿主模型接住；
+  - Human 的文字以 Human 身份发进该项目主对话（与在Agent Team里发言同一条路径：解除暂停、转给项目负责人）；转发失败时放行，让宿主模型接住；
   - 成员用 send_message 发给宿主的话（r38 E2E 实见：成员把宿主当主理人汇报），以该成员身份发进主对话；
   - 成员完成通知照旧丢弃；
   - 诊断行合为 `host.turn.blocked`（含 Human / 成员 / 通知条数与消息来源种类），失败行 `host.human.forward.fail` / `host.member.forward.fail`；
@@ -500,7 +500,7 @@
 - 宿主没有可编程的只读预设（默认只有 `workspace-write`+ask 与 `danger-full-access`），在工具层拦：新增
   `registerOneShotToolGuard`（`tools.guard`），`skillopt-*` 一次性子代理（作答、判官、生成）的任何工具调用一律
   拒绝，理由回给模型「只凭题面文字回答」；拦截行 `skillopt.oneshot.tool.blocked` 在发布默认 `errors` 级别可见；
-- 作答子代理的工作目录改为工作区之外的空目录（系统临时目录下 `dsh-ai-team-skillopt-answer`），项目 AGENTS.md
+- 作答子代理的工作目录改为工作区之外的空目录（系统临时目录下 `agent-team-skillopt-answer`），项目 AGENTS.md
   与仓库不进作答上下文；
 - 测试：`test/stop-guard.test.js` 新增 1 例；
 
@@ -580,12 +580,12 @@
 **夜间 SkillOpt 环能从 DSH 会话里学习**
 
 - **新增 `dsh` 会话来源**：引擎此前只认 claude/codex/copilot/cursor/pi/opencode，DeepSeek Harness 的会话
-  （含文渊阁成员）一条也读不到——il2c 里 agent 写进 `~/.skillopt-sleep/config.json` 的
+  （含Agent Team成员）一条也读不到——il2c 里 agent 写进 `~/.skillopt-sleep/config.json` 的
   `transcript_source: "dsh_team"` 让引擎每晚报 `Unknown transcript source`，删掉后又只扫到 0 个会话。
   `harvest_dsh.py` 读 `<DSH_HOME>/sessions/*/*/session.v4.jsonl.zstd`：按会话头的 `cwd` 匹配项目（只解码
-  首行即可排除别的项目）。`user/message` 按 `source.kind` 取意图：`user`（人）、`agent-message`（文渊阁的
-  任务唤醒以 relay 投递，il2c 成员会话 37 条 relay 对 1 条 user）、`ai-team`（插件纠偏，同时记为负反馈
-  `neg:ai-team-correction`）；`time-context` / `runtime-context` / `skill-catalog` / `subagent-settled` 等宿主
+  首行即可排除别的项目）。`user/message` 按 `source.kind` 取意图：`user`（人）、`agent-message`（Agent Team的
+  任务唤醒以 relay 投递，il2c 成员会话 37 条 relay 对 1 条 user）、`agent-team`（插件纠偏，同时记为负反馈
+  `neg:agent-team-correction`）；`time-context` / `runtime-context` / `skill-catalog` / `subagent-settled` 等宿主
   记账不算意图。激活提示词开头的成员身份段（「你是 X（角色）。你的个性与工作方式：…」）剥掉再挖——未剥时
   il2c 16 个任务里 6 个是个性描述。助手只收 `text`（`reasoning` 不进摘要），工具只记名字不抄参数；上次
   采集之后未写过的日志不解码；正在写的会话末尾半帧安全跳过（逐帧解码，整流解码会连带丢掉同块已解出的帧）。
@@ -601,7 +601,7 @@
 
 ## 0.4.102 - 2026-11-16
 
-**DSH Desktop 侧边栏缺「文渊阁」入口（#26）**
+**DSH Desktop 侧边栏缺「Agent Team」入口（#26）**
 
 - `package.json` 的 `exports` 补上 `"./package.json"`。DSH Desktop 宿主没有 `loader.internal` 时，
   `dsh-client-modules` 的 `locatePkgJson` 走 CJS 回退 `createRequire(baseUrl).resolve('<pkg>/package.json')`；
@@ -610,7 +610,7 @@
 - 测试：`test/manifest-locate.test.js` 用同一回退调用解析 manifest 与 `./client`（修复前 `ERR_PACKAGE_PATH_NOT_EXPORTED`）。
   `node --test` 345 pass / 1 skip。
 - E2E（独立 `DSH_HOME`，dsh CLI 新建 profile 装包）：rc.1 / rc.2 / rc.3 上照搬回退分支判定，0.4.99 全部 `dropped`、
-  0.4.100 全部 `kept`；三个宿主带会话 cookie 启动，health 回读 0.4.100，页面清单含 `dsh-ai-team/client.js`，无 client-modules 报错。
+  0.4.100 全部 `kept`；三个宿主带会话 cookie 启动，health 回读 0.4.100，页面清单含 `agent-team/client.js`，无 client-modules 报错。
 
 ## 0.4.101 - 2026-11-16
 
@@ -618,7 +618,7 @@
 
 - **不把行动挂在钟点上**：il2c 实机 PMO 回复「评审官并已立约今夜 03:17 自然相裁决点……明早盯一眼结果」，
   把一件当场就能跑的事推迟 16 小时。新增 `lib/runtime/deferral-guard.js`：
-  - 纪律段 `ai-team:team-discipline` 经 `systemPrompt.section` 注入每个团队会话（PMO 宿主、成员、由它们派生
+  - 纪律段 `agent-team:team-discipline` 经 `systemPrompt.section` 注入每个团队会话（PMO 宿主、成员、由它们派生
     的子智能体；按父会话识别，覆盖成员激活首回合）：立即行动、等待要有边界、不提前收兵、先核实再宣称、平实中文；
   - `agent/turn-stopping` 上识别「今夜/明早/等到 22:00/03:17 自然相」类推迟，`agent.steer` 递一条纠偏让同一回合
     继续（每回合最多一次，留「真实时钟依赖」出口；已停止的项目不推）；诊断 `team.deferral.steered`；
@@ -642,7 +642,7 @@
 - **插件路由过 Connection 信任栅栏**：webServer 承载层不做认证与 Host/Origin 校验（官方文档：「载体不拥有认证或
   Origin 策略」），宿主自带插件（open-in-app、inspector）都在路由入口调用 `ctx.connection.requestRejection(req)`，
   本插件漏了——未认证、来源不可信的请求能读看板、以 Human 身份执行命令。实测 rc.3 上的 0.4.98：跨站 `text/plain`
-  POST 返回 200，账本 9 → 10 事件。现在所有 `/ai-team` 路由（含 SSE）先过栅栏，被拒按 401/403 返回、不进处理器；
+  POST 返回 200，账本 9 → 10 事件。现在所有 `/agent-team` 路由（含 SSE）先过栅栏，被拒按 401/403 返回、不进处理器；
   栅栏服务缺失则 503，不静默放行。`inject` 声明 `connection`；诊断 `http.rejected.fail`；
 - **boot 落定前卸载不再残留账本锁**：teardown 只按 `booted` 关账本，而 `booted` 要等 boot 落定才赋值——在途 boot
   打开的账本没人关，落定后还会照常对账、激活成员、起 PMO tick。同进程下一次组合读到 pid=本进程的锁，永久
@@ -650,7 +650,7 @@
   落定时若已卸载，关掉它打开的账本、不再接线（诊断 `boot.after-dispose`）；探针期间卸载同样止步；
 - 测试：`node --test` **343 通过 / 1 跳过**；新增 `test/host-boundary.test.js`（2 例，去掉修复即失败：栅栏例 401/403
   均不进账本、缺栅栏 503；卸载例 3/3 复现 `E_LOCKED`）；
-- E2E（dsh CLI 建独立 profile `aiteam-boundary`，隔离 DSH_HOME，装 `npm pack` 出的包）：
+- E2E（dsh CLI 建独立 profile `agent-team-boundary`，隔离 DSH_HOME，装 `npm pack` 出的包）：
   - rc.1：无凭据 401、冒充 Host 403、跨站 POST 403 且账本 9 → 9、带会话 cookie 的命令 200；
   - rc.3：无凭据 401、冒充 Host 403、跨站 POST 403（rc.3 宿主在该环境不打印 token 地址，带凭据路径未测）；
   - 卸载竞态未能实机触发：这两个宿主不监听 profile 配置文件，运行时开关只有 agent 的 `plugin_manager`，
@@ -819,7 +819,7 @@ r09 一轮 46 次，失败计数全部来自这里。回帖本身没有错，只
 - 每项目一个 PMO 会话（`index.js` `ensureParent(projectRuntime)`、`lib/runtime/host-agent.js`）：
   按项目工作区创建/恢复，**不再借用 Human 根会话**；恢复时核对 cwd（活会话与冷会话都核），不一致即
   另建；建好后 `bindHostSession` 写回本项目账本、`attachSession` 归入工作区、标题
-  「【项目名】文渊阁·PMO」。无工作区直接 `E_WORKSPACE_REQUIRED`；
+  「【项目名】Agent Team·PMO」。无工作区直接 `E_WORKSPACE_REQUIRED`；
 - 谱系迁移（`lib/ledger/fold.js`，`FOLD_STATE_VERSION` 4→5）：`team/host-bound` 换 PMO 会话时，把
   已有会话的成员标为 `routeStale`，下次唤醒在新 PMO 子树下重建（否则 `sendMessage` 被
   UNAUTHORIZED 拒）；
@@ -1031,7 +1031,7 @@ descriptor 不可续 / 血缘校验失败）挂在 `cause` 上丢掉了，等于
 
 **修：重建出来的会话仍落在插件数据目录（host 会话 cwd 是 11-09 的旧值）**
 
-解压真机会话日志后发现：最近 3 小时 34 个新会话里 **30 个 `cwd = C:\Users\SuiFei\.dsh\ai-team\default`**（插件数据目录），且它们都是同一条 host 会话的子会话——那条 host 建于 **2026-11-09**，记录的 cwd 就是旧数据目录。0.4.43 修的是「新建 host 时用项目工作区」，但**持久化的 host 每次 boot 都是 resume，cwd 沿用旧值**，于是成员子会话全部继承它；这正是 `workspace.attach.fail` 每天上百次的来源。
+解压真机会话日志后发现：最近 3 小时 34 个新会话里 **30 个 `cwd = C:\Users\SuiFei\.dsh\agent-team\default`**（插件数据目录），且它们都是同一条 host 会话的子会话——那条 host 建于 **2026-11-09**，记录的 cwd 就是旧数据目录。0.4.43 修的是「新建 host 时用项目工作区」，但**持久化的 host 每次 boot 都是 resume，cwd 沿用旧值**，于是成员子会话全部继承它；这正是 `workspace.attach.fail` 每天上百次的来源。
 
 - `ensureHostAgent`：resume 之后核对 `session.header.cwd` 与期望的项目工作区；不一致就 **dispose 旧句柄并新建 host**（路径比较忽略大小写与末尾分隔符）。
 - 失败行 `host.resume.cwd-mismatch.fail` 进诊断（带 `expectedCwd` / `actualCwd`），下次 boot 可直接确认是否再次发生。
@@ -1084,7 +1084,7 @@ descriptor 不可续 / 血缘校验失败）挂在 `cause` 上丢掉了，等于
 
 0.4.60 真机日志里混进了测试的痕迹（`E:/definitely-not-existing-dir-xyz`、`memberId: a1`、`boot.refused`）：`defaultDiagDir()` 用的是 `homedir()`，而插件数据目录用的是 `dshHome()`（尊重 `DSH_HOME`）。于是任何把 `DSH_HOME` 指到临时目录的隔离实例（测试、临时 profile）都会把诊断行写进**生产日志**。
 
-- `defaultDiagDir()` 改为 `join(dshHome(), 'ai-team')`：未设置 `DSH_HOME` 时行为不变（仍是 `~/.dsh/ai-team`），设置后与数据目录同源；空白值按未设置处理。
+- `defaultDiagDir()` 改为 `join(dshHome(), 'agent-team')`：未设置 `DSH_HOME` 时行为不变（仍是 `~/.dsh/agent-team`），设置后与数据目录同源；空白值按未设置处理。
 - `flush on a closed handle` 降级为 `session.flush.skipped`（不属于错误事件）：`turn/end` 之后句柄已关闭，flush 失败属正常，记成 `.fail` 会让发布默认级别的日志看起来一直在出错。真正的 flush 失败仍记 `session.flush.fail`。
 - 测试：`node --test` **261 通过 / 1 跳过**（新增 `diaglog` 2 例：`DSH_HOME` 跟随与空白值、`session.flush.skipped` 不在错误白名单）。
 
@@ -1128,7 +1128,7 @@ descriptor 不可续 / 血缘校验失败）挂在 `cause` 上丢掉了，等于
 
 **修 0.4.56 真机暴露的默认目录建议错误：整个 `~/.dsh` 都排除**
 
-重启后实测 `bootstrap.defaultWorkspace` 返回 `C:\Users\SuiFei\.dsh\profiles\desktop`——桌面启动器的宿主进程 cwd 就是 profile 目录，它不等于插件数据目录（`…\.dsh\ai-team\desktop`），于是通过了 0.4.50 的排除规则，被当成「建议工作目录」。把 profile 目录当项目工作区显然是错的。
+重启后实测 `bootstrap.defaultWorkspace` 返回 `C:\Users\SuiFei\.dsh\profiles\desktop`——桌面启动器的宿主进程 cwd 就是 profile 目录，它不等于插件数据目录（`…\.dsh\agent-team\desktop`），于是通过了 0.4.50 的排除规则，被当成「建议工作目录」。把 profile 目录当项目工作区显然是错的。
 
 - `resolveDefaultWorkspace` 新增 `excludeRoots`；`boot` 传入 `[dshHome()]`，整棵 `~/.dsh` 都不再作为建议目录。
 - 实测（本机真实路径）：`cwd=…\.dsh\profiles\desktop` → 建议退到 `C:\Users\SuiFei`；不传 `excludeRoots` 时仍返回 profile 目录（对照）。
@@ -1144,7 +1144,7 @@ descriptor 不可续 / 血缘校验失败）挂在 `cause` 上丢掉了，等于
 npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 ```
 
-也就是说 `+ @suifei/dsh-ai-team@0.4.55` 这行只表示「已进入暂存队列」，**并不等于已上架**；registry 的 `latest` 一直是 0.4.54，版本端点 404。以后发布必须用**版本端点**（`/@scope%2Fname/<version>`）核实，而不是看 `+` 那一行。
+也就是说 `+ @connoryang331/agent-team@0.4.55` 这行只表示「已进入暂存队列」，**并不等于已上架**；registry 的 `latest` 一直是 0.4.54，版本端点 404。以后发布必须用**版本端点**（`/@scope%2Fname/<version>`）核实，而不是看 `+` 那一行。
 
 - 内容与 0.4.55 完全相同（仅版本号），没有代码改动。
 - 另外本轮用**已安装产物**在真实账本副本上做了干跑验证：`version=0.4.56`、两个项目都能打开（23 / 54 个任务）、`project.repair` 报 `1..1208` 无缺口、新建项目不带目录返回 400。
@@ -1182,7 +1182,7 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 0.4.52 的 reconcile 锁把返回值写在 `try` 块里（`const reconciled = ...`），而我加的「跳过诊断」在 `try/catch` **之外**读它——于是每个 tick 都抛 `ReferenceError: reconciled is not defined`，被 tick 外层的 `console.warn` 吞成一行日志：**PMO 派发与 job 收割整条链路当时是停的**。
 
 - 修复：`let reconciled = true;` 提到 `try` 之前。
-- **加一道守卫**：`management` 用例现在接管 `console.error` 与 `console.warn`，正常流程结束后不允许出现 `[ai-team] … failed/error`。这条守卫我做了对照组：撤掉 `let reconciled` 后用例立即失败，恢复后通过——0.4.52 那个 bug 正是「断言全绿但日志里在报错」溜过去的。
+- **加一道守卫**：`management` 用例现在接管 `console.error` 与 `console.warn`，正常流程结束后不允许出现 `[agent-team] … failed/error`。这条守卫我做了对照组：撤掉 `let reconciled` 后用例立即失败，恢复后通过——0.4.52 那个 bug 正是「断言全绿但日志里在报错」溜过去的。
 - 测试：`node --test` **253 通过 / 1 跳过**。
 
 ## 0.4.52 - 2026-11-12
@@ -1302,8 +1302,8 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 现象（另一台机器 0.4.39 实测）：
 
 ```
-[ai-team] member session workspace attach failed: cannot attach session '04109981-…'
-  to workspace 'D:\works\jsvm': its cwd resolves to 'C:\Users\…\.dsh\ai-team\default'
+[agent-team] member session workspace attach failed: cannot attach session '04109981-…'
+  to workspace 'D:\works\jsvm': its cwd resolves to 'C:\Users\…\.dsh\agent-team\default'
 ```
 
 - **根因**：Host 会话（成员的父会话）创建时 `cwd` 用的是 `booted.dataDir`（插件数据目录），成员作为子会话继承这个 cwd，于是 `workspace.attachSession` 判定「会话 cwd 不在目标工作区内」而拒绝；成员实际也一直在数据目录里干活。
@@ -1348,7 +1348,7 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 
 - **投影版本必须递增**：我改了折叠语义（接管不再写 claimHistory、换 owner 同步 ownerId）却没升 `FOLD_STATE_VERSION`，旧 checkpoint 会被零尾放采信——升级后「前 owner 仍通过 isLead」「接管继任者仍被排除在验收候选外」永久保留。现为 **v3**，旧 checkpoint 作废重折。
 - **repair 只修了段文件**：门面 `repair()` 返回 writer 结果却不重折 state/events，`state.lastSeq` 停在修复前水位，下一次 append 后中间事件永不进投影、零尾放把缺口固化。现在从磁盘重读并 `fold()` 重建，同时落一次 checkpoint。
-- **迁移门禁**：此前只按「目标数据更少」判断，若从 `--profile ai-team` 启动一个 CLI，会把 desktop 的 `ai-team/default` 整体搬进该 profile。现在**只允许** `argv-path` 来源（桌面启动器）触发迁移；`resolveProfile` 同时返回来源。
+- **迁移门禁**：此前只按「目标数据更少」判断，若从 `--profile agent-team` 启动一个 CLI，会把 desktop 的 `agent-team/default` 整体搬进该 profile。现在**只允许** `argv-path` 来源（桌面启动器）触发迁移；`resolveProfile` 同时返回来源。
 - **迁移回滚**：第二步 rename 失败时目标已被挪走，原实现返回 `kept` 但目标消失，下次 boot 会用空目录重建 registry。现在失败会还原目标。
 - **作者契约**：`bootstrap` 的 `stream[].author` 上一版发的是字符串，而客户端读 `item.author.kind/.name`——作者仍显示「—」。现在发 `{ id, kind, name }`。
 - **PMO 自动作答进锁**：`autoAnswerDecision` 读 head → 分配 seq → append，与 `thread.post` 并发时同 seq 会被 fold 静默丢弃，Human 的明确决策可能被自动决策替换。
@@ -1393,7 +1393,7 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 
 **中危批次 5：命名空间、poison 恢复、多数决、并发认领**
 
-- **profile 命名空间解析**：桌面启动器按**位置参数**传 profile 目录（`… <dsh-root> …\.dsh\profiles\desktop …`），旧解析只认 `--profile <name>`，于是 desktop profile 的账本全落进 `ai-team/default/`。现在 `--profile x` / `--profile=x` / 位置路径 / `DSH_PROFILE` 都认。
+- **profile 命名空间解析**：桌面启动器按**位置参数**传 profile 目录（`… <dsh-root> …\.dsh\profiles\desktop …`），旧解析只认 `--profile <name>`，于是 desktop profile 的账本全落进 `agent-team/default/`。现在 `--profile x` / `--profile=x` / 位置路径 / `DSH_PROFILE` 都认。
 - **一次性、可回退的命名空间搬迁**：只修解析会让既有数据留在 `default/`（界面上团队凭空消失）。启动时若旧命名空间的数据明显多于目标命名空间，则把旧目录整体改名迁入，目标原有内容改名 `*.superseded-<ts>` 保留，不删除任何文件。
 - **poison 之后有恢复路径**：回滚失败会把 writer 置为 poisoned，错误信息建议「close and open it again」，但生产代码没有调用点。`repair()` 现在按磁盘真相重建后**解除 poison**（返回 `recoveredFromPoison`），不必等重启。
 - **评审改判多数决**：评审通道原本要求**全票**才判定，与 `decideByMajority` 的最少有效票契约相反——漏一票就要空等 30 分钟再判 failed。现在按「应投数量的半数（向上取整）」为门槛，`required` 也按应投数量算（此前按已收票数算，2/3 时会退化成 1 票定案）。
@@ -1592,7 +1592,7 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 
 ## 0.3.75 - 2026-11-12
 
-- **P17 人员池同人绑定 UI 恢复**：人员池头部「同人绑定」表单（源名 → 目标人 → 绑定，POST /ai-team/api/people-aliases），跨项目身份合并可配置（host 路由此前已就绪，UI 在历史回退中丢失）。
+- **P17 人员池同人绑定 UI 恢复**：人员池头部「同人绑定」表单（源名 → 目标人 → 绑定，POST /agent-team/api/people-aliases），跨项目身份合并可配置（host 路由此前已就绪，UI 在历史回退中丢失）。
 - **P5a 取证定论**：direct-subagent address 经源码取证为**读取**子代理会话日志/历史投影的地址通路（kind:subagent 用 childSessionId 校验），非 Human 输入投递通路——原生直聊为宿主硬边界，最终确认不可达；等效通道为私信直通。
 - 渲染 E2E #310 守卫在本次施工中实际拦截了两处新引入的 early-return 后 hooks（已改到 state 区）。
 
@@ -1677,8 +1677,8 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 
 执行计划第二批（管理视角算法与账本工具面，docs/phase1-2026-11-10/12-详细执行计划 T-201~T-210 部分）：
 
-- **R-07 风险清单投影**：`riskView`（受阻任务/失败成员/待决超时三类，纯函数零新事件）+ `GET /ai-team/api/risks`，4 项单测；
-- **R-09 待验收跨项目队列**：`GET /ai-team/api/pending-acceptance` 聚合路由 + 收件箱页「等你验收」分区（行级跳转任务，irreversible 徽章标注）；
+- **R-07 风险清单投影**：`riskView`（受阻任务/失败成员/待决超时三类，纯函数零新事件）+ `GET /agent-team/api/risks`，4 项单测；
+- **R-09 待验收跨项目队列**：`GET /agent-team/api/pending-acceptance` 聚合路由 + 收件箱页「等你验收」分区（行级跳转任务，irreversible 徽章标注）；
 - **R-10 成员负载**：`people-view` 扩展 inProgress/pendingAcceptance/pending/blocked 计数（owner/assignee 双责任位），人员池行内徽章展示；
 - **R-11 项目周报双解读**：`weeklyView` 纯投影（正向=完成清单/一次通过；负向=返工清单/Human 介入）+ `GET /projects/:id/weekly`；
 - **R-15 账本工具面**：`lib/ledger/tools.js`（audit/stats/export 自包含导出包）+ `bin/ledger-tools.mjs` CLI（独立进程校验 hash 链，篡改账本 exit 非零有测试）；不做 gc/压缩（D1 裁定 append-only 即历史不可变）；
@@ -1697,7 +1697,7 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 - **R-04 失败与停滞人话化**：失败 category 映射为用户语言（billing→余额不足 等 9 类），收件箱/人员池统一渲染；态势页顶部增加团队状态语（安静=健康 / 推进中 / 需要你处理），「合法空闲」与「停滞」可区分；composer 无目录只限任务模式，讨论彻底放行；
 - **R-05 人员池刷新**：页头刷新按钮 + 驻留时 SSE 变化自动重拉（事件驱动、无定时器），序号守卫防乱序；
 - **R-06 决策回流**：决策表单加可选补充说明（随 answer 写入 Thread 与决策存档）；已读决策加「看项目进展」——切项目、主对话定位决策之后的首条团队消息并左缘高亮（不滚动，遵守规格 #6）；
-- **R-07 风险清单 V1**：新投影 `riskView`（受阻任务/失败成员/待决超时三类，纯函数零新事件）+ `GET /ai-team/api/risks`；收件箱页顶部关联分区展示（行级跳转：受阻任务、失败成员资料、超时决策），4 项单测；
+- **R-07 风险清单 V1**：新投影 `riskView`（受阻任务/失败成员/待决超时三类，纯函数零新事件）+ `GET /agent-team/api/risks`；收件箱页顶部关联分区展示（行级跳转：受阻任务、失败成员资料、超时决策），4 项单测；
 - **R-08 快捷键体系**：`g i/b/p/c` 前缀导航、`/` 聚焦 composer、`?` 帮助浮层；输入焦点与模态栈旁路，渐进增强。
 
 ## 0.3.58 — 2026-11-10
@@ -1722,7 +1722,7 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 管理视角信息架构（docs/11）：先把边界事实核清楚，再按"事按项目、人与待决按全局"调整呈现，不新增领域数据。
 
 - **边界核实（取证结论，写进 docs/11 §1）**：看板/态势/主对话/Thread/项目成员**本来就是按项目**（每 Project 一个账本与 runtime）；"全局"的观感来自呈现错位——左栏首项叫「项目总览」却只是回主对话、AGENTS 区无归属标注、收件箱是跨项目聚合。
-- **人员池（全局层，新增）**：`GET /ai-team/api/people`（纯函数 `aggregatePeople` 复用各项目账本投影，按姓名聚合同人跨项目身份/状态/失败/活跃任务数）+ 左栏「人员」入口 + 人员总览页（人员卡展开"项目×状态"，可一键跳转项目）。一个 agent 兼顾 N 个项目 = N 行项目身份，聚合在一屏管理（数据结构原本就支持：每项目账本各绑一条 sessionId）。
+- **人员池（全局层，新增）**：`GET /agent-team/api/people`（纯函数 `aggregatePeople` 复用各项目账本投影，按姓名聚合同人跨项目身份/状态/失败/活跃任务数）+ 左栏「人员」入口 + 人员总览页（人员卡展开"项目×状态"，可一键跳转项目）。一个 agent 兼顾 N 个项目 = N 行项目身份，聚合在一屏管理（数据结构原本就支持：每项目账本各绑一条 sessionId）。
 - **呈现修正**：左栏首项更名「对话」（消除名实错位）；AGENTS 区标注「本项目成员」。
 - **无目录轻入口**：项目可不带工作目录创建（稍后设置）；讨论与建卡不再被目录拦截（原实现连讨论都发不出）；需要成员执行时 Host `member.activate` fail-closed 返回 `E_WORKSPACE_REQUIRED`——修掉 `projectCwd` 的账本目录兜底会让人agent 在插件数据目录里干活的隐患，cwd 显式取项目工作目录；客户端任务模式无目录时提示并一键打开目录设置。
 
@@ -1755,7 +1755,7 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
   - 新增 `lib/diaglog.js`（off/errors/full 三档，发布默认 errors）+ Config 面（diagLevel/diagLogDir/diagLogMaxBytes/skilloptBackend/skilloptTimeoutMs）；dispatch 入口/失败/耗时、wake、PMO 自动决策、member 故障与恢复、boot、ledger 修复全部有埋点；
   - skill provider 注册位置与 rank 对齐官方（bundled 最后，用户目录压过随包副本）；
   - 插件显示元数据补齐 `locale/en.json` + `locale/zh.json`（meta.title/description）并导出；
-  - `/ai-team/api/skills-debug` 调试端点改由 `DSH_AI_TEAM_TEST=1` 门控；
+  - `/agent-team/api/skills-debug` 调试端点改由 `DSH_AGENT_TEAM_TEST=1` 门控；
   - 客户端 locale 死键/演示残留键清理，四处模态补 Escape 关闭与 Tab 焦点圈闭，toast 计时器随组件卸载清理。
 
 ## 0.3.54 — 2026-11-10
@@ -1830,7 +1830,7 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 
 ## 0.3.42 — 2026-11-10
 
-- 把「PMO 只能由插件算法执行，禁止人工/外部脚本指挥」写入内置 ai-team-core skill 并加测试；
+- 把「PMO 只能由插件算法执行，禁止人工/外部脚本指挥」写入内置 agent-team-core skill 并加测试；
 - 用户反馈的问题必须落成插件算法与测试，不靠人工催办/改标题。
 
 ## 0.3.41 — 2026-11-10
@@ -1870,7 +1870,7 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 
 ## 0.3.35 — 2026-11-10
 
-- 内置 `ai-team-core` skill 自动注入所有 Agent wake；
+- 内置 `agent-team-core` skill 自动注入所有 Agent wake；
 - 状态变化 toast 气泡、成员视图最近 Task 状态气泡；
 - PMO 自动推进 prompt 加入复盘/头脑风暴/深度研究会议要求。
 
@@ -1881,7 +1881,7 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 - 无 active Task 时自动唤醒 Project owner 续派下一批 Task，避免「全部完成但停住」；
 - PMO 自动决策写入 Task Thread，author=mem_pmo，并唤醒 owner/assignee；
 - 插件新增状态变化 toast 气泡；成员视图新增最近 Task 状态气泡；
-- 内置 `ai-team-core` skill（单一实现、网页取证/代理、懒惰高级程序员、最小依赖、日志埋点），所有 Agent wake 自动注入；
+- 内置 `agent-team-core` skill（单一实现、网页取证/代理、懒惰高级程序员、最小依赖、日志埋点），所有 Agent wake 自动注入；
 - PMO 续派 prompt 要求先做复盘/头脑风暴/深度研究会议，再产出验收标准与下一批 Task。
 
 ## 0.3.33 — 2026-11-10
@@ -2038,12 +2038,12 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 
 ## 0.3.8 — 2026-11-09
 
-- 收件箱「对话」返回改为文渊阁内部主对话，不再依赖宿主 `layout.selectPanel(conversation)`；
+- 收件箱「对话」返回改为Agent Team内部主对话，不再依赖宿主 `layout.selectPanel(conversation)`；
 - 修复空收件箱点击返回出现 “spike：宿主没有可用的 layout…” 的错误提示。
 
 ## 0.3.7 — 2026-11-09
 
-- 侧栏 PanelIcon 真正使用文渊阁印章图标（此前后仍是 loop 占位符）；
+- 侧栏 PanelIcon 真正使用Agent Team印章图标（此前后仍是 loop 占位符）；
 - 图标同步到 npm 包、README 和市场条目。
 
 ## 0.3.6 — 2026-11-09
@@ -2056,7 +2056,7 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 - 新 Project 默认成员：沈舟（主理人）/ 林岚（执行）/ 顾清（验收），均可在成员资料中改；
 - 默认 Lead 成为 Project owner，让一句话开工可以直接唤醒团队；
 - Provider / Model 改为读取 DSH `llm.listProviders()` + `llm.listModels()` 的下拉，不再手填 id；
-- 新增 `GET /ai-team/api/models` 与 `lib/host/model-catalog.js`；
+- 新增 `GET /agent-team/api/models` 与 `lib/host/model-catalog.js`；
 - 默认成员只在 Project 没有 Agent 时播种一次，不覆盖用户已有 roster。
 
 ## 0.3.4 — 2026-11-09
@@ -2067,8 +2067,8 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 
 ## 0.3.3 — 2026-11-09
 
-- 产品显示名改为「文渊阁」（Wenyuan Pavilion），取藏修、校勘、纂辑之意；
-- 保持包名 `@suifei/dsh-ai-team` 与内部 Team 域对象不变。
+- 产品显示名改为「Agent Team」（Agent Team），取藏修、校勘、纂辑之意；
+- 保持包名 `@connoryang331/agent-team` 与内部 Team 域对象不变。
 
 ## 0.3.2 — 2026-11-09
 
@@ -2089,8 +2089,8 @@ npm error 409 Conflict - Cannot publish over previously staged version "0.4.55".
 - 并发 ProjectRuntime：启动打开全部 Project，各自 ledger/Waker/SSE/Team 工具路由；
 - 跨 Project 收件箱：聚合、项目标记、按项目 ack、打开 Task 前切项目；
 - V-10：新增真实 turn 中途降级 E2E 测试钩子（生产 403），守卫在工具调用前修复权限；
-- billing/网络：测试专用 `ai-team-fault` LLM adapter，真实 Agent loop 验证 402 与 ECONNRESET 分类/恢复；
-- 技能：新增 `ai-team-files` provider，发现 `~/.dsh/skills` 与项目技能；nuwa/distilly/darwin/SkillOpt 四个技能安装并由真实成员加载。
+- billing/网络：测试专用 `agent-team-fault` LLM adapter，真实 Agent loop 验证 402 与 ECONNRESET 分类/恢复；
+- 技能：新增 `agent-team-files` provider，发现 `~/.dsh/skills` 与项目技能；nuwa/distilly/darwin/SkillOpt 四个技能安装并由真实成员加载。
 
 ## 0.2.6 — 2026-11-09
 

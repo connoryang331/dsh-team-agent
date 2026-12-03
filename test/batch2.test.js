@@ -91,7 +91,7 @@ test('people view: alias buckets merge different names into one person row with 
 });
 
 test('ledger porcelain: audit/stats/export on a real ledger', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'aiteam-porcelain-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-porcelain-'));
 	t.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const dir = join(root, 'ledger');
 	{
@@ -119,7 +119,7 @@ test('ledger porcelain: audit/stats/export on a real ledger', async (t) => {
 });
 
 test('ledger CLI audit exits non-zero on a broken chain', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'aiteam-cli-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-cli-'));
 	t.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const dir = join(root, 'ledger');
 	{

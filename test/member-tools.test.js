@@ -10,7 +10,7 @@ import { createTeamTool } from '../lib/host/member-tools.js';
 const human = { kind: 'human', memberId: 'h1' };
 
 test('the team tool reads, claims, submits, threads and accepts through real TeamService', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-tool-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-tool-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_test', fsync: false });
 	const service = new TeamService({ ledger });
 	try {

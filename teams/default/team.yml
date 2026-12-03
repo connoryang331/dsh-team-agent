@@ -1,12 +1,12 @@
-# 文渊阁默认团队：从人才市场（talents/）挑出 6 位。
+# Agent Team默认团队：从人才市场（talents/）挑出 6 位。
 #
 # 一个团队 = 一个文件夹：
 #   team.yml                     从人才里挑人组队（本文件，只引用人才）
 #   skills/<规程>/SKILL.md       团队的工作方式：主理人 / 验收 / 执行三份岗位规程
 #
-# 自定义：把整个文件夹复制到 ~/.dsh/ai-team/catalog/user/teams/<团队>/ 修改，
+# 自定义：把整个文件夹复制到 ~/.dsh/agent-team/catalog/user/teams/<团队>/ 修改，
 # 再在插件设置里把「teamPreset」设成 <团队>；同名文件夹整份替换内置团队。
-# 自建人才放 ~/.dsh/ai-team/catalog/user/talents/<人才>/talent.yml（格式见 talents/ 下任一位）。
+# 自建人才放 ~/.dsh/agent-team/catalog/user/talents/<人才>/talent.yml（格式见 talents/ 下任一位）。
 # 只影响之后新建的项目；已有项目的成员以账本为准。
 #
 # 字段：
@@ -23,9 +23,9 @@ name: 默认团队
 description: 主理人统筹，执行、验收、编程、UX、业务各一位。
 lead: mem_lead
 procedures:
-  lead: ai-team-core
-  qa: ai-team-qa
-  executor: ai-team-executor
+  lead: agent-team-core
+  qa: agent-team-qa
+  executor: agent-team-executor
 members:
   - { talent: pmo-lead, id: mem_lead }
   - { talent: executor, id: mem_maker }

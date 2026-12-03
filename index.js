@@ -1,9 +1,9 @@
 /**
- * dsh-ai-team — Host half.
+ * agent-team — Host half.
  *
  * M1: one default Project backed by the plugin-owned append-only ledger.
- * The workbench reads `GET /ai-team/api/bootstrap`; writes go through
- * `POST /ai-team/api/projects/:id/commands` (Human actor for now).
+ * The workbench reads `GET /agent-team/api/bootstrap`; writes go through
+ * `POST /agent-team/api/projects/:id/commands` (Human actor for now).
  *
  * The member runtime (real Agent sessions) lands in M2. Until then the
  * ledger/domain service is the only writer and the Host never fakes work.
@@ -81,7 +81,7 @@ import { CATALOG_PACKAGE, clearOfficialCatalog, officialStatus, syncOfficialCata
 import { AVATAR_PACKAGE, avatarFile, avatarOptions, renderAvatarSvg, startAvatarLib } from './lib/domain/avatar.js';
 import { DEFAULT_TEAM, catalogRoots, deleteTalent, deleteTeam, forkTalent, installSkill, listInstallableSkills, listTalents, listTeams, loadCatalog, readSkillText, resolveTeam, talentFromMember, talentIdFrom, uniqueTalentId, uniqueTeamId, userCatalogDir, writeTalent, writeTeam } from './lib/domain/catalog.js';
 
-export const name = 'ai-team';
+export const name = 'agent-team-workbench';
 
 /** The workbench only makes sense where the Web carrier exists. */
 // cordis 按 inject 保证属性注入；未声明的属性访问会抛错，因此这里列全插件
@@ -139,7 +139,7 @@ export const Config = z.object({
 	staffingAdviceMinutes: z.number().step(1).min(1).max(1440).default(30),
 	// 只读编制巡检的采样周期。0 关闭；试跑记录通过 full 诊断日志回读。
 	staffingReviewMinutes: z.number().step(1).min(0).max(1440).default(0),
-	// 新项目的初始团队：内置 teams/<团队>/，或 ~/.dsh/ai-team/catalog/user/teams/<团队>/（同名覆盖内置）。
+	// 新项目的初始团队：内置 teams/<团队>/，或 ~/.dsh/agent-team/catalog/user/teams/<团队>/（同名覆盖内置）。
 	teamPreset: z.string().default('default'),
 });
 
@@ -269,13 +269,12 @@ function profileName() {
  * event so the append-only history explains the gap.
  */
 async function boot(diag, config = {}) {
-	const dataDir = join(dshHome(), 'ai-team', profileName());
-	// 旧版本把 desktop profile 的数据写进了 `ai-team/default/`（profile 名只认
-	// `--profile`，而桌面启动器按位置参数传）。这里做一次性、数据驱动、可回退的
-	// 搬迁：只有旧命名空间的数据明显更多时才搬，目标原有内容改名保留、不删除。
-	const legacyDir = join(dshHome(), 'ai-team', 'default');
-	// 只在**桌面启动器**（profile 以位置参数传入）时搬迁：那个坑正是它造成的。
-	// 从 --profile ai-team 起一个 CLI 不该把 GUI 的团队偷走。
+	const dataDir = join(dshHome(), 'agent-team', profileName());
+	// Data paths from older brand releases are deliberately left untouched.
+	// Older desktop launcher builds also wrote data to `agent-team/default/`
+	// because they did not pass the profile name correctly. Only desktop-style
+	// launches may migrate that namespace; explicit CLI profiles must not steal it.
+	const legacyDir = join(dshHome(), 'agent-team', 'default');
 	if (dataDir !== legacyDir && ['argv-path', 'profiles-single'].includes(resolvedProfile().source)) {
 		migrateLegacyNamespace({ fromDir: legacyDir, toDir: dataDir, diag });
 	}
@@ -461,7 +460,7 @@ export function apply(ctx, config = {}) {
 				return created ?? null;
 			} catch (error) {
 				diag.append({ ev: 'workspace.fail', projectId: projectRuntime.id, path, message: error?.message ?? String(error) });
-				console.warn('[ai-team] workspace unavailable:', error?.message ?? error);
+				console.warn('[agent-team] workspace unavailable:', error?.message ?? error);
 				return null;
 			}
 		};
@@ -481,7 +480,7 @@ export function apply(ctx, config = {}) {
 				diag.append({ ev: 'session.title', sessionId, title, projectId });
 			} catch (error) {
 				diag.append({ ev: 'session.title.fail', sessionId, message: error?.message ?? String(error) });
-				console.warn('[ai-team] session title failed:', error?.message ?? error);
+				console.warn('[agent-team] session title failed:', error?.message ?? error);
 			}
 		};
 		const titleMemberSession = async (projectRuntime, member) => {
@@ -503,7 +502,7 @@ export function apply(ctx, config = {}) {
 				diag.append({ ev: 'workspace.attach.fail', sessionId, projectId: projectRuntime?.id ?? null, message: error?.message ?? String(error) });
 				// cwd 不会随 attach 改变：这类失败只能靠重建会话修复，日志里直接给出动作，
 				// 否则用户只看到一行警告，成员仍旧在插件数据目录里干活。
-				console.warn('[ai-team] member session workspace attach failed:', error?.message ?? error, '— reseat the member (team member.reseat) to recreate its session in the project workspace');
+				console.warn('[agent-team] member session workspace attach failed:', error?.message ?? error, '— reseat the member (team member.reseat) to recreate its session in the project workspace');
 			}
 		};
 		// 重建（reseat）替换掉的旧成员会话从工作区摘下。宿主没有删会话的 API，
@@ -546,7 +545,7 @@ export function apply(ctx, config = {}) {
 				diag.append({ ev: 'model.selection', sessionId, route, label: label ?? null });
 			} catch (error) {
 				diag.append({ ev: 'model.selection.fail', sessionId, label: label ?? null, message: error?.message ?? String(error) });
-				console.warn('[ai-team] model selection persist failed:', label ?? sessionId, error?.message ?? error);
+				console.warn('[agent-team] model selection persist failed:', label ?? sessionId, error?.message ?? error);
 			}
 		};
 		const access = validatePermissionProfile({
@@ -636,7 +635,7 @@ export function apply(ctx, config = {}) {
 							pmoBusy.add(runtime.id);
 							void pmoTick(runtime).catch((error) => {
 								diag.append({ ev: 'pmo.tick.fail', projectId: runtime.id, message: error?.message ?? String(error) });
-								console.warn('[ai-team] PMO tick failed:', error?.message ?? error);
+								console.warn('[agent-team] PMO tick failed:', error?.message ?? error);
 							}).finally(() => pmoBusy.delete(runtime.id));
 						}
 					}
@@ -662,7 +661,7 @@ export function apply(ctx, config = {}) {
 								pmoBusy.add(runtime.id);
 								void pmoTick(runtime).catch((error) => {
 									diag.append({ ev: 'pmo.tick.fail', projectId: runtime.id, message: error?.message ?? String(error) });
-									console.warn('[ai-team] PMO tick failed:', error?.message ?? error);
+									console.warn('[agent-team] PMO tick failed:', error?.message ?? error);
 								}).finally(() => pmoBusy.delete(runtime.id));
 							}
 						}, 60_000);
@@ -673,14 +672,14 @@ export function apply(ctx, config = {}) {
 				.catch((error) => {
 					bootError = error;
 					diag.append({ ev: 'boot.fail', message: error?.message ?? String(error) });
-					console.error('[ai-team] ledger boot failed:', error?.message ?? error);
+					console.error('[agent-team] ledger boot failed:', error?.message ?? error);
 					return null;
 				})
 			: Promise.resolve(null);
 		if (!access.ok) {
 			bootError = Object.assign(new Error(access.reason), { code: access.code, status: 503 });
 			diag.append({ ev: 'boot.refused', code: access.code, reason: access.reason });
-			console.error('[ai-team] refused to start:', access.code, access.reason);
+			console.error('[agent-team] refused to start:', access.code, access.reason);
 		}
 
 		const sseClients = new Set();
@@ -710,7 +709,7 @@ export function apply(ctx, config = {}) {
 				} catch (error) {
 					// diag 是唯一持久化通道：只打 console 等于线上不可诊断。
 					diag.append({ ev: 'member.failure.record.fail', memberId: member.id, message: error?.message ?? String(error) });
-					console.warn('[ai-team] member failure record failed:', member.id, error?.message ?? error);
+					console.warn('[agent-team] member failure record failed:', member.id, error?.message ?? error);
 					return next();
 				}
 				// 不可重试 ≠ 不可恢复：model_unavailable / context_overflow 声明的是
@@ -726,7 +725,7 @@ export function apply(ctx, config = {}) {
 						await failureRuntime.service.applySystemFallback(member.id, decision.patch, 'llm-fallback', failureRuntime.id);
 					} catch (error) {
 						diag.append({ ev: 'member.fallback.fail', memberId: member.id, message: error?.message ?? String(error) });
-						console.warn('[ai-team] member fallback failed:', member.id, error?.message ?? error);
+						console.warn('[agent-team] member fallback failed:', member.id, error?.message ?? error);
 					}
 				}
 				if (decision.action !== 'retry') return next();
@@ -781,7 +780,7 @@ export function apply(ctx, config = {}) {
 		} catch (error) {
 			diag.append({ ev: 'team.discipline.fail', message: error?.message ?? String(error) });
 		}
-		// 宿主会话的模型不自己跑：Human 与成员发进来的话转进文渊阁主对话，成员收工汇报原文
+		// 宿主会话的模型不自己跑：Human 与成员发进来的话转进Agent Team主对话，成员收工汇报原文
 		// 不经模型直接呈现（il2c 11-17：它被通知叫醒后成了第二个 PMO；11-19：只剩一排「已完成，用时1秒」）。
 		const hostSessionGate = registerHostSessionGate({
 			on: typeof ctx.on === 'function' ? (name, listener) => ctx.on(name, listener) : undefined,
@@ -866,7 +865,7 @@ export function apply(ctx, config = {}) {
 						diag.append({ ev: 'session.flush.skipped', sessionId: session?.id ?? null, message });
 					} else {
 						diag.append({ ev: 'session.flush.fail', sessionId: session?.id ?? null, message });
-						console.warn('[ai-team] member session flush failed:', message);
+						console.warn('[agent-team] member session flush failed:', message);
 					}
 				}
 				// 回合结局必须全部可见：`blocked` 表示回合在发出模型请求前就被拒绝
@@ -896,12 +895,12 @@ export function apply(ctx, config = {}) {
 					broadcast(undefined, eventRuntime);
 				} catch (error) {
 					diag.append({ ev: 'member.recovery.fail', memberId: member.id, message: error?.message ?? String(error) });
-					console.warn('[ai-team] member recovery record failed:', member.id, error?.message ?? error);
+					console.warn('[agent-team] member recovery record failed:', member.id, error?.message ?? error);
 				}
 			})
 			: () => {};
 		let llmFaultMode = null;
-		const offLlmFault = process.env.DSH_AI_TEAM_TEST === '1'
+		const offLlmFault = process.env.DSH_AGENT_TEAM_TEST === '1'
 			? installFaultAdapter(serviceOf(ctx, 'llm'), () => llmFaultMode)
 			: () => {};
 		// 每个项目一个 PMO 会话（核心模型）：projectId → 已就绪的 host / 进行中的创建。
@@ -1238,7 +1237,7 @@ export function apply(ctx, config = {}) {
 						// 不把它带出来，每次只能看到同一句无从下手的提示。
 						cause: causeChain,
 					});
-					console.warn('[ai-team] wake failed:', plan.memberId, error?.code ?? error?.message ?? error);
+					console.warn('[agent-team] wake failed:', plan.memberId, error?.code ?? error?.message ?? error);
 					// 会话续接失败：不自动新建子智能体（见下方 legacySession 分支），只把成员
 					// 记为 failed 并交给 Human；会话被占用（write handle busy）是瞬时状态，
 					// 不算失败，下一次唤醒照常投递到同一会话。
@@ -1324,7 +1323,7 @@ export function apply(ctx, config = {}) {
 						const parentInfo = await ensureParent(projectRuntime);
 						// 作答在工作区之外的空目录里进行：项目 AGENTS.md / 仓库不进作答上下文，
 						// 工具调用另由 registerOneShotToolGuard 一律拒绝。
-						const answerCwd = join(tmpdir(), 'dsh-ai-team-skillopt-answer');
+						const answerCwd = join(tmpdir(), 'agent-team-skillopt-answer');
 						mkdirSync(answerCwd, { recursive: true });
 						const activation = await serviceOf(ctx, 'subagents').startActivation(activationSpec({
 							provider: resolveSubagentProviderName(serviceOf(ctx, 'subagents'), config?.subagentProviderName),
@@ -1647,7 +1646,7 @@ export function apply(ctx, config = {}) {
 			}) ?? (() => {});
 		} catch (error) {
 			diag.append({ ev: 'skill.provider.fail', message: error?.message ?? String(error) });
-			console.warn('[ai-team] file skill provider failed:', error?.message ?? error);
+			console.warn('[agent-team] file skill provider failed:', error?.message ?? error);
 		}
 		const tools = serviceOf(ctx, 'tools');
 		let disposeSkillOpt = () => {};
@@ -1657,7 +1656,7 @@ export function apply(ctx, config = {}) {
 			const shellProxy = lazyShellService(ctx);
 			if (!tools?.register && access.ok) {
 				diag.append({ ev: 'skillopt.skip.fail', hasToolsRegister: false, hasShell: Boolean(serviceOf(ctx, 'shell')) });
-				console.warn('[ai-team] SkillOpt tools not registered: no tool registry');
+				console.warn('[agent-team] SkillOpt tools not registered: no tool registry');
 			}
 			if (tools?.register) {
 				// Darwin validation gate（对齐 darwin-skill v2.1）：adopt 之前必须
@@ -2048,7 +2047,7 @@ export function apply(ctx, config = {}) {
 			}
 		} catch (error) {
 			diag.append({ ev: 'skillopt.fail', message: error?.message ?? String(error) });
-			console.warn('[ai-team] bundled SkillOpt tools failed:', error?.message ?? error);
+			console.warn('[agent-team] bundled SkillOpt tools failed:', error?.message ?? error);
 		}
 		let disposeTool = () => {};
 		let teamToolReady = false;
@@ -2076,7 +2075,7 @@ export function apply(ctx, config = {}) {
 			teamToolReady = typeof tools?.register === 'function';
 		} catch (error) {
 			diag.append({ ev: 'team.tool.fail', message: error?.message ?? String(error) });
-			console.warn('[ai-team] team tool registration failed:', error?.message ?? error);
+			console.warn('[agent-team] team tool registration failed:', error?.message ?? error);
 		}
 		// 成员 shell 风险守卫：实机事故是「成员写 serve.ps1 + Start-Process -WindowStyle
 		// Hidden」被杀软报毒。默认只记录（warn），配置 shellGuard='block' 才拒绝。
@@ -2417,7 +2416,7 @@ export function apply(ctx, config = {}) {
 				const actorId = event?.actor?.kind === 'agent' ? event.actor.memberId : undefined;
 				void wakeFromResult(runtime, { event }, actorId === undefined ? {} : { agentId: actorId }).catch((error) => {
 					diag.append({ ev: 'wake.plan.fail', projectId: runtime.id, eventType: event?.type ?? null, message: error?.message ?? String(error) });
-					console.warn('[ai-team] event wake planner failed:', error?.message ?? error);
+					console.warn('[agent-team] event wake planner failed:', error?.message ?? error);
 				});
 			};
 		};
@@ -2447,7 +2446,7 @@ export function apply(ctx, config = {}) {
 					void advanceBlueprint(runtime);
 					void wakeFromResult(runtime, { event: { type: 'team/startup' } }, {}).catch((error) => {
 						diag.append({ ev: 'wake.plan.fail', projectId: runtime.id, eventType: 'team/startup', message: error?.message ?? String(error) });
-						console.warn('[ai-team] startup wake planner failed:', error?.message ?? error);
+						console.warn('[agent-team] startup wake planner failed:', error?.message ?? error);
 					});
 				}
 			}
@@ -2535,7 +2534,7 @@ export function apply(ctx, config = {}) {
 
 		const dispose = webServer.register({
 			kind: 'prefix',
-			path: '/ai-team',
+			path: '/agent-team',
 			handler: async (req, res) => {
 				try {
 					// 信任栅栏：webServer 承载层不做认证与 Host/Origin 校验，路由各自过 Connection 的
@@ -2559,10 +2558,10 @@ export function apply(ctx, config = {}) {
 						}, 503);
 					}
 
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/skills-debug') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/skills-debug') {
 						// Developer diagnostic; gated like the test.* hooks so production
 						// does not expose the installed skill inventory.
-						if (process.env.DSH_AI_TEAM_TEST !== '1') {
+						if (process.env.DSH_AGENT_TEAM_TEST !== '1') {
 							return send(res, { error: { code: 'E_FORBIDDEN', message: 'debug endpoint is disabled' } }, 403);
 						}
 						const variants = {};
@@ -2582,7 +2581,7 @@ export function apply(ctx, config = {}) {
 							get: await skillsService.get('distilly', {}).then((skill) => skill?.name ?? null).catch(() => null),
 						});
 					}
-					if (url.pathname === '/ai-team/api/host-skills' && (req.method === 'GET' || req.method === 'POST')) {
+					if (url.pathname === '/agent-team/api/host-skills' && (req.method === 'GET' || req.method === 'POST')) {
 						const projectId = url.searchParams.get('project');
 						const memberId = url.searchParams.get('member');
 						if (projectId === null && memberId !== null) return send(res, { error: { code: 'E_INVALID_ARGUMENT', message: 'project is required with member' } }, 400);
@@ -2661,17 +2660,17 @@ export function apply(ctx, config = {}) {
 						return send(res, { skills, workspace, targetRoot });
 					}
 					// 人才市场：「添加成员」弹窗里可招聘的人才（用户自建优先于内置）。
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/talents') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/talents') {
 						return send(res, { talents: listTalents(talentCatalog(diag)) });
 					}
 					// 第 3 步：官方在线人才库。状态 / 同步（npmmirror → jsDelivr，逐文件 sha256 校验后整体替换）/ 清除（退回内置）。
 					// 头像：运行时从 npm 取来的 @suifei/hash-avatar 在本机出 SVG。界面地址带库版本（v=），
 					// 同版本同参同图，可长缓存；库换版本地址就变。库还没就绪回 503，界面退回首字母。
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/avatar/meta') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/avatar/meta') {
 						const lib = await avatarLib.ready(Number(url.searchParams.get('wait') ?? 0) || 0);
 						return send(res, { package: AVATAR_PACKAGE, version: lib?.version ?? null, contract: lib?.contract ?? null, syncedAt: lib?.syncedAt ?? null, ready: lib !== null, options: avatarOptions(lib) });
 					}
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/avatar.svg') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/avatar.svg') {
 						await avatarLib.ready();
 						const q = url.searchParams;
 						const svg = renderAvatarSvg(q.get('name') ?? '', { gender: q.get('gender'), age: q.get('age'), race: q.get('race'), art: q.get('art'), size: q.get('size') });
@@ -2682,10 +2681,10 @@ export function apply(ctx, config = {}) {
 						res.setHeader('x-content-type-options', 'nosniff');
 						return res.end(svg);
 					}
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/catalog') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/catalog') {
 						return send(res, { package: CATALOG_PACKAGE, official: publicOfficial(officialStatus(dshHome())) });
 					}
-					if (req.method === 'POST' && url.pathname === '/ai-team/api/catalog/sync') {
+					if (req.method === 'POST' && url.pathname === '/agent-team/api/catalog/sync') {
 						const body = await readJson(req);
 						try {
 							const result = await syncOfficialCatalog({ dshHome: dshHome(), pluginVersion: VERSION, force: body?.force === true });
@@ -2696,17 +2695,17 @@ export function apply(ctx, config = {}) {
 							return send(res, { error: { code: 'E_UPSTREAM', message: error.message }, official: publicOfficial(officialStatus(dshHome())) }, 502);
 						}
 					}
-					if (req.method === 'POST' && url.pathname === '/ai-team/api/catalog/clear') {
+					if (req.method === 'POST' && url.pathname === '/agent-team/api/catalog/clear') {
 						clearOfficialCatalog(dshHome());
 						diag?.append({ ev: 'catalog.clear' });
 						return send(res, { ok: true, official: null });
 					}
 					// 团队列表（新建项目选团队、组队面板）；defaultTeam 是插件设置里的默认团队。
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/teams') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/teams') {
 						return send(res, { teams: listTeams(talentCatalog(diag)), defaultTeam: config?.teamPreset || DEFAULT_TEAM, blueprintUseCases });
 					}
 					// 组队：从人才里挑人建一个用户团队（只写用户根；新建撞名加序号，改写需 overwrite）。
-					if (req.method === 'POST' && url.pathname === '/ai-team/api/teams') {
+					if (req.method === 'POST' && url.pathname === '/agent-team/api/teams') {
 						const body = await readJson(req);
 						const cat = talentCatalog(diag);
 						let id = talentIdFrom(body?.id) || talentIdFrom(body?.name);
@@ -2721,7 +2720,7 @@ export function apply(ctx, config = {}) {
 							return send(res, { error: { code: 'E_INVALID_ARGUMENT', message: error.message } }, 400);
 						}
 					}
-					if (req.method === 'POST' && url.pathname === '/ai-team/api/teams/delete') {
+					if (req.method === 'POST' && url.pathname === '/agent-team/api/teams/delete') {
 						const body = await readJson(req);
 						const entry = talentCatalog(diag).teams.get(talentIdFrom(body?.id ?? ''));
 						if (entry === undefined) return send(res, { error: { code: 'NOT_FOUND', message: 'team not found' } }, 404);
@@ -2731,7 +2730,7 @@ export function apply(ctx, config = {}) {
 						return send(res, { ok: true });
 					}
 					// 「存为人才」草稿：按成员此刻的岗位、职责（与激活同一判定）、性格、模型与技能生成；标出每份技能找不找得到。
-					const talentDraftRoute = url.pathname.match(/^\/ai-team\/api\/projects\/([^/]+)\/members\/([^/]+)\/talent-draft$/);
+					const talentDraftRoute = url.pathname.match(/^\/agent-team\/api\/projects\/([^/]+)\/members\/([^/]+)\/talent-draft$/);
 					if (req.method === 'GET' && talentDraftRoute !== null) {
 						const runtime = projectRuntime(decodeURIComponent(talentDraftRoute[1]));
 						const member = runtime?.service?.state?.members?.[decodeURIComponent(talentDraftRoute[2])];
@@ -2753,11 +2752,11 @@ export function apply(ctx, config = {}) {
 						return send(res, { draft: { ...draft, skills }, projectId: runtime.id, memberId: member.id });
 					}
 					// 可安装的技能清单（每个人才自带的技能），给「从已有装」挑。
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/skills-install') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/skills-install') {
 						return send(res, { skills: listInstallableSkills(talentCatalog(diag)) });
 					}
 					// 某人才自带技能的正文（预览 / fork 前读）。
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/skills-install/content') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/skills-install/content') {
 						const cat = talentCatalog(diag);
 						const t = cat.talents.get(url.searchParams.get('talent') ?? '');
 						if (t === undefined) return send(res, { error: { code: 'NOT_FOUND', message: 'talent not found' } }, 404);
@@ -2768,7 +2767,7 @@ export function apply(ctx, config = {}) {
 						}
 					}
 					// 新建 / 覆盖一个用户自定义人才（只写用户根；内置只读）。
-					if (req.method === 'POST' && url.pathname === '/ai-team/api/talents') {
+					if (req.method === 'POST' && url.pathname === '/agent-team/api/talents') {
 						const body = await readJson(req);
 						// 显式 id 优先，其次按名字派生；中文名派生为空时生成兜底 id（纯中文名也能建）。
 						let id = talentIdFrom(body?.id) || talentIdFrom(body?.name);
@@ -2786,7 +2785,7 @@ export function apply(ctx, config = {}) {
 						}
 					}
 					// 删一个用户自定义人才（只删用户根的）。
-					if (req.method === 'POST' && url.pathname === '/ai-team/api/talents/delete') {
+					if (req.method === 'POST' && url.pathname === '/agent-team/api/talents/delete') {
 						const body = await readJson(req);
 						const cat = talentCatalog(diag);
 						const t = cat.talents.get(talentIdFrom(body?.id ?? ''));
@@ -2797,7 +2796,7 @@ export function apply(ctx, config = {}) {
 						return send(res, { ok: true });
 					}
 					// 2c：把内置人才 fork 成可编辑副本（同 id，整个文件夹拷进用户根）。已招成员下次激活即读副本；删副本恢复内置。
-					const talentForkRoute = url.pathname.match(/^\/ai-team\/api\/talents\/([^/]+)\/fork$/);
+					const talentForkRoute = url.pathname.match(/^\/agent-team\/api\/talents\/([^/]+)\/fork$/);
 					if (req.method === 'POST' && talentForkRoute !== null) {
 						const t = talentCatalog(diag).talents.get(decodeURIComponent(talentForkRoute[1]));
 						if (t === undefined) return send(res, { error: { code: 'NOT_FOUND', message: 'talent not found' } }, 404);
@@ -2808,7 +2807,7 @@ export function apply(ctx, config = {}) {
 					}
 					// 2c：技能「进化」入口。找到成员实际读的那份技能；在内置人才里就先 fork 人才，让技能落到可写的副本里；
 					// 再私信该成员按 SkillOpt 两步走（诊断 → 只改最弱一维交 candidate → 评审官盲评 keep/revert）。
-					const evolveRoute = url.pathname.match(/^\/ai-team\/api\/projects\/([^/]+)\/members\/([^/]+)\/skills\/evolve$/);
+					const evolveRoute = url.pathname.match(/^\/agent-team\/api\/projects\/([^/]+)\/members\/([^/]+)\/skills\/evolve$/);
 					if (req.method === 'POST' && evolveRoute !== null) {
 						const body = await readJson(req);
 						const runtime = projectRuntime(decodeURIComponent(evolveRoute[1]));
@@ -2834,7 +2833,7 @@ export function apply(ctx, config = {}) {
 						return send(res, { ok: true, skill: found.name, skillPath: found.path, forked, talent: talent?.id ?? null });
 					}
 					// 往某用户人才装一份技能：自写（markdown）或从现成人才 fork（fromTalent + fromSkill）。
-					const talentSkillRoute = url.pathname.match(/^\/ai-team\/api\/talents\/([^/]+)\/skills$/);
+					const talentSkillRoute = url.pathname.match(/^\/agent-team\/api\/talents\/([^/]+)\/skills$/);
 					if (req.method === 'POST' && talentSkillRoute !== null) {
 						const body = await readJson(req);
 						const cat = talentCatalog(diag);
@@ -2866,12 +2865,12 @@ export function apply(ctx, config = {}) {
 							return send(res, { error: { code: 'E_INVALID_ARGUMENT', message: error.message } }, 400);
 						}
 					}
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/models') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/models') {
 						const catalog = await buildModelCatalog(serviceOf(ctx, 'llm'), serviceOf(ctx, 'agentDefaultModel'));
 						return send(res, catalog);
 					}
 					// 成员模型配置的「推理等级」选项：按选定路由按需解析（目录接口不承担这个成本）。
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/model-efforts') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/model-efforts') {
 						const efforts = await buildModelEfforts(
 							serviceOf(ctx, 'llm'),
 							url.searchParams.get('provider') ?? '',
@@ -2892,7 +2891,7 @@ export function apply(ctx, config = {}) {
 				};
 				// 人员池：按"人"聚合各项目账本的成员身份/状态/失败/任务数
 				//（11-管理视角与信息架构 §2；只读，复用既有投影，不建新数据）。
-				if (req.method === 'GET' && url.pathname === '/ai-team/api/people') {
+				if (req.method === 'GET' && url.pathname === '/agent-team/api/people') {
 					const registryEntries = booted.registry.list();
 					const people = aggregatePeople(registryEntries, [...booted.runtimes.values()], { aliases: readAliases() });
 					return send(res, { ok: true, people });
@@ -2902,7 +2901,7 @@ export function apply(ctx, config = {}) {
 				// 这类失败与任务无关，但 failed 成员被 waker 排除，不手动救就永远醒不过来
 				// （实机：rc.2 那次激活全挂，6 个成员一起变 failed）。
 				// #65：图片/文件进 DSH 附件存储（与标准会话输入框同一份存储），返回可放进 stream.post 的块。
-				if (req.method === 'POST' && url.pathname === '/ai-team/api/attachments') {
+				if (req.method === 'POST' && url.pathname === '/agent-team/api/attachments') {
 					try {
 						const result = await uploadAttachment({ store: serviceOf(ctx, 'attachments'), req, url });
 						if (result.status >= 400) diag?.append({ ev: 'attachment.upload.fail', code: result.body?.error?.code ?? null });
@@ -2912,7 +2911,7 @@ export function apply(ctx, config = {}) {
 						return send(res, { ok: false, error: { code: error?.code ?? 'E_ATTACHMENT', message: error?.message ?? String(error) } }, 400);
 					}
 				}
-				if (req.method === 'GET' && url.pathname === '/ai-team/api/attachments/content') {
+				if (req.method === 'GET' && url.pathname === '/agent-team/api/attachments/content') {
 					const requested = url.searchParams.get('project');
 					const runtime = (requested === null ? null : projectRuntime(requested)) ?? currentRuntime();
 					try {
@@ -2932,7 +2931,7 @@ export function apply(ctx, config = {}) {
 						return send(res, { ok: false, error: { code: error?.code ?? 'E_ATTACHMENT', message: error?.message ?? String(error) } }, 500);
 					}
 				}
-				if (req.method === 'POST' && url.pathname === '/ai-team/api/members/retry') {
+				if (req.method === 'POST' && url.pathname === '/agent-team/api/members/retry') {
 					const body = await readJson(req);
 					const includeAll = body?.all === true;
 					const runtimeEntries = [...(booted?.runtimes?.values() ?? [])];
@@ -2959,7 +2958,7 @@ export function apply(ctx, config = {}) {
 					}
 					diag?.append({ ev: 'member.retry.batch', revived: revived.length, skipped: skipped.length, all: includeAll });
 					return send(res, { ok: true, revived, skipped });
-				}				if (req.method === 'POST' && url.pathname === '/ai-team/api/people-aliases') {
+				}				if (req.method === 'POST' && url.pathname === '/agent-team/api/people-aliases') {
 					const body = await readJson(req);
 					const memberName = typeof body?.name === 'string' ? body.name.trim() : '';
 					const personId = typeof body?.personId === 'string' ? body.personId.trim() : '';
@@ -2986,7 +2985,7 @@ export function apply(ctx, config = {}) {
 				}
 					// 待验收跨项目队列（R-09）：各项目 q1 中需要 Human 验收的任务
 					//（review/irreversible 类目，复用 quadrantsView 既有投影）。
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/pending-acceptance') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/pending-acceptance') {
 						const registryEntries = booted.registry.list();
 						const rows = [];
 						for (const runtime of booted.runtimes.values()) {
@@ -3000,7 +2999,7 @@ export function apply(ctx, config = {}) {
 						return send(res, { ok: true, rows });
 					}
 					// 风险清单（R-07）：当前项目账本的三类风险只读投影（受阻/失败/待决超时）。
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/risks') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/risks') {
 						const requested = url.searchParams.get('project');
 						const runtime = (requested === null ? null : projectRuntime(requested)) ?? currentRuntime();
 						if (runtime === null || runtime === undefined) {
@@ -3014,7 +3013,7 @@ export function apply(ctx, config = {}) {
 						return send(res, { ok: true, projectId: runtime.id, risks });
 					}
 					// 项目周报（R-11）：同一投影的正向/负向双解读数据面。
-					const weekly = url.pathname.match(/^\/ai-team\/api\/projects\/([^/]+)\/weekly$/);
+					const weekly = url.pathname.match(/^\/agent-team\/api\/projects\/([^/]+)\/weekly$/);
 					if (req.method === 'GET' && weekly !== null) {
 						const runtime = projectRuntime(decodeURIComponent(weekly[1]));
 						if (runtime === null) return send(res, { error: { code: 'NOT_FOUND', message: 'project not found' } }, 404);
@@ -3029,7 +3028,7 @@ export function apply(ctx, config = {}) {
 						});
 					}
 					// 任务事件历史（R-18）：Human 侧可追溯入口的只读数据面。
-					const taskEvents = url.pathname.match(/^\/ai-team\/api\/projects\/([^/]+)\/tasks\/([^/]+)\/events$/);
+					const taskEvents = url.pathname.match(/^\/agent-team\/api\/projects\/([^/]+)\/tasks\/([^/]+)\/events$/);
 					if (req.method === 'GET' && taskEvents !== null) {
 						const runtime = projectRuntime(decodeURIComponent(taskEvents[1]));
 						const taskId = decodeURIComponent(taskEvents[2]);
@@ -3047,7 +3046,7 @@ export function apply(ctx, config = {}) {
 							})),
 						});
 					}
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/health') {						const head = booted.ledger.head;
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/health') {						const head = booted.ledger.head;
 						return send(res, {
 							ok: true,
 							plugin: name,
@@ -3121,7 +3120,7 @@ export function apply(ctx, config = {}) {
 							},
 						});
 					}
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/session-project') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/session-project') {
 						const sessionId = url.searchParams.get('session');
 						const team = teamProjectOf(sessionId);
 						const project = team && projectRuntime(team.projectId)?.service.state.projects?.[team.projectId];
@@ -3129,7 +3128,7 @@ export function apply(ctx, config = {}) {
 						diag.append({ ev: 'session.board.lookup', sessionId, projectId: team.projectId });
 						return send(res, { projectId: team.projectId, projectName: team.projectName });
 					}
-					if (req.method === 'GET' && url.pathname === '/ai-team/api/bootstrap') {
+					if (req.method === 'GET' && url.pathname === '/agent-team/api/bootstrap') {
 						const requested = url.searchParams.get('project');
 						const requestedRuntime = requested === null ? null : projectRuntime(requested);
 						// 账本里真实存在的项目（registry 的 active 可能与正在服务的账本脱钩）。
@@ -3202,7 +3201,7 @@ export function apply(ctx, config = {}) {
 						});
 					}
 
-					const events = url.pathname.match(/^\/ai-team\/api\/projects\/([^/]+)\/events$/);
+					const events = url.pathname.match(/^\/agent-team\/api\/projects\/([^/]+)\/events$/);
 					if (req.method === 'GET' && events !== null) {
 						const projectId = decodeURIComponent(events[1]);
 						const runtime = projectRuntime(projectId);
@@ -3224,7 +3223,7 @@ export function apply(ctx, config = {}) {
 						return;
 					}
 
-					const board = url.pathname.match(/^\/ai-team\/api\/projects\/([^/]+)\/board$/);
+					const board = url.pathname.match(/^\/agent-team\/api\/projects\/([^/]+)\/board$/);
 					if (req.method === 'GET' && board !== null) {
 						const projectId = decodeURIComponent(board[1]);
 						const runtime = projectRuntime(projectId);
@@ -3241,7 +3240,7 @@ export function apply(ctx, config = {}) {
 						}
 					}
 
-					const quadrants = url.pathname.match(/^\/ai-team\/api\/projects\/([^/]+)\/quadrants$/);
+					const quadrants = url.pathname.match(/^\/agent-team\/api\/projects\/([^/]+)\/quadrants$/);
 					if (req.method === 'GET' && quadrants !== null) {
 						const projectId = decodeURIComponent(quadrants[1]);
 						const runtime = projectRuntime(projectId);
@@ -3260,7 +3259,7 @@ export function apply(ctx, config = {}) {
 						}
 					}
 
-					const commands = url.pathname.match(/^\/ai-team\/api\/projects\/([^/]+)\/commands$/);
+					const commands = url.pathname.match(/^\/agent-team\/api\/projects\/([^/]+)\/commands$/);
 					if (req.method === 'POST' && commands !== null) {
 						const projectId = decodeURIComponent(commands[1]);
 						const runtime = projectRuntime(projectId);
@@ -3294,7 +3293,7 @@ export function apply(ctx, config = {}) {
 							}
 						}
 						if (body.type === 'test.llm.fault') {
-							if (process.env.DSH_AI_TEAM_TEST !== '1') {
+							if (process.env.DSH_AGENT_TEAM_TEST !== '1') {
 								return send(res, { error: { code: 'E_FORBIDDEN', message: 'test hook is disabled' } }, 403);
 							}
 							const mode = body.payload?.mode ?? null;
@@ -3305,7 +3304,7 @@ export function apply(ctx, config = {}) {
 							return send(res, { ok: true, mode });
 						}
 						if (body.type === 'test.permission.downgrade') {
-							if (process.env.DSH_AI_TEAM_TEST !== '1') {
+							if (process.env.DSH_AGENT_TEAM_TEST !== '1') {
 								return send(res, { error: { code: 'E_FORBIDDEN', message: 'test hook is disabled' } }, 403);
 							}
 							const member = runtime.service.state.members?.[body.payload?.memberId];
@@ -3322,7 +3321,7 @@ export function apply(ctx, config = {}) {
 							});
 						}
 						if (body.type === 'test.permission.read') {
-							if (process.env.DSH_AI_TEAM_TEST !== '1') {
+							if (process.env.DSH_AGENT_TEAM_TEST !== '1') {
 								return send(res, { error: { code: 'E_FORBIDDEN', message: 'test hook is disabled' } }, 403);
 							}
 							const member = runtime.service.state.members?.[body.payload?.memberId];
@@ -3657,5 +3656,5 @@ export function apply(ctx, config = {}) {
 			}
 			return Promise.allSettled(cleanup).then(() => undefined);
 		};
-	}, 'ai-team: workbench routes');
+	}, 'agent-team: workbench routes');
 }

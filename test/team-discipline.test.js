@@ -98,7 +98,7 @@ test('a team turn that ends on a clock deferral is steered once, in the same tur
 	assert.equal(host.steers.length, 1);
 	const [message] = host.steers;
 	assert.equal(message.role, 'user');
-	assert.deepEqual(message.source, { kind: 'ai-team' });
+	assert.deepEqual(message.source, { kind: 'agent-team' });
 	assert.match(message.content[0].text, /今夜 03:17/);
 	assert.equal(diag.at(-1).ev, 'team.deferral.steered');
 	// 模型回应后同一回合再次收尾：放行（它可能写明了真实的时钟依赖）。
@@ -175,7 +175,7 @@ test('personality is capped: evolve must rewrite, not append', async () => {
 	assert.equal(verdict.ok, false);
 	assert.match(verdict.reason, /Rewrite the whole personality/);
 
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-personality-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-personality-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_p', fsync: false });
 	try {
 		const human = { kind: 'human', memberId: 'h1' };

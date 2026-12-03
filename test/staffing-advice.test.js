@@ -140,7 +140,7 @@ test('capacity limit is read from the host refusal message', () => {
 });
 
 test('the advice lands in the Human inbox without questions, so it is never auto-answered', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'aiteam-advice-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-advice-'));
 	try {
 		const runtime = await ProjectRuntime.open({ rootDir: root });
 		const service = runtime.service;

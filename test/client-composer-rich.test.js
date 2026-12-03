@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-// #65：文渊阁对话框的 @成员 与图片/文件。按 <composer-rich> 标记取出与界面同一份的纯函数单测。
+// #65：Agent Team对话框的 @成员 与图片/文件。按 <composer-rich> 标记取出与界面同一份的纯函数单测。
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8');
 const block = source.slice(source.indexOf('// <composer-rich>'), source.indexOf('// </composer-rich>'));
 const fns = vm.runInNewContext(`${block}\n({ mentionQuery, mentionCandidates, applyMention, attachmentKind, fmtBytes })`);
@@ -36,11 +36,11 @@ test('client wiring: paste, drop and picker upload to the plugin endpoint; send 
 	assert.match(source, /onPaste: \(event\) => \{\s*const files = Array\.from\(event\.clipboardData\?\.files \?\? \[\]\);/);
 	assert.match(source, /onDrop: \(event\) => \{ setDragging\(false\); if \(!discuss\) return; event\.preventDefault\(\); attach\(event\.dataTransfer\?\.files\); \}/);
 	assert.match(source, /h\('input', \{ ref: fileRef, type: 'file', multiple: true, hidden: true,/);
-	assert.match(source, /fetch\('\/ai-team\/api\/attachments\?' \+ query\.toString\(\), \{ method: 'POST', headers: \{ 'content-type': 'application\/octet-stream' \}, body: file \}\)/);
+	assert.match(source, /fetch\('\/agent-team\/api\/attachments\?' \+ query\.toString\(\), \{ method: 'POST', headers: \{ 'content-type': 'application\/octet-stream' \}, body: file \}\)/);
 	assert.match(source, /await runCommand\('stream\.post', \{ body: text, \.\.\.\(blocks\.length > 0 \? \{ attachments: blocks \} : \{\}\) \}\);/);
 	assert.match(source, /pendingFiles\.some\(\(item\) => item\.status === 'uploading'\)\) \{ say\(t\('attachUploading'\)\); return; \}/);
 	assert.match(source, /h\(MessageAttachments, \{ item \}\)/);
-	assert.match(source, /'\/ai-team\/api\/attachments\/content\?' \+ new URLSearchParams\(\{ project: item\.projectId \?\? '', seq: String\(item\.seq\), index: String\(index\) \}\)/);
+	assert.match(source, /'\/agent-team\/api\/attachments\/content\?' \+ new URLSearchParams\(\{ project: item\.projectId \?\? '', seq: String\(item\.seq\), index: String\(index\) \}\)/);
 	assert.match(source, /agents: \(data\?\.agents \?\? \[\]\)\.filter\(\(agent\) => agent\.status !== 'retired'\),\s*attachments: pendingFiles,\s*onAttach: attachFiles,\s*onRemoveAttachment: removeAttachment,/);
 	for (const key of ['attachAdd', 'attachRemove', 'attachUploading', 'attachFailed', 'attachDrop', 'attachTaskMode', 'mentionList']) {
 		assert.equal(source.match(new RegExp(`\\b${key}: '`, 'g'))?.length, 2, `${key} in zh and en`);

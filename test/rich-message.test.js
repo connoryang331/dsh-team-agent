@@ -10,7 +10,7 @@ import { planWakes } from '../lib/host/waker.js';
 import { describeAttachments, findMentions, messageContent, normalizeAttachments, plainMentionLinks } from '../lib/domain/rich-message.js';
 import { attachmentAt, displayName, readAttachment, uploadAttachment } from '../lib/host/attachment-routes.js';
 
-// #65：主对话的「需求内容」= 文字 + 图片/文件 + @成员；文渊阁对话框与 DSH 标准会话共用这一份实现。
+// #65：主对话的「需求内容」= 文字 + 图片/文件 + @成员；Agent Team对话框与 DSH 标准会话共用这一份实现。
 const image = { type: 'image', attachment: { attachmentId: 'img-1', mediaType: 'image/png', bytes: 10, width: 4, height: 3, name: '报错.png' } };
 const file = { type: 'file', attachment: { attachmentId: 'f-1', bytes: 20, name: 'spec.pdf' } };
 const human = { kind: 'human', memberId: 'h1' };
@@ -61,7 +61,7 @@ test('an @ inserted by the DSH standard session composer (a dsh-session link) na
 });
 
 test('stream.post shows a DSH session @ as "@name" and records the mention', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-link-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-link-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_link', fsync: false });
 	try {
 		const service = new TeamService({ ledger });
@@ -78,7 +78,7 @@ test('stream.post shows a DSH session @ as "@name" and records the mention', asy
 });
 
 test('stream.post stores attachments and mentions, accepts an image-only message, and the ledger replays them', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-rich-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-rich-'));
 	const dir = join(root, 'ledger');
 	let ledger = openLedger({ dir, projectId: 'prj_rich', fsync: false });
 	try {
@@ -141,7 +141,7 @@ function fakeStore() {
 	};
 }
 const body = (bytes) => (async function* () { yield Buffer.from(bytes); })();
-const at = (query) => new URL(`http://x/ai-team/api/attachments?${query}`);
+const at = (query) => new URL(`http://x/agent-team/api/attachments?${query}`);
 
 test('uploads go into the DSH attachment store and come back as message blocks; reads follow the ledger only', async () => {
 	const store = fakeStore();
@@ -168,8 +168,8 @@ test('uploads go into the DSH attachment store and come back as message blocks; 
 
 test('index.js wires uploads, reads, wake content and activation through the one rich-message implementation', () => {
 	const index = readFileSync(new URL('../index.js', import.meta.url), 'utf8');
-	assert.match(index, /url\.pathname === '\/ai-team\/api\/attachments'\) \{\s*try \{\s*const result = await uploadAttachment\(\{ store: serviceOf\(ctx, 'attachments'\), req, url \}\)/);
-	assert.match(index, /url\.pathname === '\/ai-team\/api\/attachments\/content'/);
+	assert.match(index, /url\.pathname === '\/agent-team\/api\/attachments'\) \{\s*try \{\s*const result = await uploadAttachment\(\{ store: serviceOf\(ctx, 'attachments'\), req, url \}\)/);
+	assert.match(index, /url\.pathname === '\/agent-team\/api\/attachments\/content'/);
 	assert.match(index, /const wakeContent = async \(plan, member, options = \{\}\) => messageContent\(await wakePrompt\(plan, member, options\), plan\.attachments\);/);
 	assert.match(index, /prompt: await wakeContent\(plan, member, \{ includeThread:/);
 	assert.match(index, /\.\.\.\(Array\.isArray\(plan\.attachments\) \? \{ attachments: plan\.attachments \} : \{\}\)/);

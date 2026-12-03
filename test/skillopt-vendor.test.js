@@ -16,7 +16,7 @@ test('bundled SkillOpt registers its seven tools and unregisters on dispose', ()
 		},
 		shell: { execute: async () => ({ result: async () => ({ exitCode: 0 }) }) },
 		logger: { info() {} },
-	}, { backend: 'mock', project: 'E:/works/dsh-ai-team' });
+	}, { backend: 'mock', project: 'E:/works/agent-team' });
 	assert.equal(name, 'skillopt');
 	assert.deepEqual([...tools.keys()], [
 		'skillopt_status', 'skillopt_dry_run', 'skillopt_run', 'skillopt_adopt',

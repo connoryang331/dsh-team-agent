@@ -1,5 +1,5 @@
 /**
- * dsh-ai-team — Client half (M2.5 workbench).
+ * agent-team — Client half (M2.5 workbench).
  *
  * A three-pane project workbench rendered inside the DSH `main` slot:
  *   left  = page nav + Project tree + Agents
@@ -7,25 +7,25 @@
  *   right = Task Thread panel (discussion, acceptance, done receipt)
  *
  * UI references: docs/04 §4–§7/§10, docs/appendix/D §2–§3, docs/07 §4–§6.
- * The client reads `/ai-team/api/bootstrap` and the SSE change stream; every
- * write goes through `POST /ai-team/api/projects/:id/commands`. Without the
+ * The client reads `/agent-team/api/bootstrap` and the SSE change stream; every
+ * write goes through `POST /agent-team/api/projects/:id/commands`. Without the
  * endpoint it shows an honest error state with retry — no embedded demo data.
- * The registration contract (`sidebar.panellist` id `ai-team`, `main` key
- * `ai-team`) is unchanged.
+ * The registration contract (`sidebar.panellist` id `agent-team`, `main` key
+ * `agent-team`) is unchanged.
  *
  * Colors come from `--dsw-alias-*` only; radii/font steps from host tokens.
  */
 window.__ModuleLoader__.load({
-	id: '@suifei/dsh-ai-team',
+	id: '@connoryang331/agent-team',
 	factory(require) {
 		const React = require('react');
 		const h = React.createElement;
 		const NS = 'agentTeam';
-		const PKG = '@suifei/dsh-ai-team';
+		const PKG = '@connoryang331/agent-team';
 
 		const zh = {
-			panel: '文渊阁',
-			sessionBoard: '打开文渊阁看板',
+			panel: 'Agent Team',
+			sessionBoard: '打开 Agent Team 看板',
 			sessionProjectBoard: '打开「{project}」看板',
 			back: '项目总览',
 			inbox: '收件箱',
@@ -96,12 +96,12 @@ window.__ModuleLoader__.load({
 			streamDown: '实时更新已中断，界面可能滞后；正在自动重连…',
 			streamUp: '实时更新已恢复。',
 			loadFailedTitle: '工作台不可达',
-			loadFailedBody: 'bootstrap 接口（/ai-team）无法访问；请确认插件已启用后重试。',
-			bootFailure503: '文渊阁初始化失败。请查看宿主日志中的文渊阁启动错误，再点重试。',
-			bootConnection503: '宿主未提供插件所需的连接服务。请确认文渊阁装在当前使用的 profile，桌面应用用 desktop，浏览器用 web，然后重启对应的宿主。',
-			bootUnknown503: '宿主或文渊阁暂不可用。请先确认 DSH 的工作区或设置能否正常打开，再重试。',
+			loadFailedBody: 'bootstrap 接口（/agent-team）无法访问；请确认插件已启用后重试。',
+			bootFailure503: 'Agent Team初始化失败。请查看宿主日志中的Agent Team启动错误，再点重试。',
+			bootConnection503: '宿主未提供插件所需的连接服务。请确认Agent Team装在当前使用的 profile，桌面应用用 desktop，浏览器用 web，然后重启对应的宿主。',
+			bootUnknown503: '宿主或Agent Team暂不可用。请先确认 DSH 的工作区或设置能否正常打开，再重试。',
 			spike: 'Agent Team',
-			spikeTitle: '文渊阁 Agent Team 工作台：修书、校勘、纂辑；方向、验收与账本。',
+			spikeTitle: 'Agent Team 工作台：项目协作、任务分工、验收与账本。',
 			navAria: '页面导航',
 			menu: '目录',
 			menuAria: '打开项目与成员目录',
@@ -343,7 +343,7 @@ window.__ModuleLoader__.load({
 			tcSkillName: '技能名（英文/数字/-）', tcSkillBody: '技能正文（SKILL.md）', tcSkillDup: '已经装了同名技能', tcSave: '存为我的人才', tcSaving: '保存中…',
 			tcHostAdd: '添加 DSH 技能', tcHostPick: '选择已安装的技能', tcHostEmpty: '没有可添加的已安装技能', tcHostUnavailable: 'DSH 技能目录暂不可用，请确认宿主已加载技能服务后重试。',
 			tcHostFolder: '导入文件夹', tcHostArchive: '导入 ZIP / .skill', tcHostUserRoot: '完整技能包将安装到 DSH 个人技能目录。', tcHostProjectRoot: '完整技能包将安装到成员工作区的 DSH 技能目录。',
-			tcHostNoRoot: '请先在文渊阁设置成员或项目的工作目录。',
+			tcHostNoRoot: '请先在Agent Team设置成员或项目的工作目录。',
 			tcHostFolderType: '请选择包含 SKILL.md 的技能文件夹。', tcHostArchiveType: '请选择 .zip 或 .skill 文件。', tcHostPackLarge: '技能包超过上传容量上限，请精简资源后重试。',
 			tcHostImporting: '正在安装技能包…', tcHostImportFailed: '技能包导入失败（{error}）',
 			tcHostConflict: '技能 {name} 已存在或正在导入。可以从已安装技能中选择。', tcHostUnseen: 'DSH 未在目标目录识别到 {name}，请检查同名技能后重试。',
@@ -363,7 +363,7 @@ window.__ModuleLoader__.load({
 			peopleModelBatch: '批量配置模型', peopleModelTitle: '配置模型', peopleModelHint: '选中的成员在其所在的全部项目里改用这个模型；之后仍可在成员资料里单独改。', peopleModelPick: '应用到 {n} 位', peopleModelAll: '全选', peopleModelNone: '全不选', peopleModelApply: '应用', peopleModelNeed: '先选模型', peopleModelDone: '已为 {people} 位成员配置 {model}（成功 {done} 处，失败 {failed} 处）。',
 			talentOfficial: '在线', catalogNone: '在线人才库：未同步（当前用插件内置）', catalogAt: '在线人才库：v{version} · {time} 同步', catalogSync: '同步在线库', catalogSyncing: '同步中…', catalogSyncHint: '从官方在线人才库（npmmirror / jsDelivr）取最新的人才与团队；逐文件校验，失败不影响现有的。你自建或改过的人才不受影响。', catalogUpdated: '已同步到 v{version}（{files} 个文件）。', catalogLatest: '已是最新 v{version}。', catalogFailed: '同步失败：{error}', catalogClear: '退回内置', catalogClearConfirm: '删掉本机的在线人才库，退回插件内置版本？你自建或改过的人才不受影响。',
 			talentFork: '复制为可编辑', talentForkHint: '把这位内置人才复制成你自己的副本（同名遮盖内置），之后可装技能、进化技能；已招的成员下次激活就用副本。', talentForked: '已改', talentRestore: '恢复内置', talentRestoreConfirm: '删掉「{name}」的可编辑副本，恢复内置版？副本里装的、进化过的技能都会丢弃。', skillEvolve: '进化', skillEvolveHint: '让这位成员用 SkillOpt 优化这份技能：诊断最弱一维、改写、评审官盲评，好就保留，不好回退。', skillEvolveSent: '已私信 {name} 进化技能「{skill}」。', skillEvolveForked: '内置人才「{talent}」已复制为可编辑副本，并已私信 {name} 进化技能「{skill}」。', skillEvolveFailed: '技能进化没发出去：{error}',
-			talentHint: '挑一位人才预填表单，改名、换模型后再招进项目；自建人才放在 ~/.dsh/ai-team/catalog/user/talents/。',
+			talentHint: '挑一位人才预填表单，改名、换模型后再招进项目；自建人才放在 ~/.dsh/agent-team/catalog/user/talents/。',
 			memberHireFrom: '招自人才市场「{name}」v{version}：带入岗位、职责、人格与技能，可先修改再创建。',
 			dutyLead: '主理人',
 			dutyQa: '验收',
@@ -533,8 +533,8 @@ window.__ModuleLoader__.load({
 			doneNoInfo: '完成信息未记录',
 		};
 		const en = {
-			panel: 'Wenyuan Pavilion',
-			sessionBoard: 'Open Wenyuan Pavilion board',
+			panel: 'Agent Team',
+			sessionBoard: 'Open Agent Team board',
 			sessionProjectBoard: 'Open board for {project}',
 			back: 'Overview',
 			inbox: 'Inbox',
@@ -603,14 +603,14 @@ window.__ModuleLoader__.load({
 			fromDiscussion: 'Promoted from discussion',
 			loading: 'Loading…',
 			loadFailedTitle: 'Workbench unreachable',
-			loadFailedBody: 'The bootstrap endpoint (/ai-team) cannot be reached; confirm the plugin is enabled and retry.',
-			bootFailure503: 'Wenyuan Pavilion could not initialize. Check its startup error in the host log and retry.',
-			bootConnection503: 'The host connection service is unavailable. Check that Wenyuan Pavilion is installed in desktop for the desktop app or web for the browser, then restart that host.',
-			bootUnknown503: 'The host or Wenyuan Pavilion is unavailable. Check whether a DSH workspace or Settings opens, then retry.',
+			loadFailedBody: 'The bootstrap endpoint (/agent-team) cannot be reached; confirm the plugin is enabled and retry.',
+			bootFailure503: 'Agent Team could not initialize. Check its startup error in the host log and retry.',
+			bootConnection503: 'The host connection service is unavailable. Check that Agent Team is installed in desktop for the desktop app or web for the browser, then restart that host.',
+			bootUnknown503: 'The host or Agent Team is unavailable. Check whether a DSH workspace or Settings opens, then retry.',
 		streamDown: 'Live updates stopped; the view may lag while the stream reconnects…',
 		streamUp: 'Live updates are back.',
 			spike: 'Agent Team',
-			spikeTitle: 'Wenyuan Pavilion Agent Team workbench: compile, collate, edit; direction, acceptance and ledger.',
+			spikeTitle: 'Agent Team workbench: projects, collaboration, tasks, acceptance and ledger.',
 			navAria: 'Page navigation',
 			menu: 'Menu',
 			menuAria: 'Open the project and member menu',
@@ -853,7 +853,7 @@ window.__ModuleLoader__.load({
 			tcSkillName: 'Skill name (a-z, 0-9, -)', tcSkillBody: 'Skill body (SKILL.md)', tcSkillDup: 'That skill name is already staged', tcSave: 'Save as my talent', tcSaving: 'Saving…',
 			tcHostAdd: 'Add DSH skill', tcHostPick: 'Choose an installed skill', tcHostEmpty: 'No installed skills to add', tcHostUnavailable: 'The DSH skill catalog is unavailable. Make sure the host skill service is running, then try again.',
 			tcHostFolder: 'Import folder', tcHostArchive: 'Import ZIP / .skill', tcHostUserRoot: 'Skill packages will be installed in your DSH user skill directory.', tcHostProjectRoot: 'Skill packages will be installed in the member workspace’s DSH skill directory.',
-			tcHostNoRoot: 'Set an existing workspace for the member or project in Wenyuan.',
+			tcHostNoRoot: 'Set an existing workspace for the member or project in Agent Team.',
 			tcHostFolderType: 'Choose a skill folder that contains SKILL.md.', tcHostArchiveType: 'Choose a .zip or .skill file.', tcHostPackLarge: 'This package exceeds the upload size limit. Reduce its size and try again.',
 			tcHostImporting: 'Installing skill package…', tcHostImportFailed: 'Skill package import failed ({error})',
 			tcHostConflict: '{name} is already installed or being imported. Choose it from the installed skills.', tcHostUnseen: 'DSH could not resolve {name} in the selected directory. Check for a skill with the same name and try again.',
@@ -874,7 +874,7 @@ window.__ModuleLoader__.load({
 			peopleModelBatch: 'Set model for many', peopleModelTitle: 'Set model', peopleModelHint: 'The selected members switch to this model in every project they are in; each can still be changed in its profile.', peopleModelPick: 'Apply to {n}', peopleModelAll: 'All', peopleModelNone: 'None', peopleModelApply: 'Apply', peopleModelNeed: 'Pick a model first', peopleModelDone: 'Set {model} for {people} members ({done} ok, {failed} failed).',
 			talentOfficial: 'Online', catalogNone: 'Online catalog: not synced (using the built-in one)', catalogAt: 'Online catalog: v{version} · synced {time}', catalogSync: 'Sync online catalog', catalogSyncing: 'Syncing…', catalogSyncHint: 'Fetch the latest talents and teams from the official online catalog (npmmirror / jsDelivr); every file is verified, and a failed sync leaves the current one untouched. Your own and edited talents are not affected.', catalogUpdated: 'Synced to v{version} ({files} files).', catalogLatest: 'Already up to date (v{version}).', catalogFailed: 'Sync failed: {error}', catalogClear: 'Use built-in', catalogClearConfirm: 'Delete the local online catalog and go back to the built-in one? Your own and edited talents are not affected.',
 			talentFork: 'Make editable', talentForkHint: 'Copy this built-in talent into your own copy (same id, shadows the built-in) so you can install and evolve its skills; hired members use the copy on their next activation.', talentForked: 'Edited', talentRestore: 'Restore built-in', talentRestoreConfirm: 'Delete your editable copy of “{name}” and restore the built-in? Skills installed or evolved in the copy are discarded.', skillEvolve: 'Evolve', skillEvolveHint: 'Have this member optimize the skill with SkillOpt: diagnose the weakest dimension, rewrite, blind review by the reviewer; kept if better, reverted if not.', skillEvolveSent: 'Asked {name} to evolve the skill “{skill}”.', skillEvolveForked: 'Built-in talent “{talent}” was copied into an editable copy, and {name} was asked to evolve the skill “{skill}”.', skillEvolveFailed: 'Could not start skill evolution: {error}',
-			talentHint: 'Pick a talent to prefill the form, rename it or change the model, then hire. Your own talents live in ~/.dsh/ai-team/catalog/user/talents/.',
+			talentHint: 'Pick a talent to prefill the form, rename it or change the model, then hire. Your own talents live in ~/.dsh/agent-team/catalog/user/talents/.',
 			memberHireFrom: 'Hired from the talent market: “{name}” v{version}. Role, duty, personality and skills are filled in; edit before creating.',
 			dutyLead: 'Lead',
 			dutyQa: 'QA',
@@ -1837,7 +1837,7 @@ window.__ModuleLoader__.load({
 		}
 
 		/**
-		 * 头像：成员 / 人才按名字由插件本机画（/ai-team/api/avatar.svg，参数见 lib/domain/avatar.js），Human 用首字母。
+		 * 头像：成员 / 人才按名字由插件本机画（/agent-team/api/avatar.svg，参数见 lib/domain/avatar.js），Human 用首字母。
 		 * 只给名字时按当前项目成员表（AVATAR_INDEX）找参数；图片加载失败时退回首字母。
 		 */
 		function Avatar({ name, human, avatar, seed, size = 24 }) {
@@ -1852,7 +1852,7 @@ window.__ModuleLoader__.load({
 		}
 		/**
 		 * 头像参数挑选，左边实时预览。性别、年龄是分段按钮；种族按库的 GROUPS 分组下拉，画风下拉——
-		 * 取值来自当前加载的 hash-avatar（/ai-team/api/avatar/meta），库新增的取值没配中文名时显示原 id。
+		 * 取值来自当前加载的 hash-avatar（/agent-team/api/avatar/meta），库新增的取值没配中文名时显示原 id。
 		 * 人才新建、自定义成员、成员资料共用。
 		 */
 		function AvatarPicker({ t, value, seed, onChange }) {
@@ -2023,7 +2023,7 @@ window.__ModuleLoader__.load({
 
 		/** #65：主对话消息里的图片（缩略图，点开看原图）与文件（点击下载）；按账本 seq + 序号读回。 */
 		function MessageAttachments({ item }) {
-			const src = (index) => '/ai-team/api/attachments/content?' + new URLSearchParams({ project: item.projectId ?? '', seq: String(item.seq), index: String(index) }).toString();
+			const src = (index) => '/agent-team/api/attachments/content?' + new URLSearchParams({ project: item.projectId ?? '', seq: String(item.seq), index: String(index) }).toString();
 			return h('div', { className: 'at-msgfiles' }, item.attachments.map((block, index) => block.type === 'image'
 				? h('a', { key: index, className: 'at-msgimg', href: src(index), target: '_blank', rel: 'noopener', title: block.attachment?.name ?? '' },
 					h('img', { src: src(index), alt: block.attachment?.name ?? '', loading: 'lazy', width: block.attachment?.width, height: block.attachment?.height }))
@@ -2600,7 +2600,7 @@ window.__ModuleLoader__.load({
 
 		/**
 		 * 人员池总览（全局层，11-管理视角 §2）：按"人"聚合各项目身份。
-		 * 数据 = GET /ai-team/api/people（各项目账本 members/tasks 的只读聚合）。
+		 * 数据 = GET /agent-team/api/people（各项目账本 members/tasks 的只读聚合）。
 		 */
 		function PeoplePage({ t, people, error, loading, onOpenProject, onRefresh, localNames, onOpenPerson, onChatPerson, onConfigModel, onBindAlias, aliasDraft }) {
 			if (error) return h('div', { className: 'at-stream', role: 'alert' },
@@ -3410,7 +3410,7 @@ window.__ModuleLoader__.load({
 			const params = new URLSearchParams();
 			if (projectId) params.set('project', projectId);
 			if (memberId) params.set('member', memberId);
-			return '/ai-team/api/host-skills' + (params.size ? '?' + params : '');
+			return '/agent-team/api/host-skills' + (params.size ? '?' + params : '');
 		}
 		function skillImportKind(file) {
 			const name = file?.name ?? '';
@@ -3594,7 +3594,7 @@ window.__ModuleLoader__.load({
 			const set = (key) => (event) => setForm((f) => ({ ...f, [key]: event.target.value }));
 			React.useEffect(() => {
 				let live = true;
-				fetch('/ai-team/api/skills-install', { headers: { accept: 'application/json' } })
+				fetch('/agent-team/api/skills-install', { headers: { accept: 'application/json' } })
 					.then((r) => r.json()).then((b) => { if (live) setInstallable(Array.isArray(b && b.skills) ? b.skills : []); })
 					.catch(() => {});
 				return () => { live = false; };
@@ -3626,7 +3626,7 @@ window.__ModuleLoader__.load({
 				if (!form.name.trim() || busy) return;
 				setBusy(true); setError('');
 				try {
-					const res = await fetch('/ai-team/api/talents', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+					const res = await fetch('/agent-team/api/talents', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
 						...talentFormToBody(form),
 						...(seed?.model ? { model: seed.model } : {}),
 						...(savedId.current ? { id: savedId.current, overwrite: true } : {}),
@@ -3638,7 +3638,7 @@ window.__ModuleLoader__.load({
 					for (const sk of pending) {
 						if (sk.kind === 'host' || writtenSkills.current.has(sk)) continue;
 						const payload = sk.kind === 'fork' ? { name: sk.name, fromTalent: sk.fromTalent, fromSkill: sk.fromSkill } : sk.kind === 'member' ? { name: sk.name, fromProject: sk.fromProject, fromMember: sk.fromMember } : { name: sk.name, markdown: sk.markdown };
-						const r2 = await fetch('/ai-team/api/talents/' + encodeURIComponent(savedId.current) + '/skills', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+						const r2 = await fetch('/agent-team/api/talents/' + encodeURIComponent(savedId.current) + '/skills', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
 						const b2 = await r2.json().catch(() => null);
 						if (!r2.ok) throw new Error(((b2 && b2.error && b2.error.message) || ('HTTP ' + r2.status)) + '（' + sk.name + '）');
 						writtenSkills.current.add(sk);
@@ -3695,7 +3695,7 @@ window.__ModuleLoader__.load({
 				if (!body.name || body.members.length === 0 || busy) return;
 				setBusy(true); setError('');
 				try {
-					const res = await fetch('/ai-team/api/teams', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+					const res = await fetch('/agent-team/api/teams', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 					const out = await res.json().catch(() => null);
 					if (!res.ok) throw new Error((out && out.error && out.error.message) || ('HTTP ' + res.status));
 					onSaved(out.team);
@@ -3768,7 +3768,7 @@ window.__ModuleLoader__.load({
 				}
 				setEffortsLoading(true);
 				const query = '?provider=' + encodeURIComponent(routeProvider) + '&model=' + encodeURIComponent(routeModel);
-				fetch('/ai-team/api/model-efforts' + query, { headers: { accept: 'application/json' } })
+				fetch('/agent-team/api/model-efforts' + query, { headers: { accept: 'application/json' } })
 					.then(async (response) => {
 						const body = await response.json().catch(() => null);
 						if (!response.ok) throw new Error(body?.error?.message ?? ('HTTP ' + response.status));
@@ -3943,10 +3943,10 @@ window.__ModuleLoader__.load({
 
 		// <member-copy>
 		// 头像：插件本机按名字画（@suifei/hash-avatar 运行时从 npm 取 latest），人才与按原名招来的成员是同一张脸。
-		const AVATAR_ROUTE = '/ai-team/api/avatar.svg';
+		const AVATAR_ROUTE = '/agent-team/api/avatar.svg';
 		/** 库还没报上来之前认的取值（与 lib/domain/avatar.js 的 BASE_OPTIONS 同）。 */
 		const AVATAR_BASE_OPTIONS = { genders: ['male', 'female', 'neutral'], ages: ['baby', 'teen', 'youth', 'middle', 'old'], races: ['asian', 'white', 'black', 'brown', 'auto'], groups: { human: ['asian', 'white', 'black', 'brown', 'auto'] }, arts: ['flat'] };
-		/** 当前头像库：版本进图片地址（换版本即换地址，旧缓存不挡新图），可选值给挑选界面。由 /ai-team/api/avatar/meta 填。 */
+		/** 当前头像库：版本进图片地址（换版本即换地址，旧缓存不挡新图），可选值给挑选界面。由 /agent-team/api/avatar/meta 填。 */
 		const AVATAR_META = { version: '', options: AVATAR_BASE_OPTIONS };
 		function setAvatarMeta(body) {
 			const o = body && body.options;
@@ -4200,7 +4200,7 @@ window.__ModuleLoader__.load({
 		}
 
 		async function bootstrapResponseError(response, t) {
-			const label = 'HTTP ' + response.status + ' for /ai-team/api/bootstrap';
+			const label = 'HTTP ' + response.status + ' for /agent-team/api/bootstrap';
 			if (response.status !== 503) return new Error(label);
 			let code;
 			try { code = (await response.json())?.error?.code; } catch {}
@@ -4310,7 +4310,7 @@ window.__ModuleLoader__.load({
 			const riskSeqRef = React.useRef(0);
 			// R-18 任务事件历史（只读）。
 			function openTaskEvents(taskId) {
-				fetch(`/ai-team/api/projects/${encodeURIComponent(projectId || '')}/tasks/${encodeURIComponent(taskId)}/events`, { headers: { accept: 'application/json' } })
+				fetch(`/agent-team/api/projects/${encodeURIComponent(projectId || '')}/tasks/${encodeURIComponent(taskId)}/events`, { headers: { accept: 'application/json' } })
 					.then(async (response) => {
 						const payload = await response.json().catch(() => null);
 						if (!response.ok) throw new Error(payload?.error?.message ?? ('HTTP ' + response.status));
@@ -4323,7 +4323,7 @@ window.__ModuleLoader__.load({
 			// 拉取失败与「确实没有待验收」必须可区分（旧实现把失败写成空数组）。
 			const [pendingError, setPendingError] = React.useState('');
 			function loadPending() {
-				fetch('/ai-team/api/pending-acceptance', { headers: { accept: 'application/json' } })
+				fetch('/agent-team/api/pending-acceptance', { headers: { accept: 'application/json' } })
 					.then(async (response) => {
 						const payload = await response.json().catch(() => null);
 						if (!response.ok) throw new Error(payload?.error?.message ?? ('HTTP ' + response.status));
@@ -4334,7 +4334,7 @@ window.__ModuleLoader__.load({
 			}
 			function loadRisks() {
 				const seq = ++riskSeqRef.current;
-				fetch('/ai-team/api/risks' + (projectId ? '?project=' + encodeURIComponent(projectId) : ''), { headers: { accept: 'application/json' } })
+				fetch('/agent-team/api/risks' + (projectId ? '?project=' + encodeURIComponent(projectId) : ''), { headers: { accept: 'application/json' } })
 					.then(async (response) => {
 						const payload = await response.json().catch(() => null);
 						if (!response.ok) throw new Error(payload?.error?.message ?? ('HTTP ' + response.status));
@@ -4435,7 +4435,7 @@ window.__ModuleLoader__.load({
 			React.useEffect(() => {
 				let alive = true;
 				const controller = typeof AbortController === 'function' ? new AbortController() : null;
-				// The package is @suifei/dsh-ai-team; the Host prefix is /ai-team.
+				// The package is @connoryang331/agent-team; the Host prefix is /agent-team.
 				// 头像要按成员的来源人才取参数：进工作台（切项目）时顺带取人才列表（没设过头像的老成员靠它）。
 				void loadTalents();
 				// 头像库版本与可选值（首次启动时服务端会等库下载完，最多 15 秒）。
@@ -4445,7 +4445,7 @@ window.__ModuleLoader__.load({
 					const seq = ++loadSeqRef.current;
 					let lastError = null;
 					try {
-						const response = await fetch('/ai-team/api/bootstrap' + query, {
+						const response = await fetch('/agent-team/api/bootstrap' + query, {
 							headers: { accept: 'application/json' },
 							signal: controller ? controller.signal : undefined,
 						});
@@ -4486,7 +4486,7 @@ window.__ModuleLoader__.load({
 				let retryDelay = 2000;
 				const openStream = () => {
 					if (!alive || typeof EventSource !== 'function' || !projectId) return;
-					source = new EventSource('/ai-team/api/projects/' + encodeURIComponent(projectId) + '/events');
+					source = new EventSource('/agent-team/api/projects/' + encodeURIComponent(projectId) + '/events');
 					source.addEventListener('change', (raw) => {
 						if (!alive) return;
 						retryDelay = 2000;
@@ -4538,7 +4538,7 @@ window.__ModuleLoader__.load({
 
 			React.useEffect(() => {
 				let alive = true;
-				fetch('/ai-team/api/models', { headers: { accept: 'application/json' } })
+				fetch('/agent-team/api/models', { headers: { accept: 'application/json' } })
 					.then(async (response) => {
 						const body = await response.json().catch(() => null);
 						if (!response.ok) throw new Error(body?.error?.message ?? ('HTTP ' + response.status));
@@ -4721,12 +4721,12 @@ window.__ModuleLoader__.load({
 				}
 			}
 			// P17：人员池同人绑定（把另一个名字并到某人）——host 路由
-			// POST /ai-team/api/people-aliases，绑定后聚合按 personId 合并。
+			// POST /agent-team/api/people-aliases，绑定后聚合按 personId 合并。
 			function bindAlias(personName) {
 				const other = aliasName.trim();
 				const target = (personName ?? aliasTarget).trim();
 				if (!other || !target || other === target) { say(t('aliasRequired')); return; }
-				fetch('/ai-team/api/people-aliases', {
+				fetch('/agent-team/api/people-aliases', {
 					method: 'POST',
 					headers: { 'content-type': 'application/json', accept: 'application/json' },
 					body: JSON.stringify({ name: other, personId: target }),
@@ -4923,7 +4923,7 @@ window.__ModuleLoader__.load({
 				const seq = ++peopleSeqRef.current;
 				setPeopleLoading(true);
 				setPeopleError('');
-				fetch('/ai-team/api/people', { headers: { accept: 'application/json' } })
+				fetch('/agent-team/api/people', { headers: { accept: 'application/json' } })
 					.then(async (response) => {
 						const payload = await response.json().catch(() => null);
 						if (!response.ok) throw new Error(payload?.error?.message ?? ('HTTP ' + response.status));
@@ -5051,7 +5051,7 @@ window.__ModuleLoader__.load({
 				const seq = ++teamLoadSeqRef.current;
 				setTeamLoadError('');
 				try {
-					const response = await fetch('/ai-team/api/teams', { headers: { accept: 'application/json' } });
+					const response = await fetch('/agent-team/api/teams', { headers: { accept: 'application/json' } });
 					const body = await response.json().catch(() => null);
 					if (!response.ok) throw new Error((body && body.error && body.error.message) || ('HTTP ' + response.status));
 					if (seq !== teamLoadSeqRef.current) return;
@@ -5070,7 +5070,7 @@ window.__ModuleLoader__.load({
 				if (team.source !== 'user') return;
 				if (!(await askConfirm(t('teamDelete'), tf(t, 'teamDeleteConfirm', { name: team.name })))) return;
 				try {
-					const response = await fetch('/ai-team/api/teams/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: team.id }) });
+					const response = await fetch('/agent-team/api/teams/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: team.id }) });
 					const body = await response.json().catch(() => null);
 					if (!response.ok) throw new Error((body && body.error && body.error.message) || ('HTTP ' + response.status));
 					await loadTeams();
@@ -5139,7 +5139,7 @@ window.__ModuleLoader__.load({
 			async function reloadData(forProject = projectId) {
 				const seq = ++loadSeqRef.current;
 				const query = forProject ? '?project=' + encodeURIComponent(forProject) : '';
-				const response = await fetch('/ai-team/api/bootstrap' + query, { headers: { accept: 'application/json' } });
+				const response = await fetch('/agent-team/api/bootstrap' + query, { headers: { accept: 'application/json' } });
 				if (!response.ok) throw new Error('HTTP ' + response.status);
 				const next = normalizePayload(await response.json());
 				// A stale response (superseded by a newer load) must not land.
@@ -5147,7 +5147,7 @@ window.__ModuleLoader__.load({
 			}
 			async function runCommand(type, payload, targetProject = projectId) {
 				if (!targetProject) throw new Error(t('noProject'));
-				const response = await fetch('/ai-team/api/projects/' + encodeURIComponent(targetProject) + '/commands', {
+				const response = await fetch('/agent-team/api/projects/' + encodeURIComponent(targetProject) + '/commands', {
 					method: 'POST',
 					headers: { 'content-type': 'application/json', accept: 'application/json' },
 					body: JSON.stringify({ type, payload }),
@@ -5185,7 +5185,7 @@ window.__ModuleLoader__.load({
 			/** 每次打开弹窗现取：用户刚改了 talent.yml 也能立刻看到。 */
 			async function loadAvatarMeta() {
 				try {
-					const response = await fetch('/ai-team/api/avatar/meta?wait=15000', { headers: { accept: 'application/json' } });
+					const response = await fetch('/agent-team/api/avatar/meta?wait=15000', { headers: { accept: 'application/json' } });
 					const body = await response.json().catch(() => null);
 					if (!response.ok || !body) return;
 					setAvatarMeta(body);
@@ -5197,7 +5197,7 @@ window.__ModuleLoader__.load({
 			async function loadTalents() {
 				setTalentError('');
 				try {
-					const response = await fetch('/ai-team/api/talents', { headers: { accept: 'application/json' } });
+					const response = await fetch('/agent-team/api/talents', { headers: { accept: 'application/json' } });
 					const body = await response.json().catch(() => null);
 					if (!response.ok) throw new Error(body?.error?.message ?? ('HTTP ' + response.status));
 					setTalents(Array.isArray(body?.talents) ? body.talents : []);
@@ -5209,7 +5209,7 @@ window.__ModuleLoader__.load({
 			/** 第 3 步：在线人才库的本机状态（版本、同步时间）。 */
 			async function loadCatalogInfo() {
 				try {
-					const response = await fetch('/ai-team/api/catalog', { headers: { accept: 'application/json' } });
+					const response = await fetch('/agent-team/api/catalog', { headers: { accept: 'application/json' } });
 					const body = await response.json().catch(() => null);
 					if (response.ok) setCatalogInfo(body?.official ?? null);
 				} catch {}
@@ -5219,7 +5219,7 @@ window.__ModuleLoader__.load({
 				setCatalogBusy(true);
 				setCatalogNote('');
 				try {
-					const response = await fetch('/ai-team/api/catalog/sync', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+					const response = await fetch('/agent-team/api/catalog/sync', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
 					const body = await response.json().catch(() => null);
 					if (body && 'official' in body) setCatalogInfo(body.official ?? null);
 					if (!response.ok) throw new Error(body?.error?.message ?? ('HTTP ' + response.status));
@@ -5235,7 +5235,7 @@ window.__ModuleLoader__.load({
 				if (!(await askConfirm(t('catalogClear'), t('catalogClearConfirm')))) return;
 				setCatalogBusy(true);
 				try {
-					await fetch('/ai-team/api/catalog/clear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+					await fetch('/agent-team/api/catalog/clear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
 					setCatalogInfo(null);
 					setCatalogNote('');
 					await loadTalents();
@@ -5248,7 +5248,7 @@ window.__ModuleLoader__.load({
 			/** 2c：内置人才 fork 成可编辑副本（同 id 遮盖内置，已招成员下次激活读副本）。 */
 			async function forkTalent(talent) {
 				try {
-					const response = await fetch('/ai-team/api/talents/' + encodeURIComponent(talent.id) + '/fork', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+					const response = await fetch('/agent-team/api/talents/' + encodeURIComponent(talent.id) + '/fork', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
 					const body = await response.json().catch(() => null);
 					if (!response.ok) throw new Error(body?.error?.message ?? ('HTTP ' + response.status));
 					await loadTalents();
@@ -5260,7 +5260,7 @@ window.__ModuleLoader__.load({
 			async function restoreTalent(talent) {
 				if (!(await askConfirm(t('talentRestore'), tf(t, 'talentRestoreConfirm', { name: talent.name })))) return;
 				try {
-					const response = await fetch('/ai-team/api/talents/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: talent.id }) });
+					const response = await fetch('/agent-team/api/talents/delete', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: talent.id }) });
 					const body = await response.json().catch(() => null);
 					if (!response.ok) throw new Error(body?.error?.message ?? ('HTTP ' + response.status));
 					await loadTalents();
@@ -5272,7 +5272,7 @@ window.__ModuleLoader__.load({
 			async function evolveSkill(agent, name) {
 				setPEvolve('');
 				try {
-					const response = await fetch('/ai-team/api/projects/' + encodeURIComponent(projectId) + '/members/' + encodeURIComponent(agent.id) + '/skills/evolve', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) });
+					const response = await fetch('/agent-team/api/projects/' + encodeURIComponent(projectId) + '/members/' + encodeURIComponent(agent.id) + '/skills/evolve', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) });
 					const body = await response.json().catch(() => null);
 					if (!response.ok) throw new Error(body?.error?.message ?? ('HTTP ' + response.status));
 					setPEvolve(tf(t, body.forked ? 'skillEvolveForked' : 'skillEvolveSent', { name: agent.name, skill: body.skill, talent: body.talent || '' }));
@@ -5312,7 +5312,7 @@ window.__ModuleLoader__.load({
 			/** 存为人才：取服务端草稿（职责按身份判定、标出找不到正文的技能），在「新建人才」页预填。 */
 			async function openSaveAsTalent(source) {
 				try {
-					const response = await fetch('/ai-team/api/projects/' + encodeURIComponent(projectId) + '/members/' + encodeURIComponent(source.id) + '/talent-draft', { headers: { accept: 'application/json' } });
+					const response = await fetch('/agent-team/api/projects/' + encodeURIComponent(projectId) + '/members/' + encodeURIComponent(source.id) + '/talent-draft', { headers: { accept: 'application/json' } });
 					const body = await response.json().catch(() => null);
 					if (!response.ok) throw new Error((body && body.error && body.error.message) || ('HTTP ' + response.status));
 					setTalentInit(body);
@@ -5720,7 +5720,7 @@ window.__ModuleLoader__.load({
 					const name = file.name || (kind === 'image' ? 'image' : 'file');
 					setPendingFiles((list) => [...list, { id, kind, name, size: file.size, preview, status: 'uploading', block: null, error: '' }]);
 					const query = new URLSearchParams({ kind, name, ...(kind === 'image' ? { type: file.type } : {}) });
-					fetch('/ai-team/api/attachments?' + query.toString(), { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: file })
+					fetch('/agent-team/api/attachments?' + query.toString(), { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: file })
 						.then(async (response) => {
 							const body = await response.json().catch(() => null);
 							if (!response.ok || !body?.block) throw new Error(body?.error?.message ?? ('HTTP ' + response.status));
@@ -6630,7 +6630,7 @@ window.__ModuleLoader__.load({
 			React.useEffect(() => {
 				if (!sessionId) return;
 				const controller = new AbortController();
-				fetch('/ai-team/api/session-project?session=' + encodeURIComponent(sessionId), {
+				fetch('/agent-team/api/session-project?session=' + encodeURIComponent(sessionId), {
 					headers: { accept: 'application/json' },
 					signal: controller.signal,
 				})
@@ -6672,7 +6672,7 @@ window.__ModuleLoader__.load({
 				const entry = { projectId };
 				boardEntry = entry;
 				try {
-					layout().selectPanel('ai-team');
+					layout().selectPanel('agent-team');
 				} catch (error) {
 					if (boardEntry === entry) boardEntry = null;
 					console.error(PKG + ': opening session board failed', error);
@@ -6686,11 +6686,11 @@ window.__ModuleLoader__.load({
 				return h(Boundary, { t }, h(Workbench, { t, ctx, initialBoardProject: entry?.projectId }));
 			}
 			ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-				name: 'sidebar.panellist', id: 'ai-team', order: 25, label: () => ctx.locale.bind(NS)('panel'),
+				name: 'sidebar.panellist', id: 'agent-team', order: 25, label: () => ctx.locale.bind(NS)('panel'),
 			}, PanelIcon));
-			ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'ai-team' }, () => h(TeamPanel)));
+			ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'agent-team' }, () => h(TeamPanel)));
 			ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
-				name: 'conversation.session.header.actions', id: 'ai-team-board', order: 25,
+				name: 'conversation.session.header.actions', id: 'agent-team-board', order: 25,
 			}, (props) => typeof layout()?.selectPanel === 'function' && h(SessionBoardShortcut, { ...props, t, openBoard })));
 		}
 

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { loadSkillContext } from '../lib/runtime/skill-loader.js';
 
 test('loadSkillContext reads bounded profile skills and rejects traversal names', async (t) => {
-	const dir = mkdtempSync(join(tmpdir(), 'ai-team-skill-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-skill-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	mkdirSync(join(dir, 'skills', 'nuwa-skill'), { recursive: true });
 	writeFileSync(join(dir, 'skills', 'nuwa-skill', 'SKILL.md'), 'Use the nuwa workflow.\n' + 'x'.repeat(3000));

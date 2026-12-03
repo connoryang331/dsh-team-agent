@@ -18,7 +18,7 @@ const STREAM_DRAFT = (i) => ({
 });
 
 test('checkpoint: saveEvery writes floors, reopen replays nothing, lazy events read on demand', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'aiteam-ckpt-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-ckpt-'));
 	t.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const dir = join(root, 'ledger');
 	{
@@ -56,7 +56,7 @@ test('checkpoint: saveEvery writes floors, reopen replays nothing, lazy events r
 });
 
 test('checkpoint: corrupt file falls back to full replay with identical state', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'aiteam-ckpt-bad-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-ckpt-bad-'));
 	t.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const dir = join(root, 'ledger');
 	{
@@ -84,7 +84,7 @@ test('checkpoint: corrupt file falls back to full replay with identical state', 
 });
 
 test('fold caps: stream and thread entries stay bounded while headSeq/counts stay exact', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'aiteam-cap-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-cap-'));
 	t.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const dir = join(root, 'ledger');
 	const ledger = openLedger({ dir, projectId: 'prj_cap', fsync: false });
@@ -127,7 +127,7 @@ test('fold caps: stream and thread entries stay bounded while headSeq/counts sta
 });
 
 test('events stay unique when appends happen before the first events read', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'aiteam-dup-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-dup-'));
 	t.after(() => rm(root, { recursive: true, force: true }));
 	const dir = join(root, 'ledger');
 	{

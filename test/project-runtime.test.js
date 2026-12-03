@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { ProjectRuntime } from '../lib/host/project-runtime.js';
 
 test('ProjectRuntime owns one ledger and reopens the same Project', async (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'ai-team-runtime-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-runtime-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 
 	const first = await ProjectRuntime.open({ rootDir: root, projectId: 'p1' });
@@ -44,7 +44,7 @@ test('ProjectRuntime owns one ledger and reopens the same Project', async (t) =>
 });
 
 test('legacy default names are upgraded once without touching custom names', async (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'ai-team-runtime-legacy-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-runtime-legacy-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const first = await ProjectRuntime.open({ rootDir: root, projectId: 'p3' });
 	await first.service.dispatch({

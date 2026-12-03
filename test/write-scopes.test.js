@@ -44,7 +44,7 @@ test('idle staffing skips cards whose scope clashes with work in progress', () =
 });
 
 test('team create passes writeScopes and blockedBy through; cards show them; the description states the split rules', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'aiteam-scopes-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-scopes-'));
 	try {
 		const runtime = await ProjectRuntime.open({ rootDir: root });
 		const service = runtime.service;

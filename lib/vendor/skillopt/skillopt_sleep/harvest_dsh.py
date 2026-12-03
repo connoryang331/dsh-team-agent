@@ -17,7 +17,7 @@ Schema (DSH session v4, ``packages/core/session/src/types.ts``):
         kept, ``reasoning`` (private) is skipped;
       - ``tool/call``: ``data.name`` (arguments are never copied).
 
-AI-team member sessions are ordinary DSH sessions opened in the team's
+Agent Team member sessions are ordinary DSH sessions opened in the team's
 workspace, so they match the invoked project like any other session.
 
 This module performs NO writes and NO network calls.
@@ -47,22 +47,22 @@ DECODER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dsh_decode.m
 # ``user/message`` sources that carry intent (counted on il2c, 11-16: a member
 # session holds 1 ``user`` prompt and 37 ``agent-message`` relays):
 #   * ``user`` — the human's own prompt;
-#   * ``agent-message`` — messages relayed from another session; AI-team task
+#   * ``agent-message`` — messages relayed from another session; Agent Team task
 #     wakes reach members this way ("Agent lead sent a message: … Team event: …");
-#   * ``ai-team`` — the plugin's in-turn correction (e.g. an action deferred to a
+#   * ``agent-team`` — the plugin's in-turn correction (e.g. an action deferred to a
 #     clock time); it is kept and also recorded as negative feedback, because it
 #     marks the preceding reply as the wrong way to work.
 # Host bookkeeping (``time-context``, ``runtime-context``, ``skill-catalog``,
 # ``agent-instructions``, ``subagent-settled``, ``tool-jobs``, …) is not intent.
-_INTENT_SOURCES = {"", "user", "agent-message", "ai-team"}
-# Label prefix of the AI-team plugin's SkillOpt subagents (subagent/descriptor).
+_INTENT_SOURCES = {"", "user", "agent-message", "agent-team"}
+# Label prefix of the Agent Team plugin's SkillOpt subagents (subagent/descriptor).
 _ENGINE_LABEL_PREFIX = "skillopt-"
 # A session whose opening request works on the engine's handoff files is engine
 # work too, whoever spawned it: il2c night 8 had the PMO, woken by every answer
 # child, dispatch 23 subagents of its own ("read PROMPTS.md, id …").
 _ENGINE_WORK = re.compile(r"\.skillopt-sleep-handoff")
 _RELAY_PREFIX = re.compile(r"^Agent \S+ sent a message:\s*")
-# AI-team activation prompts start with the member's identity block
+# Agent Team activation prompts start with the member's identity block
 # (``memberIdentity`` in lib/domain/member-profile.js: "你是 <名>（<角色>）。"
 # plus personality / skills / notes lines, then a blank line, then the
 # prompt). Mined as intent, the identity is what every member session "asks
@@ -207,8 +207,8 @@ def digest_dsh_session(path: str, *, node: str, project: str = "") -> Optional[S
                     return None
                 user_prompts.append(text)
                 feedback.extend(_detect_feedback(text))
-                if kind == "ai-team":
-                    feedback.append("neg:ai-team-correction")
+                if kind == "agent-team":
+                    feedback.append("neg:agent-team-correction")
             elif rtype == "assistant/message":
                 message = data.get("message") if isinstance(data.get("message"), dict) else {}
                 n_asst += 1

@@ -17,7 +17,7 @@ import { describeWake, planWakes } from '../lib/host/waker.js';
 const human = { kind: 'human', memberId: 'h1' };
 
 async function withTeam(run) {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-voice-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-voice-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_v', fsync: false });
 	const service = new TeamService({ ledger });
 	try {

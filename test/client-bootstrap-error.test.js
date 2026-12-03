@@ -13,7 +13,7 @@ const t = (key) => key;
 test('recognized bootstrap 503 codes offer specific next steps without raw server details', async () => {
 	for (const [code, key] of [['BOOT_FAILED', 'bootFailure503'], ['E_TRUST_FENCE_UNAVAILABLE', 'bootConnection503']]) {
 		const result = await describe({ status: 503, json: async () => ({ error: { code, details: 'not for display' } }) }, t);
-		assert.equal(result.message, 'HTTP 503 for /ai-team/api/bootstrap (' + code + '). ' + key);
+		assert.equal(result.message, 'HTTP 503 for /agent-team/api/bootstrap (' + code + '). ' + key);
 	}
 });
 
@@ -25,18 +25,18 @@ test('connection errors point both locales to the built-in desktop and web profi
 	for (const locale of locales) {
 		const result = await describe({ status: 503, json: async () => ({ error: { code: 'E_TRUST_FENCE_UNAVAILABLE' } }) }, (key) => locale[key]);
 		assert.match(result.message, /desktop\b.*\bweb\b/);
-		assert.doesNotMatch(result.message, /独立|dedicated|ai-team profile/);
+		assert.doesNotMatch(result.message, /独立|dedicated|agent-team profile/);
 	}
 });
 
 test('empty or unrecognized bootstrap 503 stays unattributed', async () => {
 	for (const json of [async () => { throw new SyntaxError('empty'); }, async () => ({ error: { code: 'unexpected' } })]) {
 		const result = await describe({ status: 503, json }, t);
-		assert.equal(result.message, 'HTTP 503 for /ai-team/api/bootstrap. bootUnknown503');
+		assert.equal(result.message, 'HTTP 503 for /agent-team/api/bootstrap. bootUnknown503');
 	}
 });
 
 test('non-503 bootstrap failure keeps the existing status and path', async () => {
 	const result = await describe({ status: 403, json: () => assert.fail('should not parse') }, t);
-	assert.equal(result.message, 'HTTP 403 for /ai-team/api/bootstrap');
+	assert.equal(result.message, 'HTTP 403 for /agent-team/api/bootstrap');
 });

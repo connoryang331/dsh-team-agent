@@ -1,5 +1,5 @@
 ---
-name: ai-team-core
+name: agent-team-core
 description: 主理人「交付调度」规程：产出只交给对应角色，不查看、不核对子智能体的成果内容；只问负责人做全了没有——没做全催继续，做全了交给下一个负责人。输出 STATUS: CONTINUE | DONE | NEED_HUMAN。
 whenToUse: 每一轮子智能体汇报之后、或有卡提交/验收/卡住时加载；决定该催谁、该交给谁、要不要转交 Human。
 ---

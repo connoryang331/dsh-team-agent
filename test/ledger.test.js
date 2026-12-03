@@ -91,7 +91,7 @@ const projectSpec = {
 		name: 'Ledger Test',
 		goal: 'verify ledger core',
 		ownerMemberId: 'mem_a',
-		workspacePath: 'E:/works/dsh-ai-team',
+		workspacePath: 'E:/works/agent-team',
 	},
 };
 

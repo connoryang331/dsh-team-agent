@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { ProjectRegistry } from '../lib/host/project-registry.js';
 
 test('ProjectRegistry persists projects and the active project atomically', (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'ai-team-registry-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-registry-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const registry = ProjectRegistry.load(root);
 	assert.equal(registry.activeProjectId, 'prj_main');
@@ -22,7 +22,7 @@ test('ProjectRegistry persists projects and the active project atomically', (t) 
 });
 
 test('setWorkspace updates the index once and is idempotent', (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'aiteam-reg-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-reg-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const registry = ProjectRegistry.load(root, { defaultWorkspacePath: '' });
 	assert.equal(registry.list()[0].workspacePath ?? '', '');
@@ -37,7 +37,7 @@ test('setWorkspace updates the index once and is idempotent', (t) => {
 test('a deleted default project stays deleted as long as other projects exist', (t) => {
 	// 实机事故：用户删掉 prj_main 后它被静默复活（load 只要发现缺少默认项目就 unshift）。
 	// 默认项目只应在「一个项目都没有」时播种。
-	const root = mkdtempSync(join(tmpdir(), 'aiteam-reg-remove-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-reg-remove-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const file = join(root, 'projects.json');
 	writeFileSync(file, JSON.stringify({

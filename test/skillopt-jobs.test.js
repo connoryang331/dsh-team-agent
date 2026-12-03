@@ -75,7 +75,7 @@ test('jobs: settled detection is tolerant of the activation shapes', () => {
 });
 
 test('adopt gate: paired-keep record must match the current proposal', async () => {
-	const dir = mkdtempSync(join(tmpdir(), 'ai-team-records-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-records-'));
 	try {
 		const pair = { before: 'OLD', after: 'NEW', skillPath: join(dir, 'skills', 'demo', 'SKILL.md') };
 		const gate = createAdoptGate({

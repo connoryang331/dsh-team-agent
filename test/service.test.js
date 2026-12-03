@@ -11,7 +11,7 @@ const a1 = { kind: 'agent', memberId: 'a1' };
 const a2 = { kind: 'agent', memberId: 'a2' };
 
 test('TeamService blocks duplicate tasks and a second claim while QA is pending', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-guards-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-guards-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_guard', fsync: false });
 	const service = new TeamService({ ledger });
 	try {
@@ -63,7 +63,7 @@ test('TeamService blocks duplicate tasks and a second claim while QA is pending'
 });
 
 test('TeamService drives a real ledger from project setup to accepted task and thread', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-service-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-service-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_test', fsync: false });
 	const service = new TeamService({ ledger });
 	try {
@@ -241,7 +241,7 @@ test('TeamService drives a real ledger from project setup to accepted task and t
 });
 
 test('command validation rejects duplicate ids, forged assignees, missing workspaces and cross-member acks', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-validation-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-validation-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_val', fsync: false });
 	const service = new TeamService({ ledger });
 	const rejects = (promise, code) => assert.rejects(promise, (error) => error.code === code);
@@ -300,7 +300,7 @@ test('command validation rejects duplicate ids, forged assignees, missing worksp
 });
 
 test('member.config.update cannot widen its own allow-list', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-policy-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-policy-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_pol', fsync: false });
 	const service = new TeamService({ ledger, memberConfigPolicy: { allowedModels: ['m1'] } });
 	try {
@@ -326,7 +326,7 @@ test('member.config.update cannot widen its own allow-list', async () => {
 });
 
 test('bootstrap rejects an unknown project and every decision question must be answered', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-bootstrap-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-bootstrap-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_boot', fsync: false });
 	const service = new TeamService({ ledger });
 	try {
@@ -370,7 +370,7 @@ test('bootstrap rejects an unknown project and every decision question must be a
 });
 
 test('bootstrap stream entries carry the author name the client renders', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-stream-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-stream-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_stream', fsync: false });
 	const service = new TeamService({ ledger });
 	try {

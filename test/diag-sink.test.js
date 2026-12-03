@@ -13,7 +13,7 @@ import { createServer } from 'node:http';
 import { apply } from '../index.js';
 
 test('a corrupt projects.json lands in the diagnostic log as registry.corrupt.fail', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-diag-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-diag-'));
 	// 诊断 logger 的写入是串行排队、可能在用例结束后仍在落盘：删除临时目录要允许
 	// 重试，否则会以 ENOTEMPTY 失败（这是夹具清理，不是产品行为）。
 	t.after(async () => {
@@ -30,7 +30,7 @@ test('a corrupt projects.json lands in the diagnostic log as registry.corrupt.fa
 		process.env.DSH_PROFILE = previousProfile;
 	});
 	// 预置一个损坏的 projects.json：ProjectRegistry.load 会改名保留并 console.error。
-	const dataDir = join(root, 'ai-team', 'diagtest');
+	const dataDir = join(root, 'agent-team', 'diagtest');
 	await mkdir(dataDir, { recursive: true });
 	await writeFile(join(dataDir, 'projects.json'), '{ this is not json', 'utf8');
 
@@ -72,7 +72,7 @@ test('a corrupt projects.json lands in the diagnostic log as registry.corrupt.fa
 		await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 		// 触发一次 bootstrap，确保 boot 已完成、诊断行已排队落盘。
 		const { port } = server.address();
-		const response = await fetch(`http://127.0.0.1:${port}/ai-team/api/health`);
+		const response = await fetch(`http://127.0.0.1:${port}/agent-team/api/health`);
 		assert.equal(response.status, 200);
 
 		let rows = [];
@@ -96,7 +96,7 @@ test('a corrupt projects.json lands in the diagnostic log as registry.corrupt.fa
 });
 
 async function bootRows(t, preset) {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-refused-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-refused-'));
 	t.after(async () => {
 		for (let attempt = 0; attempt < 5; attempt += 1) {
 			try { await rm(root, { recursive: true, force: true }); return; } catch { await new Promise((resolve) => setTimeout(resolve, 50)); }

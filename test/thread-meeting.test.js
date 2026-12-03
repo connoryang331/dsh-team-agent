@@ -15,7 +15,7 @@ import { createTeamTool } from '../lib/host/member-tools.js';
 const human = { kind: 'human', memberId: 'h1' };
 
 test('concurrent meeting replies all land; late ones get the entries they missed', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-meeting-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-meeting-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_m', fsync: false });
 	const service = new TeamService({ ledger });
 	try {

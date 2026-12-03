@@ -17,7 +17,7 @@ test('a Windows path is rejected on a POSIX host and translated for WSL', () => 
 });
 
 test('UNC paths cannot be used by a Linux host', () => {
-	const result = checkWorkspacePath('\\\\wsl.localhost\\Ubuntu-26.04\\home\\suifei', { platform: 'linux', wsl: true });
+	const result = checkWorkspacePath('\\\\wsl.localhost\\Ubuntu-26.04\\home\\test-user', { platform: 'linux', wsl: true });
 	assert.equal(result.ok, false);
 	assert.equal(result.code, 'E_PLATFORM_PATH');
 	assert.match(result.message, /UNC/);
@@ -25,7 +25,7 @@ test('UNC paths cannot be used by a Linux host', () => {
 
 test('native paths pass on both families, and Windows rejects POSIX absolutes', () => {
 	assert.deepEqual(checkWorkspacePath('/mnt/d/works/localservice', { platform: 'linux', wsl: true }), { ok: true });
-	assert.deepEqual(checkWorkspacePath('/home/suifei/works', { platform: 'linux', wsl: false }), { ok: true });
+	assert.deepEqual(checkWorkspacePath('/home/test-user/works', { platform: 'linux', wsl: false }), { ok: true });
 	assert.deepEqual(checkWorkspacePath('D:/works/localservice', { platform: 'win32' }), { ok: true });
 	// 反过来也拦：把 WSL 的 /mnt/… 粘到 Windows 上同样指错地方（Node 会解释成当前盘根）。
 	const inverted = checkWorkspacePath('/mnt/d/works', { platform: 'win32' });

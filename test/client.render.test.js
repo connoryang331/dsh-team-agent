@@ -202,7 +202,7 @@ test('session header keeps the board shortcut scoped to the current session', as
 		slots: {
 			inject(name, register) { register(); },
 			register(options, render) {
-				if (options.id === 'ai-team-board') renderHeader = render;
+				if (options.id === 'agent-team-board') renderHeader = render;
 			},
 		},
 	});
@@ -227,7 +227,7 @@ test('session header keeps the board shortcut scoped to the current session', as
 	assert.equal(button.props['aria-label'], 'sessionProjectBoard');
 	assert.equal(button.props['data-running'], true);
 	button.props.onClick();
-	assert.deepEqual(panels, ['ai-team']);
+	assert.deepEqual(panels, ['agent-team']);
 	assert.equal(render('ordinary-session'), null, 'changing sessions hides the previous shortcut immediately');
 });
 
@@ -257,19 +257,19 @@ test('headless render: workbench main path evaluates every component without ref
 		fetch: async (url, options) => {
 			const path = String(url).split('?')[0];
 			const ok = (body) => ({ ok: true, status: 200, json: async () => body });
-			if (path === '/ai-team/api/bootstrap') {
+			if (path === '/agent-team/api/bootstrap') {
 				if (String(url).endsWith('prj_other')) return ok({ ...BOOTSTRAP, project: BOOTSTRAP.projects[1], agents: [{ id: 'a3', name: '新成员', status: 'idle' }] });
 				return ok(bootstrap);
 			}
-			if (path === '/ai-team/api/projects/prj_t/commands') {
+			if (path === '/agent-team/api/projects/prj_t/commands') {
 				assert.deepEqual(JSON.parse(options.body), { type: 'project.activate', payload: { projectId: 'prj_other' } });
 				return ok({});
 			}
-			if (path === '/ai-team/api/models') return ok(MODELS);
-			if (path === '/ai-team/api/pending-acceptance') return ok(PENDING);
-			if (path === '/ai-team/api/risks') return ok(RISKS);
-			if (path === '/ai-team/api/people') return ok(PEOPLE);
-			if (path === '/ai-team/api/teams') return ok({ defaultTeam: 'default', teams: [
+			if (path === '/agent-team/api/models') return ok(MODELS);
+			if (path === '/agent-team/api/pending-acceptance') return ok(PENDING);
+			if (path === '/agent-team/api/risks') return ok(RISKS);
+			if (path === '/agent-team/api/people') return ok(PEOPLE);
+			if (path === '/agent-team/api/teams') return ok({ defaultTeam: 'default', teams: [
 				{ id: 'default', name: '内置预设', source: 'builtin', members: [] },
 				{ id: 'custom', name: '自建预设', source: 'user', members: [] },
 			] });
@@ -278,7 +278,7 @@ test('headless render: workbench main path evaluates every component without ref
 	};
 	vm.runInNewContext(source, sandbox, { filename: 'client.js' });
 	const definition = sandboxBox.captured;
-	assert.equal(definition.id, '@suifei/dsh-ai-team');
+	assert.equal(definition.id, '@connoryang331/agent-team');
 
 	const mod = definition.factory(() => React);
 	let mainRender = null;

@@ -18,7 +18,7 @@ import { installDiagSink } from '../lib/diaglog.js';
 const human = { kind: 'human', memberId: 'mem_human' };
 
 async function makeService(t, workspacePath = undefined) {
-	const root = mkdtempSync(join(tmpdir(), 'aiteam-batch-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-batch-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	// 项目必须带工作目录（服务端强制）；默认给一个真实临时目录。
 	const projectWorkspace = workspacePath === undefined ? join(root, 'ws') : workspacePath;
@@ -80,7 +80,7 @@ test('rubric counting is not inflated by capture groups', () => {
 });
 
 test('writeJob lands atomically and leaves no temp file behind', (t) => {
-	const dir = mkdtempSync(join(tmpdir(), 'aiteam-jobs-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-jobs-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	writeJob(dir, { id: 'job_1', state: 'judging', createdAt: 1 });
 	const files = readdirSync(join(dir, '.skillopt-sleep', 'jobs')).sort();
@@ -147,7 +147,7 @@ test('a retired member can be neither failed nor re-failed by a late LLM error',
 });
 
 test('a done job is never overwritten by a later failure', (t) => {
-	const dir = mkdtempSync(join(tmpdir(), 'aiteam-jobs2-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-jobs2-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	writeJob(dir, { id: 'job_d', state: 'judging', createdAt: 1 });
 	writeJob(dir, { id: 'job_d', state: 'done', createdAt: 1, decision: { verdict: 'keep' } });
@@ -171,7 +171,7 @@ test('request attempts are counted per request window, not per member lifetime',
 });
 
 test('member skills are found across several skill roots', async (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'aiteam-skillroots-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-skillroots-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const projectDsh = join(root, 'project', '.dsh');
 	const userDsh = join(root, 'userdsh');
@@ -244,7 +244,7 @@ test('project.repair is Human-only and rebuilds the projection', async (t) => {
 
 test('stepJob does not require vcs.backup and freezes a failed job', async (t) => {
 	const { stepJob } = await import('../lib/skillopt/job-runner.js');
-	const dir = mkdtempSync(join(tmpdir(), 'aiteam-runner-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-runner-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	const skillPath = join(dir, 'SKILL.md');
 	writeFileSync(skillPath, 'before text', 'utf8');
@@ -286,7 +286,7 @@ test('PMO auto-answer skips a decision item that has no structured questions', a
 });
 
 test('recoverCheckpoint can write the checkpoint it just replayed', async (t) => {
-	const dir = mkdtempSync(join(tmpdir(), 'aiteam-ckpt-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-ckpt-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	const writer = new LedgerWriter({ dir, projectId: 'prj_c', fsync: false, lock: false });
 	t.after(() => writer.close());
@@ -300,7 +300,7 @@ test('recoverCheckpoint can write the checkpoint it just replayed', async (t) =>
 });
 
 test('a junction inside the workspace cannot smuggle an outside report file', async (t) => {
-	const root = mkdtempSync(join(tmpdir(), 'aiteam-link-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-link-'));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	const outside = join(root, 'outside');
 	const workspace = join(root, 'ws');
@@ -361,7 +361,7 @@ test('project.repair reports the accepted range and any seq gaps', async (t) => 
 	assert.deepEqual(result.seqGaps, [], 'a healthy ledger has no gaps');
 });
 
-test('library failures reach the shared diagnostic sink and are written as .fail rows', async (t) => {	const dir = mkdtempSync(join(tmpdir(), 'aiteam-sink-'));
+test('library failures reach the shared diagnostic sink and are written as .fail rows', async (t) => {	const dir = mkdtempSync(join(tmpdir(), 'agent-team-sink-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	const rows = [];
 	const remove = installDiagSink((row) => rows.push(row));

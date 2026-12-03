@@ -51,7 +51,7 @@ test('creates a Team Host Agent and never archives it', async () => {
 		agents: {
 			roots: () => [],
 			create: async (options) => {
-				assert.equal(options.meta.cwd, 'E:/works/dsh-ai-team');
+				assert.equal(options.meta.cwd, 'E:/works/agent-team');
 				assert.deepEqual(options.agentOptions, { provider: 'deepseek', model: 'deepseek-chat' });
 				return { agent: { id: options.sessionId }, dispose: async () => { disposed.push(options.sessionId); } };
 			},
@@ -62,7 +62,7 @@ test('creates a Team Host Agent and never archives it', async () => {
 			archiveSession: async (id) => { archived.push(id); },
 			unarchiveSession: async (id) => { unarchived.push(id); },
 		},
-		cwd: 'E:/works/dsh-ai-team',
+		cwd: 'E:/works/agent-team',
 		newSessionId: () => 'session-team-host-1',
 	});
 	assert.equal(result.created, true);
@@ -90,7 +90,7 @@ test('unarchives a Team Host archived by an earlier revision', async () => {
 			unarchiveSession: async (id) => { unarchived.push(id); },
 		},
 		resumeSessionId: 'session-host-persisted',
-		cwd: 'E:/works/dsh-ai-team',
+		cwd: 'E:/works/agent-team',
 	});
 	assert.deepEqual(unarchived, ['session-host-persisted']);
 });
@@ -109,7 +109,7 @@ test('resumes the persisted Team Host instead of creating a new parent', async (
 		},
 		workspaceRegistry: { archivedSessionIds: [], unarchiveSession: async () => {} },
 		resumeSessionId: 'session-host-persisted',
-		cwd: 'E:/works/dsh-ai-team',
+		cwd: 'E:/works/agent-team',
 	});
 	assert.equal(result.agent.id, 'session-host-persisted');
 	assert.equal(result.resumed, true);
@@ -117,7 +117,7 @@ test('resumes the persisted Team Host instead of creating a new parent', async (
 });
 
 test('a persisted Host whose cwd is the plugin data dir is replaced, not reused', async () => {
-	// 实机事故：2026-11-09 创建的 host 会话记着 `…/.dsh/ai-team/default`，成员子会话
+	// 实机事故：2026-11-09 创建的 host 会话记着 `…/.dsh/agent-team/default`，成员子会话
 	// 继承它，于是 30 个会话都在插件数据目录里干活、attachSession 每天被拒上百次。
 	// 复用时必须核对 cwd：不一致就释放旧 host 并新建一条，让子会话拿到正确目录。
 	const disposed = [];
@@ -131,7 +131,7 @@ test('a persisted Host whose cwd is the plugin data dir is replaced, not reused'
 				return { agent: { id: options.sessionId }, dispose: async () => {} };
 			},
 			resume: async ({ resumeSessionId }) => ({
-				agent: { id: resumeSessionId, session: { header: { cwd: 'C:\\Users\\u\\.dsh\\ai-team\\default' } } },
+				agent: { id: resumeSessionId, session: { header: { cwd: 'C:\\Users\\u\\.dsh\\agent-team\\default' } } },
 				dispose: async () => { disposed.push(resumeSessionId); },
 			}),
 		},

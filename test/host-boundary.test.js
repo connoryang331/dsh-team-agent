@@ -62,7 +62,7 @@ async function call(route, method, url, body) {
 }
 
 async function withHome(fn) {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-boundary-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-boundary-'));
 	const previousHome = process.env.DSH_HOME;
 	const previousProfile = process.env.DSH_PROFILE;
 	process.env.DSH_HOME = root;
@@ -81,7 +81,7 @@ test('every route passes the connection trust fence; a rejected request changes 
 	await withHome(async () => {
 		const trusted = makeCtx();
 		apply(trusted.ctx);
-		const before = await call(trusted.routes[0], 'GET', '/ai-team/api/health');
+		const before = await call(trusted.routes[0], 'GET', '/agent-team/api/health');
 		assert.equal(before.status, 200, JSON.stringify(before.body));
 		const projectId = before.body.projectId;
 		const events = before.body.ledger.events;
@@ -90,9 +90,9 @@ test('every route passes the connection trust fence; a rejected request changes 
 		for (const rejection of [401, 403]) {
 			const fenced = makeCtx({ connection: { rejection } });
 			apply(fenced.ctx);
-			const read = await call(fenced.routes[0], 'GET', '/ai-team/api/bootstrap');
+			const read = await call(fenced.routes[0], 'GET', '/agent-team/api/bootstrap');
 			assert.equal(read.status, rejection, 'reads are fenced too (DNS rebinding reads the board)');
-			const write = await call(fenced.routes[0], 'POST', `/ai-team/api/projects/${projectId}/commands`, {
+			const write = await call(fenced.routes[0], 'POST', `/agent-team/api/projects/${projectId}/commands`, {
 				type: 'stream.post', payload: { projectId, body: 'cross-site' },
 			});
 			assert.equal(write.status, rejection);
@@ -102,14 +102,14 @@ test('every route passes the connection trust fence; a rejected request changes 
 
 		const missing = makeCtx({ connection: null });
 		apply(missing.ctx);
-		const unfenced = await call(missing.routes[0], 'GET', '/ai-team/api/health');
+		const unfenced = await call(missing.routes[0], 'GET', '/agent-team/api/health');
 		assert.equal(unfenced.status, 503, 'no fence, no service: never fail open');
 		assert.equal(unfenced.body.error.code, 'E_TRUST_FENCE_UNAVAILABLE');
 		await missing.dispose();
 
 		const after = makeCtx();
 		apply(after.ctx);
-		const check = await call(after.routes[0], 'GET', '/ai-team/api/health');
+		const check = await call(after.routes[0], 'GET', '/agent-team/api/health');
 		assert.equal(check.body.ledger.events, events, 'no rejected command reached the ledger');
 		await after.dispose();
 	});
@@ -123,7 +123,7 @@ test('a composition disposed before boot settles releases its ledgers and wires 
 		await first.dispose();
 		const second = makeCtx();
 		apply(second.ctx);
-		const result = await call(second.routes[0], 'GET', '/ai-team/api/health');
+		const result = await call(second.routes[0], 'GET', '/agent-team/api/health');
 		assert.equal(result.status, 200, JSON.stringify(result.body));
 		assert.equal(result.body.ok, true);
 		await second.dispose();
@@ -143,8 +143,8 @@ function everyApiPath() {
 test('GHSA-rw5w-8w2v-8rc5: every registered route and every API path in index.js is fenced before any handling, for every method', async () => {
 	const { literals, patterns } = everyApiPath();
 	assert.ok(literals.length >= 20 && patterns.length >= 8, `found ${literals.length} literal and ${patterns.length} pattern paths`);
-	assert.ok(patterns.every((path) => path.startsWith('/ai-team/') && !/[\\()[\]^$]/.test(path)), patterns.join(' '));
-	const paths = ['/ai-team', '/ai-team/', '/ai-team/client.js', '/ai-team/no-such-route', ...literals, ...patterns];
+	assert.ok(patterns.every((path) => path.startsWith('/agent-team/') && !/[\\()[\]^$]/.test(path)), patterns.join(' '));
+	const paths = ['/agent-team', '/agent-team/', '/agent-team/client.js', '/agent-team/no-such-route', ...literals, ...patterns];
 	await withHome(async () => {
 		for (const rejection of [401, 403]) {
 			let asked = 0;

@@ -56,7 +56,7 @@ test('a manual review can finish the task but cannot certify the planned review 
 });
 
 test('the pilot uses task and inbox events from dispatch through measurement, expansion and replay', async (t) => {
-	const rootDir = await mkdtemp(join(tmpdir(), 'ai-team-blueprint-'));
+	const rootDir = await mkdtemp(join(tmpdir(), 'agent-team-blueprint-'));
 	const projectId = 'prj_blueprint';
 	const options = { rootDir, projectId, workspacePath: rootDir, blueprint: buildTeamBlueprint(input) };
 	let runtime = await ProjectRuntime.open(options);
@@ -172,7 +172,7 @@ test('the pilot uses task and inbox events from dispatch through measurement, ex
 });
 
 test('PMO advances one evidence-backed step at a time and respects manual mode, stops and approval', async (t) => {
-	const rootDir = await mkdtemp(join(tmpdir(), 'ai-team-blueprint-pmo-'));
+	const rootDir = await mkdtemp(join(tmpdir(), 'agent-team-blueprint-pmo-'));
 	const projectId = 'prj_blueprint_pmo';
 	let runtime = await ProjectRuntime.open({ rootDir, projectId, workspacePath: rootDir, blueprint: buildTeamBlueprint(input) });
 	t.after(async () => {

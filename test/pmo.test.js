@@ -20,7 +20,7 @@ test('PMO picks the recommendation and avoids the minimum-effort option', () => 
 });
 
 test('PMO auto-answers a structured decision and records mem_pmo in the Thread', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-pmo-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-pmo-'));
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_pmo', fsync: false });
 	const service = new TeamService({ ledger });
 	try {

@@ -65,9 +65,9 @@ test('存为人才保留 DSH 引用，暂存可从成员复制的技能，单列
 });
 
 test('DSH 技能选择按人才的个人范围或成员的项目范围查询', () => {
-	assert.equal(hostSkills.hostSkillCatalogPath(), '/ai-team/api/host-skills');
+	assert.equal(hostSkills.hostSkillCatalogPath(), '/agent-team/api/host-skills');
 	const member = new URL(hostSkills.hostSkillCatalogPath('project-a', 'member-青岚'), 'http://localhost');
-	assert.equal(member.pathname, '/ai-team/api/host-skills');
+	assert.equal(member.pathname, '/agent-team/api/host-skills');
 	assert.deepEqual(Object.fromEntries(member.searchParams), { project: 'project-a', member: 'member-青岚' });
 });
 

@@ -47,7 +47,7 @@ test('host: task.cancel with an empty reason succeeds and leaves a ledger trail'
 	const fs = await import('node:fs');
 	const os = await import('node:os');
 	const path = await import('node:path');
-	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aiteam-cancel-'));
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-team-cancel-'));
 	t.after(() => { fs.rmSync(dir, { recursive: true, force: true }); });
 	const ledger = openLedger({ dir, projectId: PROJECT_ID });
 	const service = new TeamService({ ledger, now: () => BASE_AT });

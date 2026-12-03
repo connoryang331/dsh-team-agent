@@ -13,7 +13,7 @@ import { adoptGuardVerdict } from '../lib/vendor/skillopt/src/index.js';
 const STAGE_TS = '20261110-120000';
 
 async function makeStaging(t, diagnostics) {
-	const root = await mkdtemp(join(tmpdir(), 'aiteam-adopt-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-adopt-'));
 	t.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const dir = join(root, '.skillopt-sleep', 'staging', STAGE_TS);
 	await mkdir(dir, { recursive: true });
@@ -52,7 +52,7 @@ test('adopt guard refuses unattributable proposals (backend field missing)', asy
 });
 
 test('adopt guard refuses when no staged proposal exists at all', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'aiteam-adopt-empty-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-adopt-empty-'));
 	t.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const verdict = adoptGuardVerdict(root);
 	assert.equal(typeof verdict, 'string');

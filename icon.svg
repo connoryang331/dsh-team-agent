@@ -1,12 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="文渊阁">
-  <!-- 重檐（上层屋顶） -->
-  <path d="M5 8l7-4 7 4" />
-  <path d="M7 11h10" />
-  <!-- 出檐（下层屋檐） -->
-  <path d="M4 14h16" />
-  <!-- 立柱（三开间） -->
-  <path d="M9 14v3" />
-  <path d="M15 14v3" />
-  <!-- 渊水（底部波纹） -->
-  <path d="M4 20c2.5-1.5 5.5-1.5 8 0s5.5 1.5 8 0" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Agent Team">
+  <circle cx="8" cy="6" r="3" />
+  <path d="M2 20v-2a6 6 0 0 1 12 0v2" />
+  <circle cx="18" cy="7" r="2" />
+  <path d="M18 14a4 4 0 0 1 4 4v2" />
 </svg>

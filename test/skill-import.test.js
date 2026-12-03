@@ -11,7 +11,7 @@ function skillText(name) {
 }
 
 async function skillRoot(t) {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-skill-import-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-skill-import-'));
 	t.after(() => rm(root, { recursive: true, force: true }));
 	return realpath(root);
 }

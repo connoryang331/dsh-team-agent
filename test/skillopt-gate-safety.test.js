@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { assertSafeProjectDir, quoteArgv } from '../lib/skillopt/gate-wiring.js';
 
 test('a real absolute directory passes project validation', (t) => {
-	const dir = mkdtempSync(join(tmpdir(), 'aiteam-safe-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-safe-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	assert.equal(assertSafeProjectDir(dir), dir.trim());
 });
@@ -19,7 +19,7 @@ test('shell metacharacters in the project path are rejected before reaching a sh
 });
 
 test('relative, empty and nonexistent project paths are rejected', (t) => {
-	const dir = mkdtempSync(join(tmpdir(), 'aiteam-safe2-'));
+	const dir = mkdtempSync(join(tmpdir(), 'agent-team-safe2-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	assert.throws(() => assertSafeProjectDir(''), /required/);
 	assert.throws(() => assertSafeProjectDir('relative/dir'), /absolute/);

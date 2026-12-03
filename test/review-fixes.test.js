@@ -20,11 +20,11 @@ import { TeamService } from '../lib/host/service.js';
 const human = { kind: 'human', memberId: 'h1' };
 
 test('diaglog level off drops every row, errors keeps only fail rows, full keeps all', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-diag-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-diag-'));
 	try {
 		const dir = join(root, 'diag');
 		const at = () => new Date('2026-01-01T08:00:00Z');
-		const file = () => join(dir, 'aiteam-diag-2026-01-01.jsonl');
+		const file = () => join(dir, 'agent-team-diag-2026-01-01.jsonl');
 		const off = createDiagLogger({ dir, level: 'off', now: at });
 		await off.append({ ev: 'boot.fail', message: 'x' });
 		const offRows = await readFile(file(), 'utf8').catch(() => null);
@@ -52,7 +52,7 @@ test('diaglog level off drops every row, errors keeps only fail rows, full keeps
 });
 
 test('skill-provider honours loose boolean invocation keys, requires description, ranks sources and finds flat skills', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-skills-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-skills-'));
 	try {
 		const project = join(root, 'proj');
 		const bundled = join(root, 'bundled');
@@ -100,7 +100,7 @@ test('failure-policy: rate limit without fallback ends the turn, with fallback s
 });
 
 async function makeService(t, diag = null) {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-fixes-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-fixes-'));
 	t.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const ledger = openLedger({ dir: join(root, 'ledger'), projectId: 'prj_fix', fsync: false });
 	const service = new TeamService({ ledger, diag });

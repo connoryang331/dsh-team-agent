@@ -19,7 +19,7 @@ const DRAFT = (i) => ({
 });
 
 test('interleaved batches: checkpoint state never lags its own lastSeq after crash-reopen', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'aiteam-ckpt-race-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-ckpt-race-'));
 	t.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const dir = join(root, 'ledger');
 	{

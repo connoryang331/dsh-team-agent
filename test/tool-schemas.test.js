@@ -12,7 +12,7 @@ import { createTeamTool } from '../lib/host/member-tools.js';
 // 捕获插件注册的**每一个**工具——SkillOpt 内置 7 个之外，index.js 自己注册的
 // skillopt_rubric / judge / optimize / jobs 同样必须合规，以后新加的工具也逃不过这条断言。
 function bootTools() {
-	const root = mkdtempSync(join(tmpdir(), 'ai-team-tool-schemas-'));
+	const root = mkdtempSync(join(tmpdir(), 'agent-team-tool-schemas-'));
 	const prev = process.env.DSH_HOME;
 	process.env.DSH_HOME = root;
 	const registered = new Map();

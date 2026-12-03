@@ -16,7 +16,7 @@ import { TeamService } from '../lib/host/service.js';
 const human = { kind: 'human', memberId: 'h1' };
 
 async function withService(run) {
-	const root = await mkdtemp(join(tmpdir(), 'ai-team-pmo-session-'));
+	const root = await mkdtemp(join(tmpdir(), 'agent-team-pmo-session-'));
 	const dir = join(root, 'ledger');
 	let ledger = openLedger({ dir, projectId: 'prj_s', fsync: false });
 	const reopen = () => {

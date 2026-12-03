@@ -68,7 +68,7 @@ test('client factory registers the sidebar, workbench and session header entries
 	};
 	vm.runInNewContext(source, sandbox, { filename: 'client.js' });
 
-	assert.equal(captured.id, '@suifei/dsh-ai-team');
+	assert.equal(captured.id, '@connoryang331/agent-team');
 	assert.equal(typeof captured.factory, 'function');
 
 	class Component {}
@@ -114,8 +114,8 @@ test('client factory registers the sidebar, workbench and session header entries
 	mod.apply(ctx);
 
 	assert.ok(calls.some((call) => call[0] === 'locale' && call[1] === 'agentTeam'));
-	assert.ok(calls.some((call) => call[0] === 'register' && call[1] === 'sidebar.panellist' && call[2] === 'ai-team'));
-	assert.ok(calls.some((call) => call[0] === 'register' && call[1] === 'main' && call[2] === 'ai-team'));
-	assert.ok(calls.some((call) => call[0] === 'register' && call[1] === 'conversation.session.header.actions' && call[2] === 'ai-team-board'));
+	assert.ok(calls.some((call) => call[0] === 'register' && call[1] === 'sidebar.panellist' && call[2] === 'agent-team'));
+	assert.ok(calls.some((call) => call[0] === 'register' && call[1] === 'main' && call[2] === 'agent-team'));
+	assert.ok(calls.some((call) => call[0] === 'register' && call[1] === 'conversation.session.header.actions' && call[2] === 'agent-team-board'));
 	assert.equal(styleTags.length, 1);
 });
