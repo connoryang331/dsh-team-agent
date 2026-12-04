@@ -224,7 +224,7 @@ test('host mounts the workbench routes on a real default-project ledger', async 
 		assert.equal(health.status, 200);
 		const healthBody = await health.json();
 		assert.equal(healthBody.ok, true);
-		assert.equal(healthBody.plugin, 'agent-team');
+		assert.equal(healthBody.plugin, 'agent-team-workbench');
 		assert.equal(healthBody.projectId, 'prj_main');
 
 		const boot = await fetch(`${base}/agent-team/api/bootstrap`);
